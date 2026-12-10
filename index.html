@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Sınıf Oyun Paketi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+    }
+    .nav-bar {
+      min-height: 54px;
+      background: #1e293b;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px;
+      border-bottom: 2px solid #334155;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .steps {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      flex: 1;
+    }
+    .step-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .step-btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ctrl-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ctrl-btn.secondary {
+      background: #475569;
+    }
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    iframe {
+      width: 100%;
+      height: calc(100% - 54px);
+      border: none;
+      display: block;
+      background: #fff;
+    }
+    .status {
+      font-size: 12px;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav-bar">
+    <div class="steps" id="stepButtons"></div>
+    <div class="controls">
+      <span class="status" id="statusText">Yükleniyor...</span>
+      <button class="ctrl-btn secondary" onclick="discoverGames()" title="Yeni eklenen dosyaları tara">↻ Yenile</button>
+      <button class="ctrl-btn" id="prevGameBtn" onclick="changeGame(-1)">◀ Önceki</button>
+      <button class="ctrl-btn" id="nextGameBtn" onclick="changeGame(1)">Sonraki Oyun ▶</button>
+    </div>
+  </div>
+
+  <iframe id="gameFrame" allow="autoplay; fullscreen"></iframe>
+
+  <script>
+    // Burayı kendi GitHub kullanıcı adınız ve depo adınızla güncelleyin
+    const REPO_OWNER = "KULLANICI_ADINIZ";
+    const REPO_NAME = "DEPO_ADINIZ";
+    const BRANCH = "main";
+
+    // Öncelikli sabit sıra (mevcut dosyalarınız aynı adla kalır)
+    const PRIORITY_ORDER = [
+      "Gulizar_O1.html",
+      "Ece_O2.html",
+      "Sefa_Mat1.html",
+      "Mirac-Mat2.html"
+    ];
+
+    const CUSTOM_TITLES = {
+      "Gulizar_O1.html": "1. Okuma (O1)",
+      "Ece_O2.html": "2. Cümle (O2)",
+      "Sefa_Mat1.html": "3. Onluk Kule (Mat 1)",
+      "Mirac-Mat2.html": "4. Çubuk Bankası (Mat 2)"
+    };
+
+    const FALLBACK_GAMES = PRIORITY_ORDER.map((file) => ({
+      file,
+      title: CUSTOM_TITLES[file] || formatTitle(file)
+    }));
+
+    let games = [...FALLBACK_GAMES];
+    let currentIndex = 0;
+
+    const frame = document.getElementById("gameFrame");
+    const stepContainer = document.getElementById("stepButtons");
+    const prevBtn = document.getElementById("prevGameBtn");
+    const nextBtn = document.getElementById("nextGameBtn");
+    const statusText = document.getElementById("statusText");
+
+    function formatTitle(fileName) {
+      return fileName
+        .replace(/\.html$/i, "")
+        .replace(/[_-]+/g, " ")
+        .trim();
+    }
+
+    function sortHtmlFiles(fileNames) {
+      const uniqueHtml = [...new Set(fileNames)].filter(
+        (name) => name.toLowerCase().endsWith(".html") && name.toLowerCase() !== "index.html"
+      );
+
+      const prioritized = PRIORITY_ORDER.filter((name) => uniqueHtml.includes(name));
+      const others = uniqueHtml
+        .filter((name) => !PRIORITY_ORDER.includes(name))
+        .sort((a, b) => a.localeCompare(b, "tr", { numeric: true, sensitivity: "base" }));
+
+      return [...prioritized, ...others].map((file, idx) => ({
+        file,
+        title: CUSTOM_TITLES[file] || `${idx + 1}. ${formatTitle(file)}`
+      }));
+    }
+
+    async function discoverGames() {
+      statusText.textContent = "Dosyalar taranıyor...";
+      try {
+        const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents?ref=${BRANCH}`;
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error("API yanıt vermedi");
+
+        const items = await res.json();
+        if (!Array.isArray(items)) throw new Error("Geçersiz liste");
+
+        const fileNames = items
+          .filter((item) => item.type === "file")
+          .map((item) => item.name);
+
+        const sorted = sortHtmlFiles(fileNames);
+        if (sorted.length > 0) {
+          const activeFile = games[currentIndex]?.file;
+          games = sorted;
+          const foundIdx = games.findIndex((g) => g.file === activeFile);
+          currentIndex = foundIdx >= 0 ? foundIdx : 0;
+        }
+        statusText.textContent = `${games.length} oyun hazır`;
+      } catch (err) {
+        games = [...FALLBACK_GAMES];
+        statusText.textContent = "Yerel sıra aktif";
+      }
+
+      renderNav();
+      if (games[currentIndex] && !frame.src.endsWith(games[currentIndex].file)) {
+        loadGame(currentIndex);
+      }
+    }
+
+    function loadGame(index) {
+      if (!games[index]) return;
+      currentIndex = index;
+      frame.src = games[currentIndex].file;
+      renderNav();
+    }
+
+    function changeGame(dir) {
+      const next = currentIndex + dir;
+      if (next >= 0 && next < games.length) {
+        loadGame(next);
+      }
+    }
+
+    function renderNav() {
+      stepContainer.innerHTML = games.map((g, i) => `
+        <button class="step-btn ${i === currentIndex ? "active" : ""}" onclick="loadGame(${i})">
+          ${g.title}
+        </button>
+      `).join("");
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === games.length - 1;
+    }
+
+    loadGame(0);
+    discoverGames();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Sınıf Oyun Paketi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+    }
+    .nav-bar {
+      min-height: 54px;
+      background: #1e293b;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px;
+      border-bottom: 2px solid #334155;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .steps {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      flex: 1;
+    }
+    .step-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .step-btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ctrl-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ctrl-btn.secondary {
+      background: #475569;
+    }
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    iframe {
+      width: 100%;
+      height: calc(100% - 54px);
+      border: none;
+      display: block;
+      background: #fff;
+    }
+    .status {
+      font-size: 12px;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav-bar">
+    <div class="steps" id="stepButtons"></div>
+    <div class="controls">
+      <span class="status" id="statusText">Yükleniyor...</span>
+      <button class="ctrl-btn secondary" onclick="discoverGames()" title="Yeni eklenen dosyaları tara">↻ Yenile</button>
+      <button class="ctrl-btn" id="prevGameBtn" onclick="changeGame(-1)">◀ Önceki</button>
+      <button class="ctrl-btn" id="nextGameBtn" onclick="changeGame(1)">Sonraki Oyun ▶</button>
+    </div>
+  </div>
+
+  <iframe id="gameFrame" allow="autoplay; fullscreen"></iframe>
+
+  <script>
+    // Burayı kendi GitHub kullanıcı adınız ve depo adınızla güncelleyin
+    const REPO_OWNER = "KULLANICI_ADINIZ";
+    const REPO_NAME = "DEPO_ADINIZ";
+    const BRANCH = "main";
+
+    // Öncelikli sabit sıra (mevcut dosyalarınız aynı adla kalır)
+    const PRIORITY_ORDER = [
+      "Gulizar_O1.html",
+      "Ece_O2.html",
+      "Sefa_Mat1.html",
+      "Mirac-Mat2.html"
+    ];
+
+    const CUSTOM_TITLES = {
+      "Gulizar_O1.html": "1. Okuma (O1)",
+      "Ece_O2.html": "2. Cümle (O2)",
+      "Sefa_Mat1.html": "3. Onluk Kule (Mat 1)",
+      "Mirac-Mat2.html": "4. Çubuk Bankası (Mat 2)"
+    };
+
+    const FALLBACK_GAMES = PRIORITY_ORDER.map((file) => ({
+      file,
+      title: CUSTOM_TITLES[file] || formatTitle(file)
+    }));
+
+    let games = [...FALLBACK_GAMES];
+    let currentIndex = 0;
+
+    const frame = document.getElementById("gameFrame");
+    const stepContainer = document.getElementById("stepButtons");
+    const prevBtn = document.getElementById("prevGameBtn");
+    const nextBtn = document.getElementById("nextGameBtn");
+    const statusText = document.getElementById("statusText");
+
+    function formatTitle(fileName) {
+      return fileName
+        .replace(/\.html$/i, "")
+        .replace(/[_-]+/g, " ")
+        .trim();
+    }
+
+    function sortHtmlFiles(fileNames) {
+      const uniqueHtml = [...new Set(fileNames)].filter(
+        (name) => name.toLowerCase().endsWith(".html") && name.toLowerCase() !== "index.html"
+      );
+
+      const prioritized = PRIORITY_ORDER.filter((name) => uniqueHtml.includes(name));
+      const others = uniqueHtml
+        .filter((name) => !PRIORITY_ORDER.includes(name))
+        .sort((a, b) => a.localeCompare(b, "tr", { numeric: true, sensitivity: "base" }));
+
+      return [...prioritized, ...others].map((file, idx) => ({
+        file,
+        title: CUSTOM_TITLES[file] || `${idx + 1}. ${formatTitle(file)}`
+      }));
+    }
+
+    async function discoverGames() {
+      statusText.textContent = "Dosyalar taranıyor...";
+      try {
+        const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents?ref=${BRANCH}`;
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error("API yanıt vermedi");
+
+        const items = await res.json();
+        if (!Array.isArray(items)) throw new Error("Geçersiz liste");
+
+        const fileNames = items
+          .filter((item) => item.type === "file")
+          .map((item) => item.name);
+
+        const sorted = sortHtmlFiles(fileNames);
+        if (sorted.length > 0) {
+          const activeFile = games[currentIndex]?.file;
+          games = sorted;
+          const foundIdx = games.findIndex((g) => g.file === activeFile);
+          currentIndex = foundIdx >= 0 ? foundIdx : 0;
+        }
+        statusText.textContent = `${games.length} oyun hazır`;
+      } catch (err) {
+        games = [...FALLBACK_GAMES];
+        statusText.textContent = "Yerel sıra aktif";
+      }
+
+      renderNav();
+      if (games[currentIndex] && !frame.src.endsWith(games[currentIndex].file)) {
+        loadGame(currentIndex);
+      }
+    }
+
+    function loadGame(index) {
+      if (!games[index]) return;
+      currentIndex = index;
+      frame.src = games[currentIndex].file;
+      renderNav();
+    }
+
+    function changeGame(dir) {
+      const next = currentIndex + dir;
+      if (next >= 0 && next < games.length) {
+        loadGame(next);
+      }
+    }
+
+    function renderNav() {
+      stepContainer.innerHTML = games.map((g, i) => `
+        <button class="step-btn ${i === currentIndex ? "active" : ""}" onclick="loadGame(${i})">
+          ${g.title}
+        </button>
+      `).join("");
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === games.length - 1;
+    }
+
+    loadGame(0);
+    discoverGames();
+  </script>
+</body>
+</html>
