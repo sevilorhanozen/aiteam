@@ -176,32 +176,26 @@
     <header id="gameHeader" class="w-full max-w-[96vw] mx-auto px-4 pt-3 lg:pt-4 z-20 shrink-0">
         <div class="bg-indigo-950/90 backdrop-blur-md border-2 border-purple-400/50 rounded-3xl px-5 py-3 lg:px-8 lg:py-4 flex items-center justify-between gap-4 shadow-2xl">
             
-            <!-- Sol: Seri Göstergesi -->
+            <!-- Sol: Oyun Başlığı -->
             <div class="flex items-center gap-3 bg-purple-900/95 border-2 border-purple-400/40 px-5 py-2 rounded-2xl">
-                <span class="text-2xl lg:text-3xl">🔥</span>
-                <span id="streakDisplay" class="font-game font-bold text-amber-300 text-xl lg:text-3xl">0 Seri</span>
+                <span class="font-game font-bold text-amber-300 text-xl lg:text-3xl">Kayıp Kelimeler</span>
             </div>
 
             <!-- Orta: Hız Seçimi -->
             <div class="flex items-center gap-2 bg-indigo-900/90 p-1.5 rounded-2xl border-2 border-purple-400/30">
                 <button type="button" onclick="setSpeedMode('slow', this)" class="speed-btn px-4 py-2 rounded-xl font-game font-bold text-base lg:text-xl text-purple-200 hover:bg-purple-800 cursor-pointer">
-                    🐢 Yavaş
+                    Yavaş
                 </button>
                 <button type="button" onclick="setSpeedMode('normal', this)" class="speed-btn px-4 py-2 rounded-xl font-game font-bold text-base lg:text-xl bg-amber-400/30 text-amber-200 border-2 border-amber-400 cursor-pointer">
-                    🦊 Normal
+                    Normal
                 </button>
                 <button type="button" onclick="setSpeedMode('fast', this)" class="speed-btn px-4 py-2 rounded-xl font-game font-bold text-base lg:text-xl text-purple-200 hover:bg-purple-800 cursor-pointer">
-                    🚀 Hızlı
+                    Hızlı
                 </button>
             </div>
 
-            <!-- Sağ: Puan, Tam Ekran ve Ses -->
+            <!-- Sağ: Tam Ekran ve Ses -->
             <div class="flex items-center gap-3">
-                <div class="bg-amber-400/20 border-2 border-amber-400/60 px-5 py-2 rounded-2xl flex items-center gap-2">
-                    <span class="text-2xl lg:text-3xl">⭐</span>
-                    <span id="scoreDisplay" class="font-game font-bold text-amber-300 text-xl lg:text-3xl">0</span>
-                </div>
-
                 <button id="fullscreenBtn" onclick="toggleFullScreen()" title="Tam Ekran Yap" class="h-12 lg:h-14 px-4 rounded-2xl bg-sky-700/90 hover:bg-sky-600 border-2 border-sky-300/50 flex items-center justify-center gap-2 font-game font-bold text-base lg:text-lg text-white cursor-pointer">
                     <span>⛶</span>
                     <span class="hidden md:inline">Tam Ekran</span>
@@ -225,29 +219,14 @@
                 
                 <!-- Harita Başlığı -->
                 <div class="shrink-0">
-                    <div class="inline-flex items-center gap-3 bg-indigo-950/95 text-amber-300 border-3 border-amber-400 px-8 py-2.5 rounded-full font-game font-bold text-2xl lg:text-4xl shadow-xl mb-2">
-                        <span>🗺️</span>
+                    <div class="inline-flex items-center gap-3 bg-indigo-950/95 text-amber-300 border-3 border-amber-400 px-8 py-2.5 rounded-full font-game font-bold text-2xl lg:text-4xl shadow-xl">
                         <span id="mapBannerTitle">GİZEMLİ KUTUYA ULAŞ!</span>
                     </div>
-
-                    <p id="mapStorySub" class="font-game font-bold text-indigo-950 text-xl lg:text-3xl drop-shadow-sm">
-                        Acaba yolun sonundaki gizemli kutudan ne çıkacak? 1. yuvarlağa dokun! 🎁✨
-                    </p>
                 </div>
 
-                <!-- Renkli Macera Yolu (Akıllı Tahta Boyutuna Esneyen Alan) -->
+                <!-- Sadeleştirilmiş Macera Yolu -->
                 <div class="relative flex-1 w-full min-h-[260px] rounded-3xl bg-gradient-to-b from-sky-300/65 via-emerald-300/45 to-emerald-600/55 border-4 border-white/70 overflow-hidden shadow-inner mt-3">
                     
-                    <!-- Gökyüzü ve Sevimli Doğa Süslemeleri -->
-                    <div class="absolute top-3 left-6 text-4xl lg:text-6xl select-none">☀️</div>
-                    <div class="absolute top-5 left-1/4 text-3xl lg:text-5xl opacity-90 select-none">☁️</div>
-                    <div class="absolute top-4 right-1/3 text-3xl lg:text-5xl opacity-90 select-none">☁️</div>
-                    <div class="absolute top-3 right-6 text-4xl lg:text-6xl select-none">🌈</div>
-                    <div class="absolute top-20 left-8 text-3xl lg:text-5xl select-none">🌲🌳</div>
-                    <div class="absolute top-20 right-10 text-3xl lg:text-5xl select-none">🍄🌸</div>
-                    <div class="absolute bottom-4 left-10 text-3xl lg:text-5xl select-none">🌻🌼</div>
-                    <div class="absolute bottom-4 right-12 text-3xl lg:text-5xl select-none">🦋🌿</div>
-
                     <!-- Taş Yol (SVG) -->
                     <svg viewBox="0 0 800 280" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
                         <path id="mapPathShadow" d="" fill="none" stroke="#92400e" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
@@ -262,9 +241,6 @@
                     <div id="detectivePawn" class="absolute z-20 transition-all duration-700 ease-out pointer-events-none"
                          style="left: 8%; top: 58%; transform: translate(-50%, -50%);">
                         <div class="relative flex flex-col items-center">
-                            <span class="bg-indigo-950 text-amber-300 text-sm lg:text-lg font-extrabold px-3.5 py-0.5 rounded-full border-2 border-amber-400 shadow-lg mb-1 whitespace-nowrap">
-                                🕵️‍♂️ Sen
-                            </span>
                             <div class="w-14 h-14 lg:w-20 lg:h-20 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-indigo-950 shadow-2xl flex items-center justify-center text-3xl lg:text-5xl">
                                 🕵️‍♂️
                             </div>
@@ -281,9 +257,9 @@
             
             <div class="w-full flex items-center justify-between px-2 shrink-0">
                 <button type="button" onclick="returnToMapWithoutProgress()" class="bg-indigo-950/90 hover:bg-indigo-900 border-2 border-purple-400/50 text-amber-300 font-game font-bold text-lg lg:text-2xl px-6 py-2.5 rounded-2xl cursor-pointer shadow-lg">
-                    🗺️ Haritaya Dön
+                    ← Harita
                 </button>
-                <span id="stepCounter" class="font-game font-bold text-amber-300 text-2xl lg:text-4xl">1. Adım</span>
+                <span id="stepCounter" class="font-game font-bold text-amber-300 text-2xl lg:text-4xl">1 / 8</span>
             </div>
 
             <!-- BÜYÜLÜ KELİME KARTI -->
@@ -299,21 +275,21 @@
                         okul
                     </div>
 
-                    <div id="maskedPrompt" class="hidden flex flex-col items-center text-center">
-                        <span class="text-6xl lg:text-8xl mb-3 animate-bounce">🔮</span>
-                        <p class="font-game font-bold text-4xl lg:text-6xl text-amber-950">Hangisiydi?</p>
+                    <div id="maskedPrompt" class="hidden flex flex-col items-center justify-center text-center">
+                        <span class="font-game font-bold text-amber-900 animate-bounce select-none"
+                              style="font-size: clamp(6rem, 15vw, 12rem); line-height: 1;">?</span>
                     </div>
                 </div>
             </div>
 
             <div id="controlsContainer" class="w-full shrink-0 flex flex-col items-center justify-center pb-2">
                 <div id="waitingHint" class="text-2xl lg:text-4xl font-extrabold text-sky-300 animate-pulse py-4 text-center">
-                    👀 Kelimeyi sesli oku!
+                    Kelimeyi oku!
                 </div>
                 <div id="choicesGrid" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-5 lg:gap-7 w-full">
                 </div>
                 <button id="replayWordBtn" onclick="replayFlash()" class="hidden mt-4 text-lg lg:text-2xl font-bold text-amber-300 hover:text-amber-200 underline cursor-pointer">
-                    🔄 Tekrar Göster
+                    Tekrar Göster
                 </button>
             </div>
         </section>
@@ -324,38 +300,24 @@
         <section id="finalVictoryScreen" class="hidden w-full max-w-5xl text-center animate-pop-word">
             <div class="bg-gradient-to-b from-fuchsia-950/95 via-indigo-950/95 to-purple-950/95 backdrop-blur-xl border-4 border-amber-400 rounded-[3rem] p-8 lg:p-12 shadow-2xl relative overflow-hidden">
                 
-                <!-- 1. Aşama: Kutuyu Açma Heyecanı -->
+                <!-- 1. Aşama: Kutuyu Açma -->
                 <div id="mysteryBoxClosedView" class="py-6">
-                    <div class="text-8xl lg:text-9xl mb-6 animate-box-wiggle cursor-pointer" onclick="openMysterySurprise()">
+                    <div class="text-8xl lg:text-9xl mb-8 animate-box-wiggle cursor-pointer" onclick="openMysterySurprise()">
                         🎁
                     </div>
-                    <h2 class="text-4xl lg:text-6xl font-extrabold text-amber-300 mb-4">
-                        Gizemli Kutuya Ulaştın!
-                    </h2>
-                    <p class="text-2xl lg:text-3xl font-bold text-purple-100 mb-8">
-                        Acaba içinden ne çıkacak? Dokun ve aç! ✨
-                    </p>
                     <button type="button" onclick="openMysterySurprise()" class="btn-game btn-amber font-game font-bold text-3xl lg:text-5xl px-14 py-6 rounded-3xl inline-flex items-center gap-4 cursor-pointer">
-                        <span>🎁 KUTUYU AÇ!</span>
+                        <span>KUTUYU AÇ!</span>
                     </button>
                 </div>
 
-                <!-- 2. Aşama: HOOP! HERKESE HEDİYE SÜRPRİZ STICKER ZAMANI! -->
+                <!-- 2. Aşama: Sürpriz Sticker Ödülü -->
                 <div id="mysteryStickerRewardView" class="hidden py-2">
-                    <div class="inline-block bg-amber-400 text-indigo-950 font-game font-bold text-lg lg:text-2xl px-6 py-1.5 rounded-full mb-4 shadow">
-                        🏆 GÖREV TAMAMLANDI! 🏆
-                    </div>
-
-                    <h2 class="text-4xl lg:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 leading-tight mb-4">
-                        HOOP! HERKESE HEDİYE SÜRPRİZ STICKER ZAMANI! 🎉
+                    <h2 class="text-4xl lg:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 leading-tight mb-8">
+                        TEBRİKLER!
                     </h2>
 
-                    <p class="text-xl lg:text-3xl font-bold text-purple-100 mb-8">
-                        Harika okudunuz! Şimdi öğretmeninizden sürpriz sticker hediyenizi alabilirsiniz! 🌟
-                    </p>
-
                     <!-- Sevimli Sticker Rozetleri -->
-                    <div class="flex flex-wrap justify-center items-center gap-6 lg:gap-8 mb-8">
+                    <div class="flex flex-wrap justify-center items-center gap-6 lg:gap-8 mb-10">
                         <div class="sticker-badge w-28 h-28 lg:w-36 lg:h-36 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 flex flex-col items-center justify-center text-indigo-950" style="animation-delay: 0s;">
                             <span class="text-4xl lg:text-6xl">🕵️‍♂️</span>
                             <span class="text-xs lg:text-base font-extrabold mt-1">DEDEKTİF</span>
@@ -374,20 +336,8 @@
                         </div>
                     </div>
 
-                    <!-- Sade Puan & Süre -->
-                    <div class="flex items-center justify-center gap-6 mb-8">
-                        <div class="bg-purple-900/80 border-2 border-purple-400/40 rounded-2xl px-8 py-3.5">
-                            <span class="text-base lg:text-xl text-purple-300 font-bold mr-2">Puan:</span>
-                            <span id="finalScore" class="font-game font-bold text-3xl lg:text-4xl text-amber-300">0</span>
-                        </div>
-                        <div class="bg-purple-900/80 border-2 border-purple-400/40 rounded-2xl px-8 py-3.5">
-                            <span class="text-base lg:text-xl text-purple-300 font-bold mr-2">Süre:</span>
-                            <span id="finalTotalTime" class="font-game font-bold text-3xl lg:text-4xl text-sky-300">0 sn</span>
-                        </div>
-                    </div>
-
                     <button onclick="resetAndRestart()" class="btn-game btn-emerald font-game font-bold text-2xl lg:text-4xl px-14 py-5 rounded-3xl inline-flex items-center gap-3 cursor-pointer">
-                        <span>🔄 TEKRAR OYNA</span>
+                        <span>TEKRAR OYNA</span>
                     </button>
                 </div>
             </div>
@@ -432,10 +382,7 @@
             words: [],
             completedSteps: 0,
             activeStepIndex: 0,
-            score: 0,
-            streak: 0,
             soundEnabled: true,
-            startTime: 0,
             flashTimerId: null,
             flashProgressInterval: null,
             isAnswerLocked: false
@@ -560,29 +507,10 @@
             if (target) target.classList.remove('hidden');
         }
 
-        function updateHeaderUI() {
-            document.getElementById('scoreDisplay').textContent = gameState.score;
-            document.getElementById('streakDisplay').textContent = `${gameState.streak} Seri`;
-        }
-
         function renderMap(animateJump = false) {
             const totalSteps = gameState.words.length || 8;
             const currentPos = gameState.completedSteps;
             const prevPos = Math.max(0, currentPos - 1);
-
-            const bannerEl = document.getElementById('mapBannerTitle');
-            const subEl = document.getElementById('mapStorySub');
-
-            if (currentPos === 0) {
-                bannerEl.textContent = "GİZEMLİ KUTUYA ULAŞ!";
-                subEl.textContent = "Acaba yolun sonundaki gizemli kutudan ne çıkacak? 1. yuvarlağa dokun! 🎁✨";
-            } else if (currentPos < totalSteps) {
-                bannerEl.textContent = `${currentPos}. ADIM TAMAM!`;
-                subEl.textContent = `Harika! Şimdi parlayan ${currentPos + 1}. yuvarlağa dokun! ✨`;
-            } else {
-                bannerEl.textContent = "GİZEMLİ KUTUYA ULAŞTIN!";
-                subEl.textContent = "Kutuya dokun ve içindeki sürprizi gör! 🎁🎉";
-            }
 
             const fullPoints = MAP_WAYPOINTS.map(p => `${p.x * 8},${p.y * 2.8}`).join(' L ');
             document.getElementById('mapPathShadow').setAttribute('d', `M ${fullPoints}`);
@@ -622,8 +550,8 @@
                     const isNext = idx === currentPos + 1;
 
                     if (isPassed) {
-                        node.className = "absolute w-14 h-14 lg:w-20 lg:h-20 rounded-full bg-amber-400 border-4 border-white text-amber-950 flex items-center justify-center font-game font-bold text-2xl lg:text-4xl shadow-lg cursor-default";
-                        node.textContent = "⭐";
+                        node.className = "absolute w-14 h-14 lg:w-20 lg:h-20 rounded-full bg-emerald-500 border-4 border-white text-white flex items-center justify-center font-game font-bold text-2xl lg:text-4xl shadow-lg cursor-default";
+                        node.textContent = "✓";
                     } else if (isNext) {
                         node.className = "node-active absolute w-16 h-16 lg:w-22 lg:h-22 rounded-full bg-gradient-to-b from-amber-300 to-orange-500 border-4 border-white text-indigo-950 flex items-center justify-center font-game font-bold text-2xl lg:text-4xl shadow-2xl z-10";
                         node.textContent = idx;
@@ -673,9 +601,6 @@
         function openStepWord(wordIdx) {
             ensureAudioContext();
             playSound('click');
-            if (!gameState.startTime) {
-                gameState.startTime = Date.now();
-            }
             gameState.activeStepIndex = wordIdx;
             renderCurrentWord();
             showScreen('playScreen');
@@ -696,7 +621,7 @@
             const total = gameState.words.length;
             const item = gameState.words[gameState.activeStepIndex];
 
-            document.getElementById('stepCounter').textContent = `${stepNum} / ${total}. Adım`;
+            document.getElementById('stepCounter').textContent = `${stepNum} / ${total}`;
 
             const wordEl = document.getElementById('targetWordDisplay');
             const maskedEl = document.getElementById('maskedPrompt');
@@ -750,8 +675,8 @@
             options.forEach(opt => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = "btn-game btn-sky font-game font-bold text-4xl lg:text-6xl py-7 lg:py-9 px-6 rounded-[2rem] flex items-center justify-center gap-3 cursor-pointer border-3 border-sky-200/70";
-                btn.innerHTML = `<span class="text-3xl lg:text-5xl">🔮</span><span>${opt}</span>`;
+                btn.className = "btn-game btn-sky font-game font-bold text-4xl lg:text-6xl py-7 lg:py-9 px-6 rounded-[2rem] flex items-center justify-center cursor-pointer border-3 border-sky-200/70";
+                btn.textContent = opt;
                 btn.onclick = () => handleChoiceSelect(opt, item.word, btn);
                 choicesEl.appendChild(btn);
             });
@@ -768,11 +693,8 @@
 
             if (selected === correct) {
                 gameState.isAnswerLocked = true;
-                gameState.streak += 1;
-                gameState.score += 100 + (gameState.streak * 15);
                 gameState.completedSteps = Math.max(gameState.completedSteps, gameState.activeStepIndex + 1);
                 playSound('success');
-                updateHeaderUI();
 
                 btnEl.classList.remove('btn-sky');
                 btnEl.classList.add('btn-emerald');
@@ -788,8 +710,6 @@
                     }
                 }, 380);
             } else {
-                gameState.streak = 0;
-                updateHeaderUI();
                 playSound('wrong');
 
                 btnEl.classList.remove('btn-sky');
@@ -808,11 +728,7 @@
             gameState.words = shuffleArray(WORD_BANK).slice(0, 8);
             gameState.completedSteps = 0;
             gameState.activeStepIndex = 0;
-            gameState.score = 0;
-            gameState.streak = 0;
-            gameState.startTime = 0;
             gameState.isAnswerLocked = false;
-            updateHeaderUI();
             showScreen('treasureMapScreen');
             renderMap(false);
         }
@@ -820,9 +736,6 @@
         function showVictory() {
             clearFlashTimers();
             playSound('victory');
-            const elapsedSec = gameState.startTime ? Math.max(1, Math.round((Date.now() - gameState.startTime) / 1000)) : 1;
-            document.getElementById('finalScore').textContent = gameState.score;
-            document.getElementById('finalTotalTime').textContent = `${elapsedSec} sn`;
 
             document.getElementById('mysteryBoxClosedView').classList.remove('hidden');
             document.getElementById('mysteryStickerRewardView').classList.add('hidden');
