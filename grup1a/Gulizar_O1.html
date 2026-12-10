@@ -174,7 +174,6 @@
       transform: scale(0.99);
     }
 
-    /* Kart Renk Temaları: Sadece Kırmızı, Mavi, Yeşil */
     .theme-kirmizi {
       background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%);
       border-color: #e11d48;
@@ -191,6 +190,59 @@
       background: linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%);
       border-color: #16a34a;
       color: #14532d;
+    }
+
+    /* Kelime kartının rengi neyse, ardından gelen hareket kartı da aynı renkte kalır */
+    .theme-hareket.theme-kirmizi {
+      background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%);
+      border-color: #e11d48;
+      color: #881337;
+    }
+
+    .theme-hareket.theme-mavi {
+      background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .theme-hareket.theme-yesil {
+      background: linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%);
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    /* Hareket ekranındaki başlık, açıklama ve görsel çerçevesi yalnızca kırmızı, mavi veya yeşil renge bürünür */
+    .theme-hareket.theme-kirmizi .move-title-text,
+    .theme-hareket.theme-kirmizi .move-desc-text {
+      color: #881337;
+    }
+
+    .theme-hareket.theme-kirmizi .move-visual,
+    .theme-hareket.theme-kirmizi .yt-farm-box {
+      border-color: #e11d48;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.14);
+    }
+
+    .theme-hareket.theme-mavi .move-title-text,
+    .theme-hareket.theme-mavi .move-desc-text {
+      color: #1e3a8a;
+    }
+
+    .theme-hareket.theme-mavi .move-visual,
+    .theme-hareket.theme-mavi .yt-farm-box {
+      border-color: #2563eb;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.14);
+    }
+
+    .theme-hareket.theme-yesil .move-title-text,
+    .theme-hareket.theme-yesil .move-desc-text {
+      color: #14532d;
+    }
+
+    .theme-hareket.theme-yesil .move-visual,
+    .theme-hareket.theme-yesil .yt-farm-box {
+      border-color: #16a34a;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.14);
     }
 
     .card-level-tag {
@@ -238,8 +290,8 @@
       justify-content: center;
       background: #ffffff;
       border-radius: 28px;
-      border: 4px solid #fcd34d;
-      box-shadow: 0 10px 24px rgba(180, 83, 9, 0.12);
+      border: 4px solid #e11d48;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
       padding: 8px;
     }
 
@@ -249,7 +301,6 @@
       overflow: visible;
     }
 
-    /* Hareket Kartı İçeriği ve Geri Sayım Çubuğu */
     .move-card-wrapper {
       display: flex;
       flex-direction: column;
@@ -264,7 +315,7 @@
     .move-title-text {
       font-size: clamp(1.3rem, 3vw, 2rem);
       font-weight: 900;
-      color: #92400e;
+      color: #881337;
       text-align: center;
       line-height: 1.2;
     }
@@ -272,10 +323,115 @@
     .move-desc-text {
       font-size: clamp(0.98rem, 2vw, 1.3rem);
       font-weight: 700;
-      color: #451a03;
+      color: #881337;
       text-align: center;
       line-height: 1.35;
       max-width: 600px;
+    }
+
+    /* Ali Baba'nın Çiftliği YouTube Alanı */
+    .yt-farm-box {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 3px solid #16a34a;
+      border-radius: 22px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    }
+
+    .yt-watch-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      padding: 12px 24px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .yt-watch-link:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .yt-watch-link:active {
+      transform: scale(0.97);
+    }
+
+    .yt-player-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 210px;
+      border: none;
+      border-radius: 14px;
+      background: #0f172a;
+    }
+
+    .yt-watch-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dc2626;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .yt-watch-link:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .yt-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .yt-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .yt-copy-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .yt-status-note {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+      text-align: center;
     }
 
     .timer-row {
@@ -314,11 +470,6 @@
       background: linear-gradient(90deg, #16a34a, #eab308, #dc2626);
       border-radius: 999px;
       transition: width 0.25s linear;
-    }
-
-    .theme-hareket {
-      background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%) !important;
-      border-color: #f59e0b !important;
     }
 
     /* Bitiş Ekranı */
@@ -385,7 +536,6 @@
       font-size: clamp(0.85rem, 1.5vw, 1rem);
     }
 
-    /* Karakter Hareket Animasyonları */
     @keyframes animJump {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-18px); }
@@ -406,14 +556,6 @@
       0%, 100% { transform: rotate(28deg); }
       50% { transform: rotate(-24deg); }
     }
-    @keyframes animWheel {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    @keyframes animMarch {
-      0%, 100% { transform: translateX(-10px) rotate(-4deg); }
-      50% { transform: translateX(10px) rotate(4deg); }
-    }
     @keyframes animPuppet {
       0%, 100% { transform: rotate(-10deg) translateY(0); }
       25% { transform: rotate(10deg) translateY(-14px); }
@@ -424,52 +566,93 @@
       0%, 100% { transform: scale(1) translateX(0); }
       50% { transform: scale(1.08) translateX(8px); }
     }
-
-    .svg-jump { animation: animJump 0.8s infinite ease-in-out; transform-origin: 110px 180px; }
-    .svg-wiggle { animation: animWiggle 0.8s infinite ease-in-out; transform-origin: 110px 175px; }
-    .svg-stretch { animation: animStretch 1s infinite ease-in-out; transform-origin: 110px 185px; }
-    .svg-wing-l { animation: animWingLeft 0.6s infinite ease-in-out; transform-origin: 92px 86px; }
-    .svg-wing-r { animation: animWingRight 0.6s infinite ease-in-out; transform-origin: 128px 86px; }
-    .svg-wheel-l { animation: animWheel 1.1s infinite linear; transform-origin: 86px 96px; }
-    .svg-wheel-r { animation: animWheel 1.1s infinite linear; transform-origin: 134px 96px; }
-    .svg-march { animation: animMarch 0.75s infinite ease-in-out; transform-origin: 110px 180px; }
-    .svg-puppet { animation: animPuppet 0.95s infinite ease-in-out; transform-origin: 110px 18px; }
-    .svg-press { animation: animPress 0.65s infinite ease-in-out; transform-origin: 110px 110px; }
     @keyframes animGraze {
       0%, 100% { transform: rotate(0deg) translateY(0); }
       50% { transform: rotate(18deg) translateY(12px); }
+    }
+    @keyframes animCowHop {
+      0%, 100% { transform: translate(0px, 0px) rotate(-4deg); }
+      25% { transform: translate(12px, -16px) rotate(4deg); }
+      50% { transform: translate(0px, 0px) rotate(0deg); }
+      75% { transform: translate(-12px, -16px) rotate(-4deg); }
+    }
+    @keyframes animMoo {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(-10deg) scale(1.05); }
     }
     @keyframes animSniff {
       0%, 100% { transform: rotate(0deg) translateX(0); }
       50% { transform: rotate(12deg) translateX(10px); }
     }
-    @keyframes animRoll {
-      0%, 100% { transform: rotate(-6deg) scale(1); }
-      50% { transform: rotate(6deg) scale(1.06); }
-    }
-    @keyframes animToss {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-16px) rotate(14deg); }
-    }
-    .svg-graze { animation: animGraze 1.1s infinite ease-in-out; transform-origin: 135px 98px; }
-    @keyframes animMoo {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      50% { transform: rotate(-10deg) scale(1.05); }
-    }
-    .svg-moo { animation: animMoo 0.85s infinite ease-in-out; transform-origin: 146px 86px; }
-    .svg-sniff { animation: animSniff 1s infinite ease-in-out; transform-origin: 96px 110px; }
-    .svg-roll { animation: animRoll 0.85s infinite ease-in-out; transform-origin: 110px 110px; }
-    .svg-toss { animation: animToss 0.8s infinite ease-in-out; transform-origin: 130px 100px; }
     @keyframes animPlant {
       0%, 100% { transform: translateY(0) rotate(0deg); }
       50% { transform: translateY(12px) rotate(8deg); }
     }
-    @keyframes animRollSelf {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      50% { transform: rotate(18deg) scaleX(1.12); }
+    @keyframes animClapDance {
+      0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+      50% { transform: translateY(-14px) rotate(6deg) scale(1.05); }
     }
-    .svg-plant { animation: animPlant 0.9s infinite ease-in-out; transform-origin: 110px 120px; }
-    .svg-roll-self { animation: animRollSelf 0.95s infinite ease-in-out; transform-origin: 110px 115px; }
+    @keyframes animBalloon {
+      0%, 100% { transform: scale(0.85); }
+      50% { transform: scale(1.18); }
+    }
+    @keyframes animQuack {
+      0%, 100% { transform: translateX(0) rotate(-6deg); }
+      50% { transform: translateX(8px) rotate(6deg); }
+    }
+    @keyframes animFarmSing {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.06); }
+    }
+    @keyframes animPop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14) rotate(4deg); }
+    }
+    @keyframes animRobot {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-10px) rotate(-5deg); }
+      75% { transform: translateX(10px) rotate(5deg); }
+    }
+    @keyframes animCrab {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(14px); }
+    }
+    @keyframes animPenguin {
+      0%, 100% { transform: translateX(0) rotate(-7deg); }
+      25% { transform: translateX(-10px) rotate(7deg); }
+      75% { transform: translateX(10px) rotate(-7deg); }
+    }
+    @keyframes animBunnyHop {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-20px) scaleY(1.06); }
+    }
+    @keyframes animHeroPose {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.1) translateY(-8px); }
+    }
+
+    .svg-jump { animation: animJump 0.75s infinite ease-in-out; transform-origin: 110px 180px; }
+    .svg-wiggle { animation: animWiggle 0.75s infinite ease-in-out; transform-origin: 110px 175px; }
+    .svg-stretch { animation: animStretch 0.9s infinite ease-in-out; transform-origin: 110px 185px; }
+    .svg-wing-l { animation: animWingLeft 0.55s infinite ease-in-out; transform-origin: 92px 86px; }
+    .svg-wing-r { animation: animWingRight 0.55s infinite ease-in-out; transform-origin: 128px 86px; }
+    .svg-puppet { animation: animPuppet 0.9s infinite ease-in-out; transform-origin: 110px 18px; }
+    .svg-press { animation: animPress 0.6s infinite ease-in-out; transform-origin: 110px 110px; }
+    .svg-graze { animation: animGraze 1.05s infinite ease-in-out; transform-origin: 135px 98px; }
+    .svg-cow-hop { animation: animCowHop 0.85s infinite ease-in-out; transform-origin: 110px 140px; }
+    .svg-moo { animation: animMoo 0.8s infinite ease-in-out; transform-origin: 146px 86px; }
+    .svg-sniff { animation: animSniff 0.95s infinite ease-in-out; transform-origin: 96px 110px; }
+    .svg-plant { animation: animPlant 0.85s infinite ease-in-out; transform-origin: 110px 120px; }
+    .svg-clap { animation: animClapDance 0.65s infinite ease-in-out; transform-origin: 110px 120px; }
+    .svg-balloon { animation: animBalloon 1.1s infinite ease-in-out; transform-origin: 155px 76px; }
+    .svg-quack { animation: animQuack 0.65s infinite ease-in-out; transform-origin: 110px 120px; }
+    .svg-farm { animation: animFarmSing 0.8s infinite ease-in-out; transform-origin: 110px 115px; }
+    .svg-pop { animation: animPop 0.75s infinite ease-in-out; transform-origin: 148px 72px; }
+    .svg-robot { animation: animRobot 0.7s infinite ease-in-out; transform-origin: 110px 115px; }
+    .svg-crab { animation: animCrab 0.75s infinite ease-in-out; transform-origin: 110px 125px; }
+    .svg-penguin { animation: animPenguin 0.75s infinite ease-in-out; transform-origin: 110px 125px; }
+    .svg-bunny { animation: animBunnyHop 0.65s infinite ease-in-out; transform-origin: 110px 172px; }
+    .svg-hero { animation: animHeroPose 0.8s infinite ease-in-out; transform-origin: 110px 115px; }
 
     @media (max-width: 640px) {
       .nav-side-btn {
@@ -493,21 +676,17 @@
   </style>
 </head>
 <body>
-  <!-- Üst Başlık ve İlerleme Çubuğu -->
   <div class="top-bar">
     <div class="game-title">
       <span>📖</span>
       <span>Akıcı Okuma ve Hareket Oyunu</span>
     </div>
-    <div class="progress-pill" id="progressBadge">
-    Kart: 1 / 9
-  </div>
-  <div class="action-group">
+    <div class="progress-pill" id="progressBadge">Kart: 1 / 10</div>
+    <div class="action-group">
       <button type="button" class="shuffle-btn" id="shuffleBtn">🔀 Karıştır & Başla</button>
     </div>
   </div>
 
-  <!-- Orta Sahne: Sol Geri + Dev Kart + Sağ İleri -->
   <div class="stage-row">
     <button type="button" class="nav-side-btn" id="prevBtn" aria-label="Önceki Kart">
       <span>◀</span>
@@ -528,400 +707,294 @@
     </button>
   </div>
 
-  <!-- Alt Bilgi Çubuğu -->
   <div class="bottom-bar">
-    <div class="stage-label-text" id="stageInfo">Tek Kelimelik Kartlar (10 Kart)</div>
+    <div class="stage-label-text" id="stageInfo">1. Aşama: Tek Kelimelik Kartlar</div>
     <div class="helper-label-text" id="helperInfo">Kelimeyi okuyun, ardından karta basıp 15 saniyelik eğlenceli hareketi yapın!</div>
   </div>
 
   <script>
-    // Öğrencinin sınıfta yapacağı hareketi NET biçimde gösteren tam boy animasyonlu karakter çizimleri
     const ANIMATIONS = {
-      // 1. İpli Kukla Hareketi
-      puppet: `
-        <svg viewBox="0 0 220 200">
-          <line x1="65" y1="14" x2="155" y2="14" stroke="#92400e" stroke-width="6" stroke-linecap="round"/>
-          <g class="svg-puppet">
-            <line x1="110" y1="14" x2="110" y2="42" stroke="#64748b" stroke-width="2.5" stroke-dasharray="4 3"/>
-            <line x1="78" y1="14" x2="62" y2="74" stroke="#64748b" stroke-width="2.5" stroke-dasharray="4 3"/>
-            <line x1="142" y1="14" x2="158" y2="74" stroke="#64748b" stroke-width="2.5" stroke-dasharray="4 3"/>
-            <circle cx="110" cy="58" r="20" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
-            <circle cx="103" cy="55" r="3" fill="#1e293b"/>
-            <circle cx="117" cy="55" r="3" fill="#1e293b"/>
-            <path d="M102 64 Q110 72 118 64" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-            <rect x="92" y="80" width="36" height="48" rx="12" fill="#ef4444" stroke="#1e293b" stroke-width="4.5"/>
-            <path d="M92 90 L62 74" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <path d="M128 90 L158 74" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <path d="M100 128 L82 168 L70 168" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M120 128 L138 168 L150 168" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-        </svg>`,
-
-      // 2. İnek Boynuzu ve Otlanma Hareketi
-      cow: `
+      catMeow: `
         <svg viewBox="0 0 220 200">
           <g class="svg-wiggle">
-            <circle cx="110" cy="64" r="22" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
-            <circle cx="103" cy="60" r="3" fill="#1e293b"/>
-            <circle cx="117" cy="60" r="3" fill="#1e293b"/>
-            <ellipse cx="110" cy="72" rx="11" ry="7" fill="#fbcfe8" stroke="#1e293b" stroke-width="3"/>
-            <rect x="90" y="88" width="40" height="50" rx="12" fill="#3b82f6" stroke="#1e293b" stroke-width="4.5"/>
-            <path d="M90 96 L72 64 L88 34" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M130 96 L148 64 L132 34" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M100 138 L94 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <path d="M120 138 L126 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="110" cy="66" r="24" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
+            <polygon points="88,52 94,28 106,46" fill="#fde047" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="132,52 126,28 114,46" fill="#fde047" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="101" cy="63" r="3.5" fill="#1e293b"/>
+            <circle cx="119" cy="63" r="3.5" fill="#1e293b"/>
+            <polygon points="110,69 106,74 114,74" fill="#fb7185"/>
+            <path d="M84 68 L98 70 M84 76 L98 74 M136 68 L122 70 M136 76 L122 74" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="92" y="92" width="36" height="44" rx="13" fill="#f97316" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M128 124 Q162 114 156 90" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+            <path d="M100 136 L90 174" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M120 136 L130 174" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
           </g>
-          <text x="164" y="46" font-size="22" font-weight="900" fill="#b45309">Möö!</text>
+          <text x="148" y="42" font-size="19" font-weight="900" fill="#ea580c">Miyav!</text>
         </svg>`,
-
-      // 2b. Otlayan Gerçek İnek Animasyonu ("İnek otlar." için)
-      grazingCow: `
+      monkeyBanana: `
         <svg viewBox="0 0 220 200">
-          <!-- Çimen Zemini -->
-          <rect x="14" y="166" width="192" height="18" rx="9" fill="#22c55e"/>
-          <path d="M148 166 L142 148 M156 166 L156 144 M164 166 L172 148 M178 166 L184 152" stroke="#15803d" stroke-width="4.5" stroke-linecap="round"/>
-          <!-- İnek Bacakları -->
-          <rect x="52" y="124" width="11" height="44" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
-          <rect x="70" y="124" width="11" height="44" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5"/>
-          <rect x="112" y="124" width="11" height="44" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
-          <rect x="128" y="124" width="11" height="44" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5"/>
-          <!-- Kuyruk -->
-          <path d="M44 92 Q24 106 30 132" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
-          <ellipse cx="30" cy="135" rx="5" ry="8" fill="#1e293b"/>
-          <!-- İnek Gövdesi ve Benekler -->
-          <rect x="42" y="76" width="102" height="58" rx="26" fill="#ffffff" stroke="#1e293b" stroke-width="4.5"/>
-          <ellipse cx="74" cy="96" rx="14" ry="10" fill="#1e293b"/>
-          <ellipse cx="114" cy="108" rx="12" ry="9" fill="#1e293b"/>
-          <!-- Başını Eğip Otlayan İnek Kafası -->
-          <g class="svg-graze">
-            <rect x="128" y="82" width="46" height="42" rx="18" fill="#ffffff" stroke="#1e293b" stroke-width="4.5"/>
-            <!-- Boynuzlar ve Kulaklar -->
-            <path d="M138 82 Q132 66 144 68" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
-            <path d="M158 82 Q164 66 152 68" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
-            <ellipse cx="130" cy="90" rx="8" ry="4.5" fill="#1e293b"/>
-            <!-- Göz -->
-            <circle cx="154" cy="95" r="3.5" fill="#1e293b"/>
-            <!-- Pembe Burun ve Ot -->
-            <ellipse cx="164" cy="112" rx="13" ry="10" fill="#fbcfe8" stroke="#1e293b" stroke-width="3.5"/>
-            <circle cx="160" cy="111" r="2" fill="#831843"/>
-            <circle cx="168" cy="111" r="2" fill="#831843"/>
-            <path d="M166 122 L174 136 M162 122 L158 136" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+          <g class="svg-jump">
+            <circle cx="104" cy="60" r="21" fill="#d97706" stroke="#1e293b" stroke-width="4.5"/>
+            <circle cx="80" cy="58" r="7" fill="#fbbf24" stroke="#1e293b" stroke-width="3.5"/>
+            <circle cx="128" cy="58" r="7" fill="#fbbf24" stroke="#1e293b" stroke-width="3.5"/>
+            <circle cx="97" cy="57" r="3" fill="#1e293b"/>
+            <circle cx="111" cy="57" r="3" fill="#1e293b"/>
+            <path d="M97 68 Q104 75 111 68" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="86" y="84" width="36" height="46" rx="13" fill="#b45309" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M122 92 L152 56" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M152 44 Q168 34 174 52 Q160 54 152 44" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+            <path d="M95 130 L82 170" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M113 130 L126 170" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
           </g>
+          <text x="142" y="32" font-size="18" font-weight="900" fill="#b45309">Muz!</text>
         </svg>`,
-
-      // 2bb. Mööleyen Gerçek İnek Animasyonu ("İnek" tek kelimesi için)
-      mooingCow: `
+      duckQuack: `
         <svg viewBox="0 0 220 200">
-          <!-- Çimen Zemini -->
-          <rect x="14" y="166" width="192" height="18" rx="9" fill="#22c55e"/>
-          <!-- İnek Bacakları -->
-          <rect x="52" y="124" width="11" height="44" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
-          <rect x="70" y="124" width="11" height="44" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5"/>
-          <rect x="112" y="124" width="11" height="44" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
-          <rect x="128" y="124" width="11" height="44" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5"/>
-          <!-- Kuyruk -->
-          <path d="M44 92 Q24 106 30 132" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
-          <ellipse cx="30" cy="135" rx="5" ry="8" fill="#1e293b"/>
-          <!-- İnek Gövdesi ve Benekler -->
-          <rect x="42" y="76" width="102" height="58" rx="26" fill="#ffffff" stroke="#1e293b" stroke-width="4.5"/>
-          <ellipse cx="74" cy="96" rx="14" ry="10" fill="#1e293b"/>
-          <ellipse cx="114" cy="108" rx="12" ry="9" fill="#1e293b"/>
-          <!-- Başını Kaldırıp Mööleyen İnek Kafası -->
-          <g class="svg-moo">
-            <rect x="128" y="54" width="46" height="42" rx="18" fill="#ffffff" stroke="#1e293b" stroke-width="4.5"/>
-            <path d="M138 54 Q132 38 144 40" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
-            <path d="M158 54 Q164 38 152 40" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
-            <ellipse cx="130" cy="62" rx="8" ry="4.5" fill="#1e293b"/>
-            <circle cx="154" cy="67" r="3.5" fill="#1e293b"/>
-            <!-- Açık Ağızla Mööleme -->
-            <ellipse cx="164" cy="82" rx="13" ry="10" fill="#fbcfe8" stroke="#1e293b" stroke-width="3.5"/>
-            <ellipse cx="166" cy="85" rx="6" ry="5" fill="#be123c"/>
-            <!-- Ses Dalgaları -->
-            <path d="M183 68 Q191 76 183 84 M191 62 Q203 76 191 90" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+          <g class="svg-quack">
+            <circle cx="110" cy="56" r="20" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
+            <circle cx="104" cy="52" r="3" fill="#1e293b"/>
+            <polygon points="128,54 152,60 128,66" fill="#f97316" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+            <ellipse cx="110" cy="108" rx="34" ry="26" fill="#facc15" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M96 132 L86 172 L74 172" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M122 132 L132 172 L144 172" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
-          <text x="148" y="30" font-size="20" font-weight="900" fill="#b45309">Möö!</text>
+          <text x="148" y="38" font-size="18" font-weight="900" fill="#ea580c">Vak vak!</text>
         </svg>`,
-
-      // 2c. Lale Koklama Hareketi
-      flower: `
+      frogJump: `
         <svg viewBox="0 0 220 200">
-          <g class="svg-sniff">
-            <circle cx="88" cy="56" r="21" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
-            <circle cx="94" cy="52" r="3" fill="#1e293b"/>
-            <path d="M88 63 Q96 69 102 62" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-            <rect x="70" y="80" width="36" height="52" rx="12" fill="#ec4899" stroke="#1e293b" stroke-width="4.5"/>
-            <path d="M106 94 L138 86" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <!-- Lale -->
-            <line x1="142" y1="126" x2="142" y2="74" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
-            <path d="M142 104 Q158 94 156 84 Q144 88 142 104" fill="#22c55e"/>
-            <path d="M130 62 C130 78 154 78 154 62 L154 48 L148 55 L142 46 L136 55 L130 48 Z" fill="#ef4444" stroke="#1e293b" stroke-width="3"/>
+          <g class="svg-jump">
+            <circle cx="96" cy="52" r="9" fill="#4ade80" stroke="#1e293b" stroke-width="3.5"/>
+            <circle cx="124" cy="52" r="9" fill="#4ade80" stroke="#1e293b" stroke-width="3.5"/>
+            <circle cx="96" cy="52" r="3" fill="#1e293b"/>
+            <circle cx="124" cy="52" r="3" fill="#1e293b"/>
+            <ellipse cx="110" cy="88" rx="38" ry="28" fill="#22c55e" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M94 68 Q110 78 126 68" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M76 112 L56 146 L70 166" fill="none" stroke="#16a34a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M144 112 L164 146 L150 166" fill="none" stroke="#16a34a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
-          <path d="M78 132 L74 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-          <path d="M96 132 L102 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-          <text x="158" y="44" font-size="19" font-weight="900" fill="#be185d">Mmmm!</text>
+          <text x="142" y="36" font-size="18" font-weight="900" fill="#15803d">Vırak!</text>
         </svg>`,
-
-      // 2d. Toprağa Lale Ekme Hareketi ("Ela lale eker." için)
-      plantTulip: `
+      clapDance: `
         <svg viewBox="0 0 220 200">
-          <rect x="14" y="164" width="192" height="22" rx="10" fill="#b45309"/>
-          <rect x="14" y="158" width="192" height="9" rx="4" fill="#22c55e"/>
-          <g class="svg-plant">
-            <circle cx="110" cy="54" r="20" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
+          <g class="svg-clap">
+            <circle cx="110" cy="54" r="21" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
             <circle cx="103" cy="50" r="3" fill="#1e293b"/>
             <circle cx="117" cy="50" r="3" fill="#1e293b"/>
-            <path d="M103 60 Q110 66 117 60" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-            <rect x="92" y="78" width="36" height="48" rx="12" fill="#ec4899" stroke="#1e293b" stroke-width="4.5"/>
-            <path d="M92 92 L76 136" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <path d="M128 92 L144 136" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <path d="M100 126 L86 160" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <path d="M120 126 L134 160" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M102 61 Q110 69 118 61" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="90" y="78" width="40" height="50" rx="13" fill="#ec4899" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M90 90 L114 78" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M130 90 L108 78" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="110" cy="74" r="7" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+            <path d="M100 128 L84 172" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M120 128 L136 172" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
           </g>
-          <!-- Toprağa Ekilen Lale -->
-          <line x1="110" y1="158" x2="110" y2="128" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M101 124 C101 136 119 136 119 124 L119 113 L114 119 L110 112 L106 119 L101 113 Z" fill="#ef4444" stroke="#1e293b" stroke-width="2.5"/>
+          <text x="146" y="44" font-size="19" font-weight="900" fill="#be185d">Alkış!</text>
         </svg>`,
-
-      // 2e. Nane Koklama Hareketi ("Nil nane koklar." için)
-      sniffHerb: `
+      aliBabaFarm: `
+        <svg viewBox="0 0 220 200">
+          <g class="svg-farm">
+            <circle cx="110" cy="56" r="21" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
+            <circle cx="103" cy="52" r="3" fill="#1e293b"/>
+            <circle cx="117" cy="52" r="3" fill="#1e293b"/>
+            <path d="M102 63 Q110 71 118 63" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="90" y="80" width="40" height="50" rx="13" fill="#16a34a" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M90 92 L64 72" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M130 92 L156 72" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M100 130 L86 172" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M120 130 L134 172" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <text x="142" y="34" font-size="18" font-weight="900" fill="#15803d">Çiftlik!</text>
+        </svg>`,
+      cowHopMoo: `
+        <svg viewBox="0 0 220 200">
+          <rect x="16" y="168" width="188" height="16" rx="8" fill="#22c55e"/>
+          <g class="svg-cow-hop">
+            <rect x="56" y="124" width="10" height="36" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+            <rect x="74" y="124" width="10" height="36" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5"/>
+            <rect x="114" y="124" width="10" height="36" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+            <rect x="130" y="124" width="10" height="36" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5"/>
+            <path d="M48 92 Q28 80 32 114" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="46" y="76" width="98" height="54" rx="24" fill="#ffffff" stroke="#1e293b" stroke-width="4.5"/>
+            <ellipse cx="76" cy="96" rx="13" ry="9" fill="#1e293b"/>
+            <ellipse cx="114" cy="108" rx="11" ry="8" fill="#1e293b"/>
+            <rect x="130" y="54" width="44" height="42" rx="17" fill="#ffffff" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M140 54 Q134 38 146 40" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+            <path d="M160 54 Q166 38 154 40" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="155" cy="67" r="3.5" fill="#1e293b"/>
+            <ellipse cx="165" cy="82" rx="12" ry="9" fill="#fbcfe8" stroke="#1e293b" stroke-width="3.5"/>
+            <ellipse cx="167" cy="85" rx="5.5" ry="4.5" fill="#be123c"/>
+            <path d="M184 68 Q192 76 184 84" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <text x="144" y="30" font-size="19" font-weight="900" fill="#b45309">Möööö!</text>
+        </svg>`,
+      graze: `
+        <svg viewBox="0 0 220 200">
+          <rect x="16" y="164" width="188" height="18" rx="9" fill="#22c55e"/>
+          <path d="M148 164 L142 146 M156 164 L156 142 M164 164 L172 146" stroke="#15803d" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="52" y="122" width="11" height="44" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+          <rect x="114" y="122" width="11" height="44" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+          <rect x="42" y="76" width="100" height="56" rx="24" fill="#ffffff" stroke="#1e293b" stroke-width="4.5"/>
+          <ellipse cx="74" cy="96" rx="13" ry="9" fill="#1e293b"/>
+          <g class="svg-graze">
+            <rect x="128" y="82" width="44" height="40" rx="16" fill="#ffffff" stroke="#1e293b" stroke-width="4.5"/>
+            <circle cx="152" cy="95" r="3.5" fill="#1e293b"/>
+            <ellipse cx="162" cy="110" rx="12" ry="9" fill="#fbcfe8" stroke="#1e293b" stroke-width="3.5"/>
+            <path d="M164 119 L172 134" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <text x="146" y="42" font-size="18" font-weight="900" fill="#15803d">Möö!</text>
+        </svg>`,
+      plant: `
+        <svg viewBox="0 0 220 200">
+          <rect x="16" y="164" width="188" height="20" rx="9" fill="#b45309"/>
+          <rect x="16" y="158" width="188" height="8" rx="4" fill="#22c55e"/>
+          <g class="svg-plant">
+            <circle cx="104" cy="54" r="20" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
+            <circle cx="98" cy="50" r="3" fill="#1e293b"/>
+            <circle cx="110" cy="50" r="3" fill="#1e293b"/>
+            <path d="M98 60 Q104 66 110 60" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="86" y="78" width="36" height="46" rx="12" fill="#ec4899" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M86 92 L72 134" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M122 92 L138 134" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M95 124 L82 158" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M113 124 L126 158" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <line x1="146" y1="158" x2="146" y2="124" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M137 120 C137 132 155 132 155 120 L155 109 L150 115 L146 108 L142 115 L137 109 Z" fill="#ef4444" stroke="#1e293b" stroke-width="2.5"/>
+        </svg>`,
+      sniff: `
         <svg viewBox="0 0 220 200">
           <g class="svg-sniff">
             <circle cx="86" cy="56" r="21" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
             <circle cx="92" cy="52" r="3" fill="#1e293b"/>
             <path d="M86 63 Q94 69 100 62" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-            <rect x="68" y="80" width="36" height="52" rx="12" fill="#10b981" stroke="#1e293b" stroke-width="4.5"/>
+            <rect x="68" y="80" width="36" height="50" rx="12" fill="#10b981" stroke="#1e293b" stroke-width="4.5"/>
             <path d="M104 94 L136 86" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <!-- Nane Yaprakları -->
             <line x1="142" y1="126" x2="142" y2="68" stroke="#15803d" stroke-width="4.5" stroke-linecap="round"/>
             <ellipse cx="131" cy="76" rx="11" ry="6.5" transform="rotate(-22 131 76)" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/>
             <ellipse cx="153" cy="72" rx="11" ry="6.5" transform="rotate(22 153 72)" fill="#4ade80" stroke="#14532d" stroke-width="2.5"/>
-            <ellipse cx="132" cy="94" rx="10" ry="6" transform="rotate(-18 132 94)" fill="#16a34a" stroke="#14532d" stroke-width="2.5"/>
           </g>
-          <path d="M76 132 L72 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-          <path d="M94 132 L100 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-          <text x="156" y="44" font-size="18" font-weight="900" fill="#047857">Ferah!</text>
+          <path d="M76 130 L72 176" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M94 130 L100 176" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <text x="156" y="44" font-size="18" font-weight="900" fill="#047857">Mmmm!</text>
         </svg>`,
-
-      // 2f. Rulo Olma Hareketi ("Ali rulo ol." için)
-      rollSelf: `
+      balloonPop: `
         <svg viewBox="0 0 220 200">
-          <g class="svg-roll-self">
-            <rect x="64" y="54" width="92" height="106" rx="34" fill="#f59e0b" stroke="#1e293b" stroke-width="5"/>
-            <ellipse cx="110" cy="56" rx="44" ry="12" fill="#fde68a" stroke="#1e293b" stroke-width="3.5"/>
-            <ellipse cx="110" cy="158" rx="44" ry="12" fill="#d97706" stroke="#1e293b" stroke-width="3.5"/>
-            <path d="M68 88 Q110 100 152 88" fill="none" stroke="#92400e" stroke-width="3"/>
-            <path d="M68 122 Q110 134 152 122" fill="none" stroke="#92400e" stroke-width="3"/>
-            <!-- Rulo İçinden Gülümseyen Yüz -->
-            <circle cx="110" cy="106" r="20" fill="#fde047" stroke="#1e293b" stroke-width="4"/>
-            <circle cx="103" cy="102" r="3" fill="#1e293b"/>
-            <circle cx="117" cy="102" r="3" fill="#1e293b"/>
-            <path d="M103 112 Q110 118 117 112" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="92" cy="58" r="21" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
+          <circle cx="86" cy="54" r="3" fill="#1e293b"/>
+          <circle cx="100" cy="54" r="3" fill="#1e293b"/>
+          <circle cx="94" cy="65" r="5" fill="#f97316"/>
+          <rect x="74" y="82" width="36" height="48" rx="12" fill="#3b82f6" stroke="#1e293b" stroke-width="4.5"/>
+          <path d="M110 92 L134 82" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M84 130 L74 174" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M102 130 L114 174" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <g class="svg-pop">
+            <ellipse cx="154" cy="72" rx="22" ry="27" fill="#ef4444" stroke="#1e293b" stroke-width="4"/>
+            <path d="M154 99 Q150 116 158 130" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
           </g>
+          <text x="144" y="34" font-size="18" font-weight="900" fill="#dc2626">Pof!</text>
         </svg>`,
-
-      // 3. Tren Tekerleği Hareketi
-      train: `
+      robotDance: `
         <svg viewBox="0 0 220 200">
-          <g class="svg-march">
-            <circle cx="110" cy="54" r="21" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
-            <circle cx="103" cy="50" r="3" fill="#1e293b"/>
-            <circle cx="117" cy="50" r="3" fill="#1e293b"/>
-            <path d="M103 60 Q110 67 117 60" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-            <rect x="90" y="78" width="40" height="52" rx="12" fill="#22c55e" stroke="#1e293b" stroke-width="4.5"/>
-            <g class="svg-wheel-l">
-              <circle cx="86" cy="96" r="18" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="6 4"/>
-              <path d="M86 96 L68 84" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            </g>
-            <g class="svg-wheel-r">
-              <circle cx="134" cy="96" r="18" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="6 4"/>
-              <path d="M134 96 L152 108" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            </g>
-            <path d="M100 130 L90 178" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <path d="M120 130 L132 174" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <g class="svg-robot">
+            <line x1="110" y1="24" x2="110" y2="42" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="110" cy="20" r="6" fill="#ef4444" stroke="#1e293b" stroke-width="3"/>
+            <rect x="82" y="42" width="56" height="40" rx="10" fill="#94a3b8" stroke="#1e293b" stroke-width="4.5"/>
+            <circle cx="98" cy="62" r="5" fill="#38bdf8" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="122" cy="62" r="5" fill="#38bdf8" stroke="#1e293b" stroke-width="2.5"/>
+            <path d="M98 73 L122 73" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="78" y="86" width="64" height="50" rx="10" fill="#64748b" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M78 96 L52 82 L52 104" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M142 96 L168 110 L168 88" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="88" y="136" width="14" height="32" rx="5" fill="#475569" stroke="#1e293b" stroke-width="4"/>
+            <rect x="118" y="136" width="14" height="32" rx="5" fill="#475569" stroke="#1e293b" stroke-width="4"/>
           </g>
-          <text x="152" y="38" font-size="20" font-weight="900" fill="#15803d">Çuf çuf!</text>
+          <text x="146" y="38" font-size="18" font-weight="900" fill="#0284c7">Bip bop!</text>
         </svg>`,
-
-      // 4. Kartal Kanat Çırpma Hareketi
-      eagle: `
+      crabWalk: `
         <svg viewBox="0 0 220 200">
-          <circle cx="110" cy="56" r="21" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
-          <circle cx="103" cy="52" r="3" fill="#1e293b"/>
-          <circle cx="117" cy="52" r="3" fill="#1e293b"/>
-          <path d="M103 62 Q110 69 117 62" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-          <rect x="92" y="80" width="36" height="50" rx="12" fill="#f97316" stroke="#1e293b" stroke-width="4.5"/>
-          <path d="M92 86 L34 68" class="svg-wing-l" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
-          <path d="M128 86 L186 68" class="svg-wing-r" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
-          <path d="M102 130 L96 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-          <path d="M118 130 L124 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-        </svg>`,
-
-      // 5. Tilki Zıplama Hareketi
-      fox: `
-        <svg viewBox="0 0 220 200">
-          <g class="svg-jump">
-            <circle cx="110" cy="64" r="21" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
-            <circle cx="103" cy="60" r="3" fill="#1e293b"/>
-            <circle cx="117" cy="60" r="3" fill="#1e293b"/>
-            <path d="M103 70 Q110 77 117 70" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-            <rect x="92" y="88" width="36" height="46" rx="12" fill="#f97316" stroke="#1e293b" stroke-width="4.5"/>
-            <path d="M92 94 L76 62 L92 38" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M128 94 L144 62 L128 38" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M100 134 L86 164 L96 176" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M120 134 L134 164 L124 176" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="svg-crab">
+            <ellipse cx="110" cy="112" rx="44" ry="28" fill="#fb7185" stroke="#1e293b" stroke-width="4.5"/>
+            <circle cx="96" cy="92" r="5" fill="#1e293b"/>
+            <circle cx="124" cy="92" r="5" fill="#1e293b"/>
+            <path d="M98 118 Q110 126 122 118" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M68 102 L42 82 L50 70 L58 82 L68 74" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M152 102 L178 82 L170 70 L162 82 L152 74" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M76 134 L58 158 M94 138 L86 162 M126 138 L134 162 M144 134 L162 158" stroke="#be123c" stroke-width="5" stroke-linecap="round"/>
           </g>
-          <path d="M76 186 L144 186" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"/>
+          <text x="148" y="38" font-size="18" font-weight="900" fill="#be123c">Yan yan!</text>
         </svg>`,
-
-      // 6. Kule Olma / Yukarı Uzama Hareketi
-      tower: `
+      penguinWaddle: `
         <svg viewBox="0 0 220 200">
-          <g class="svg-stretch">
-            <path d="M92 92 L74 52 L110 18" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M128 92 L146 52 L110 18" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="110" cy="64" r="20" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
-            <circle cx="103" cy="60" r="3" fill="#1e293b"/>
-            <circle cx="117" cy="60" r="3" fill="#1e293b"/>
-            <path d="M103 70 Q110 76 117 70" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-            <rect x="92" y="86" width="36" height="52" rx="12" fill="#3b82f6" stroke="#1e293b" stroke-width="4.5"/>
-            <path d="M102 138 L102 184" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <path d="M118 138 L118 184" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <g class="svg-penguin">
+            <ellipse cx="110" cy="108" rx="34" ry="44" fill="#1e293b" stroke="#0f172a" stroke-width="4.5"/>
+            <ellipse cx="110" cy="114" rx="22" ry="32" fill="#f8fafc"/>
+            <circle cx="101" cy="80" r="3.5" fill="#0f172a"/>
+            <circle cx="119" cy="80" r="3.5" fill="#0f172a"/>
+            <polygon points="104,87 116,87 110,96" fill="#f97316" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M76 96 Q54 112 68 128" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M144 96 Q166 112 152 128" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M96 150 L84 168 L74 168" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M124 150 L136 168 L146 168" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
+          <text x="142" y="36" font-size="18" font-weight="900" fill="#0284c7">Paytak!</text>
         </svg>`,
-
-      // 7. Kornaya Basma Hareketi
-      horn: `
+      bunnyJump: `
         <svg viewBox="0 0 220 200">
-          <circle cx="96" cy="56" r="21" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
-          <circle cx="92" cy="52" r="3" fill="#1e293b"/>
-          <circle cx="106" cy="52" r="3" fill="#1e293b"/>
-          <circle cx="101" cy="63" r="5" fill="#ef4444"/>
-          <rect x="78" y="80" width="36" height="52" rx="12" fill="#ef4444" stroke="#1e293b" stroke-width="4.5"/>
-          <g class="svg-press">
-            <path d="M114 94 L148 94" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <circle cx="156" cy="94" r="14" fill="#facc15" stroke="#1e293b" stroke-width="4"/>
-            <path d="M174 80 L190 72 M176 94 L194 94 M174 108 L190 116" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+          <g class="svg-bunny">
+            <ellipse cx="98" cy="36" rx="7" ry="22" transform="rotate(-10 98 36)" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
+            <ellipse cx="122" cy="36" rx="7" ry="22" transform="rotate(10 122 36)" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
+            <circle cx="110" cy="70" r="21" fill="#f8fafc" stroke="#1e293b" stroke-width="4.5"/>
+            <circle cx="102" cy="66" r="3" fill="#1e293b"/>
+            <circle cx="118" cy="66" r="3" fill="#1e293b"/>
+            <circle cx="110" cy="73" r="3.5" fill="#fb7185"/>
+            <ellipse cx="110" cy="112" rx="28" ry="26" fill="#f8fafc" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M84 102 L64 90" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+            <path d="M136 102 L156 90" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="88" cy="158" rx="14" ry="8" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5"/>
+            <ellipse cx="132" cy="158" rx="14" ry="8" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5"/>
           </g>
-          <path d="M88 132 L84 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-          <path d="M104 132 L112 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-          <text x="136" y="54" font-size="20" font-weight="900" fill="#dc2626">Düt düt!</text>
+          <text x="146" y="38" font-size="18" font-weight="900" fill="#db2777">Zıp zıp!</text>
         </svg>`,
-
-      // 8. Rulo Tutma / Sarma Hareketi
-      roll: `
+      beeBuzz: `
         <svg viewBox="0 0 220 200">
-          <g class="svg-roll">
-            <circle cx="110" cy="56" r="21" fill="#fde047" stroke="#1e293b" stroke-width="4.5"/>
-            <circle cx="103" cy="52" r="3" fill="#1e293b"/>
-            <circle cx="117" cy="52" r="3" fill="#1e293b"/>
-            <path d="M103 62 Q110 69 117 62" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-            <rect x="92" y="80" width="36" height="50" rx="12" fill="#a855f7" stroke="#1e293b" stroke-width="4.5"/>
-            <path d="M92 94 L68 104" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <path d="M128 94 L152 104" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <rect x="74" y="96" width="72" height="16" rx="8" fill="#fbbf24" stroke="#1e293b" stroke-width="3.5"/>
-            <path d="M102 130 L96 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
-            <path d="M118 130 L124 180" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <g class="svg-bee">
+            <ellipse cx="92" cy="68" rx="20" ry="13" transform="rotate(-25 92 68)" fill="#bae6fd" stroke="#1e293b" stroke-width="3.5"/>
+            <ellipse cx="128" cy="68" rx="20" ry="13" transform="rotate(25 128 68)" fill="#bae6fd" stroke="#1e293b" stroke-width="3.5"/>
+            <ellipse cx="110" cy="106" rx="34" ry="26" fill="#facc15" stroke="#1e293b" stroke-width="4.5"/>
+            <path d="M96 82 L96 130 M112 80 L112 132 M126 83 L126 129" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+            <polygon points="144,100 160,106 144,112" fill="#1e293b"/>
+            <circle cx="90" cy="100" r="3.5" fill="#1e293b"/>
+            <path d="M82 84 Q72 68 64 74" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M94 82 Q88 64 78 68" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
           </g>
+          <text x="142" y="36" font-size="18" font-weight="900" fill="#ca8a04">Vızzz!</text>
         </svg>`
     };
 
-    // SADECE A, N, E, T, İ, L, O, K, U, R, I harflerini içeren TEK KELİMELİK ve İKİ KELİMELİK kartlar
-    // Tüm harfler yalnızca A, N, E, T, İ, L, O, K, U, R, I kümesindendir:
-    // Tek kelimeler: İnek, Tren, Kartal, Tilki, Kukla, Korna (6 kart)
-    // İki kelimelik eğlenceli/hareketli kartlar:
-    // - "Kukla ol." (K,u,k,l,a o,l)
-    // - "İnek otlar." (İ,n,e,k o,t,l,a,r)
-    // - "Tilki atlar." (T,i,l,k,i a,t,l,a,r)
-    // - "Korna tut." (K,o,r,n,a t,u,t)
-    // - "Kule kur." (K,u,l,e k,u,r)
-    // - "Kartal ol." (K,a,r,t,a,l o,l)
     const SINGLE_WORDS = [
-      {
-        text: "İnek",
-        badge: "Tek Kelime",
-        stageLabel: "1. Aşama: Tek Kelimelik Kartlar",
-        moveTitle: "🐄 Mööleyen İnek Hareketi",
-        moveDesc: "İnek gibi başını kaldırıp ses dalgalarıyla 'Möööö!' diye mööle!",
-        anim: "mooingCow"
-      },
-      {
-        text: "Kukla",
-        badge: "Tek Kelime",
-        stageLabel: "1. Aşama: Tek Kelimelik Kartlar",
-        moveTitle: "🎭 İpli Kukla Hareketi",
-        moveDesc: "Kollarını ve bacaklarını yukarıdan ipler çekiyormuş gibi gevşekçe salla!",
-        anim: "puppet"
-      },
-      {
-        text: "Kartal",
-        badge: "Tek Kelime",
-        stageLabel: "1. Aşama: Tek Kelimelik Kartlar",
-        moveTitle: "🦅 Kartal Kanat Hareketi",
-        moveDesc: "İki kolunu yana tam aç ve büyük bir kartal gibi ağır ağır kanat çırp!",
-        anim: "eagle"
-      },
-      {
-        text: "Tilki",
-        badge: "Tek Kelime",
-        stageLabel: "1. Aşama: Tek Kelimelik Kartlar",
-        moveTitle: "🦊 Tilki Zıplama Hareketi",
-        moveDesc: "Dizlerini hafif büküp çevik bir tilki gibi yerinde neşeyle zıpla!",
-        anim: "fox"
-      },
-      {
-        text: "Korna",
-        badge: "Tek Kelime",
-        stageLabel: "1. Aşama: Tek Kelimelik Kartlar",
-        moveTitle: "📢 Kornaya Basma Hareketi",
-        moveDesc: "Elini öne uzatıp kornaya basıyormuş gibi 'Düt düt!' diye ses çıkar!",
-        anim: "horn"
-      },
-      {
-        text: "Kule",
-        badge: "Tek Kelime",
-        stageLabel: "1. Aşama: Tek Kelimelik Kartlar",
-        moveTitle: "🗼 Uzayan Kule Hareketi",
-        moveDesc: "Parmak uçlarında yükselip ellerini yukarı birleştirerek uzun bir kule ol!",
-        anim: "tower"
-      }
+      { text: "İnek", badge: "Tek Kelime", stageLabel: "1. Aşama: Tek Kelimelik Kartlar", moveTitle: "🐱 Kedi Gibi Miyavla", moveDesc: "Tatlı bir kedi gibi gerin ve 'Miyav miyav!' diye ses çıkar!", anim: "catMeow" },
+      { text: "Kukla", badge: "Tek Kelime", stageLabel: "1. Aşama: Tek Kelimelik Kartlar", moveTitle: "🐵 Maymun Gibi Muzları Topla", moveDesc: "Yukarıdaki muzları topluyormuş gibi zıplayıp sepete at!", anim: "monkeyBanana" },
+      { text: "Kartal", badge: "Tek Kelime", stageLabel: "1. Aşama: Tek Kelimelik Kartlar", moveTitle: "🦆 Ördek Gibi Vak Vak Yap", moveDesc: "Sallanarak yürü ve neşeyle 'Vak vak vak!' diye bağır!", anim: "duckQuack" },
+      { text: "Tilki", badge: "Tek Kelime", stageLabel: "1. Aşama: Tek Kelimelik Kartlar", moveTitle: "🐸 Kurbağa Gibi Zıpla ve Vırakla", moveDesc: "Kurbağa gibi çömelip zıpla ve 'Vırak vırak!' diye vırakla!", anim: "frogJump" },
+      { text: "Korna", badge: "Tek Kelime", stageLabel: "1. Aşama: Tek Kelimelik Kartlar", moveTitle: "👏 Ellerini Çırparak Dans Et", moveDesc: "Müziğin ritmine göre ellerini çırparak neşeyle dans et!", anim: "clapDance" },
+      { text: "Kule", badge: "Tek Kelime", stageLabel: "1. Aşama: Tek Kelimelik Kartlar", moveTitle: "🐰 Tavşan Gibi Zıp Zıp Zıpla", moveDesc: "Ellerinle tavşan kulağı yapıp neşeyle zıp zıp zıpla!", anim: "bunnyJump" }
     ];
 
     const TWO_WORDS = [
-      {
-        text: "Ela lale eker.",
-        badge: "2 Kelime",
-        stageLabel: "2. Aşama: İki Kelimelik Kartlar",
-        moveTitle: "🌱 Toprağa Lale Ekme Hareketi",
-        moveDesc: "Eğilip toprağa lale eker gibi ellerinle yeri kaz ve laleyi toprağa yerleştir!",
-        anim: "plantTulip"
-      },
-      {
-        text: "İnek otlar.",
-        badge: "2 Kelime",
-        stageLabel: "2. Aşama: İki Kelimelik Kartlar",
-        moveTitle: "🐄 Çayırda Otlayan İnek",
-        moveDesc: "Eğilip otlayan inek gibi başını sallayarak 'Möööö!' diye ses çıkar!",
-        anim: "grazingCow"
-      },
-      {
-        text: "Nil nane koklar.",
-        badge: "2 Kelime",
-        stageLabel: "2. Aşama: İki Kelimelik Kartlar",
-        moveTitle: "🌿 Nane Koklama Hareketi",
-        moveDesc: "Taze naneyi eline alıp burnuna yaklaştırarak derin bir nefesle kokla!",
-        anim: "sniffHerb"
-      },
-      {
-        text: "Onur lale koklar.",
-        badge: "2 Kelime",
-        stageLabel: "2. Aşama: İki Kelimelik Kartlar",
-        moveTitle: "🌷 Onur Lale Kokluyor",
-        moveDesc: "Güzel laleyi alıp kokla ve mis gibi kokusunu içine çek!",
-        anim: "flower"
-      }
+      { text: "Ela lale eker.", badge: "2 Kelime", stageLabel: "2. Aşama: İki Kelimelik Kartlar", moveTitle: "🦀 Yengeç Gibi Yan Yan Yürü", moveDesc: "Ellerinle kıskaç yapıp sağa sola yan yan minik adımlarla yürü!", anim: "crabWalk" },
+      { text: "İnek otlar.", badge: "2 Kelime", stageLabel: "2. Aşama: İki Kelimelik Kartlar", moveTitle: "🐧 Penguen Gibi Paytak Paytak Yürü", moveDesc: "Kollarını iki yana açıp sağa sola sallanarak penguen gibi yürü!", anim: "penguinWaddle" },
+      { text: "Nil nane koklar.", badge: "2 Kelime", stageLabel: "2. Aşama: İki Kelimelik Kartlar", moveTitle: "🐝 Arı Gibi Vızılda ve Uç", moveDesc: "Kollarını kanat gibi açıp 'Vızzzz!' sesi çıkararak minik adımlarla uç!", anim: "beeBuzz" }
     ];
 
-    // SADECE Kırmızı, Mavi ve Yeşil Renkler (9 kartlık karıştırılmış renk dağılımı)
+    const FINAL_SONG_CARD = {
+      text: "Onur lale koklar.",
+      badge: "Son Kart",
+      stageLabel: "Final: Ali Baba'nın Çiftliği",
+      moveTitle: "🎶 Ali Baba'nın Çiftliği Şarkısı",
+      moveDesc: "'Ali Baba'nın bir çiftliği var...' şarkısında tüm hayvan seslerine hep birlikte eşlik et!",
+      anim: "aliBabaFarm"
+    };
+
     const CARD_COLORS = [
       { className: "theme-kirmizi", label: "Kırmızı Kart" },
       { className: "theme-mavi", label: "Mavi Kart" },
@@ -929,6 +1002,8 @@
     ];
 
     const MOVE_DURATION_SECONDS = 15;
+    const ALI_BABA_YT_ID = "LM43PcWPXsI";
+    const ALI_BABA_YT_URL = `https://www.youtube.com/watch?v=${ALI_BABA_YT_ID}`;
 
     let deck = [];
     let currentIndex = 0;
@@ -950,15 +1025,20 @@
         const gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {
-        // Ses engellenirse oyunu etkileme
-      }
+      } catch (e) {}
+    }
+
+    function playMoveMelody() {
+      const notes = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playTone(n, 0.14, "triangle"), idx * 120);
+      });
     }
 
     function playCelebration() {
@@ -971,11 +1051,28 @@
       const copy = arr.slice();
       for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        const temp = copy[i];
-        copy[i] = copy[j];
-        copy[j] = temp;
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
+    }
+
+    // 3-3-4 renk havuzunu aynı renk yan yana gelmeyecek biçimde sıralar
+    function shuffleColorsWithoutConsecutive(colorPool) {
+      const maxAttempts = 200;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const candidate = shuffleArray(colorPool);
+        let hasAdjacentSame = false;
+        for (let i = 1; i < candidate.length; i++) {
+          if (candidate[i].className === candidate[i - 1].className) {
+            hasAdjacentSame = true;
+            break;
+          }
+        }
+        if (!hasAdjacentSame) {
+          return candidate;
+        }
+      }
+      return shuffleArray(colorPool);
     }
 
     function stopMoveTimer() {
@@ -989,22 +1086,21 @@
       stopMoveTimer();
       const orderedCards = [
         ...shuffleArray(SINGLE_WORDS),
-        ...shuffleArray(TWO_WORDS)
+        ...shuffleArray(TWO_WORDS),
+        FINAL_SONG_CARD
       ];
 
-      const colorPool = [];
-      for (let i = 0; i < orderedCards.length; i++) {
-        colorPool.push(CARD_COLORS[i % CARD_COLORS.length]);
-      }
-      const allColors = shuffleArray(colorPool);
+      // Toplam 10 kart için: iki renkten 3'er tane, bir renkten 4 tane (3 + 3 + 4 = 10)
+      const [firstColor, secondColor, thirdColor] = shuffleArray(CARD_COLORS);
+      const exactColorPool = [
+        firstColor, firstColor, firstColor,
+        secondColor, secondColor, secondColor,
+        thirdColor, thirdColor, thirdColor, thirdColor
+      ];
+      const allColors = shuffleColorsWithoutConsecutive(exactColorPool);
 
       deck = orderedCards.map((item, idx) => ({
-        text: item.text,
-        moveTitle: item.moveTitle,
-        moveDesc: item.moveDesc,
-        anim: item.anim,
-        badge: item.badge,
-        stageLabel: item.stageLabel,
+        ...item,
         color: allColors[idx] || CARD_COLORS[0]
       }));
 
@@ -1024,11 +1120,9 @@
       const prevBtn = document.getElementById("prevBtn");
       const nextBtn = document.getElementById("nextBtn");
 
-      if (!flashCard || !Array.isArray(deck) || !deck.length) return;
+      if (!flashCard || !deck.length) return;
 
-      if (currentIndex >= deck.length) {
-        isFinished = true;
-      }
+      if (currentIndex >= deck.length) isFinished = true;
 
       if (isFinished) {
         stopMoveTimer();
@@ -1071,19 +1165,36 @@
         flashCard.className = `flash-card ${safeColor.className}`;
         levelTag.textContent = card.badge;
         colorTag.textContent = safeColor.label;
-        helperInfo.textContent = "Kelimeyi sesli okuyun, ardından karta veya İleri tuşuna basıp 15 sn hareketi yapın!";
+        helperInfo.textContent = "Kelimeyi okuyun, ardından karta veya İleri tuşuna basıp 15 sn hareketi yapın!";
         cardContentArea.innerHTML = `<div class="card-text" id="cardText">${card.text}</div>`;
       } else {
-        flashCard.className = "flash-card theme-hareket";
+        // Kelime kartı yeşilse hareket kartı yeşil, kırmızıysa kırmızı, maviyse mavi olur
+        flashCard.className = `flash-card theme-hareket ${safeColor.className}`;
         levelTag.textContent = "Hareket Zamanı!";
-        colorTag.textContent = `${card.text}`;
+        colorTag.textContent = `${safeColor.label} • ${card.text}`;
         helperInfo.textContent = "Süre bitince sıradaki karta otomatik geçilir (veya İleri tuşuna basabilirsiniz).";
 
         const pct = Math.max(0, Math.min(100, (remainingSeconds / MOVE_DURATION_SECONDS) * 100));
+        const isFarmSongCard = card.anim === "aliBabaFarm";
+        const visualBlock = isFarmSongCard
+          ? `
+            <div class="yt-farm-box" onclick="event.stopPropagation();">
+              <a
+                class="yt-watch-link"
+                href="${ALI_BABA_YT_URL}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>▶ YouTube'da Aç</span>
+              </a>
+            </div>
+          `
+          : `<div class="move-visual">${ANIMATIONS[card.anim] || ""}</div>`;
+
         cardContentArea.innerHTML = `
           <div class="move-card-wrapper">
             <div class="move-title-text">${card.moveTitle}</div>
-            <div class="move-visual">${ANIMATIONS[card.anim] || ""}</div>
+            ${visualBlock}
             <div class="move-desc-text">${card.moveDesc}</div>
             <div class="timer-row">
               <div class="timer-badge" id="timerBadge">⏱ ${remainingSeconds} sn</div>
@@ -1100,7 +1211,7 @@
       stopMoveTimer();
       isMoveScreen = true;
       remainingSeconds = MOVE_DURATION_SECONDS;
-      playTone(587.33, 0.15, "triangle");
+      playMoveMelody();
       renderCard();
 
       moveTimerId = setInterval(() => {
