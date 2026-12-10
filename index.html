@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
@@ -119,22 +120,21 @@
   <iframe id="gameFrame" allow="autoplay; fullscreen"></iframe>
 
   <script>
-    const REPO_OWNER = "KULLANICI_ADINIZ";
-    const REPO_NAME = "DEPO_ADINIZ";
+    const REPO_OWNER = "sevilorhanozen";
+    const REPO_NAME = "aiteam";
     const BRANCH = "main";
 
     const GROUP_LABELS = {
-      "grup1": "1. Grup",
-      "grup2": "2. Grup",
-      "grup3": "3. Grup",
-      "grup4": "4. Grup"
+      "grup1a": "Grup 1A",
+      "grup1h": "Grup 1H"
     };
 
     const CUSTOM_TITLES = {
       "Gulizar_O1.html": "1. Okuma (O1)",
       "Ece_O2.html": "2. Cümle (O2)",
-      "Sefa_Mat1.html": "3. Onluk Kule (Mat 1)",
-      "Mirac-Mat2.html": "4. Çubuk Bankası (Mat 2)"
+      "Kubra_O3.html": "3. Oyun (O3)",
+      "Sefa_Mat1.html": "4. Matematik 1",
+      "Mirac-Mat2.html": "5. Matematik 2"
     };
 
     // Sıralama: O1 -> O2 -> O3 -> Mat1 -> Mat2 -> diğer Mat -> diğer dosyalar
@@ -156,13 +156,15 @@
     function formatGroupLabel(folderName) {
       const key = folderName.toLowerCase();
       if (GROUP_LABELS[key]) return GROUP_LABELS[key];
-      const match = key.match(/^grup[_-]?(\d+)$/);
-      if (match) return `${match[1]}. Grup`;
+      const match = key.match(/^grup[_-]?(\d+[a-zçğıöşü]*)$/i);
+      if (match) return `Grup ${match[1].toUpperCase()}`;
       return folderName.replace(/[_-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
     }
 
     function sortGamesInFolder(folderName, fileNames) {
-      const htmls = [...new Set(fileNames)].filter(n => n.toLowerCase().endsWith(".html"));
+      const htmls = [...new Set(fileNames)].filter(
+        n => n.toLowerCase().endsWith(".html") && n.toLowerCase() !== "index.html"
+      );
 
       const sortedFiles = htmls.sort((a, b) => {
         const rankA = getSlotRank(a);
@@ -177,17 +179,25 @@
       }));
     }
 
-    // Yerel / çevrimdışı yedek yapı
+    const defaultFiles = [
+      "Gulizar_O1.html",
+      "Ece_O2.html",
+      "Kubra_O3.html",
+      "Sefa_Mat1.html",
+      "Mirac-Mat2.html"
+    ];
+
+    // Yedek yapı (grup1a ve grup1h)
     let groupsData = [
       {
-        folder: "grup1",
-        label: "1. Grup",
-        games: sortGamesInFolder("grup1", [
-          "Gulizar_O1.html",
-          "Ece_O2.html",
-          "Sefa_Mat1.html",
-          "Mirac-Mat2.html"
-        ])
+        folder: "grup1a",
+        label: "Grup 1A",
+        games: sortGamesInFolder("grup1a", defaultFiles)
+      },
+      {
+        folder: "grup1h",
+        label: "Grup 1H",
+        games: sortGamesInFolder("grup1h", defaultFiles)
       }
     ];
 
@@ -202,7 +212,7 @@
     const statusText = document.getElementById("statusText");
 
     async function fetchFolderHtmls(folderName) {
-      const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${encodeURIComponent(folderName)}?ref=${BRANCH}`;
+      const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${encodeURIComponent(folderName)}?ref=${encodeURIComponent(BRANCH)}`;
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) return [];
       const items = await res.json();
@@ -213,7 +223,7 @@
     async function loadStructure() {
       statusText.textContent = "Gruplar taranıyor...";
       try {
-        const rootUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents?ref=${BRANCH}`;
+        const rootUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents?ref=${encodeURIComponent(BRANCH)}`;
         const res = await fetch(rootUrl, { cache: "no-store" });
         if (!res.ok) throw new Error("Kök dizin okunamadı");
         const rootItems = await res.json();
@@ -246,7 +256,7 @@
         }
         statusText.textContent = `${groupsData.length} grup hazır`;
       } catch (e) {
-        statusText.textContent = "Yerel liste aktif";
+        statusText.textContent = "Yerel sıra aktif";
       }
 
       renderAll();
