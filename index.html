@@ -129,12 +129,20 @@
       "grup1h": "Grup 1H"
     };
 
+    // Klasör bazlı özel başlıklar (küçük harf klasör anahtarı ile)
     const CUSTOM_TITLES = {
-      "Gulizar_O1.html": "1. Okuma (O1)",
-      "Ece_O2.html": "2. Cümle (O2)",
-      "Kubra_O3.html": "3. Oyun (O3)",
-      "Sefa_Mat1.html": "4. Matematik 1",
-      "Mirac-Mat2.html": "5. Matematik 2"
+      "grup1a": {
+        "Gulizar_O1.html": "1. Okuma (O1)",
+        "Ece_O2.html": "2. Cümle (O2)",
+        "Kubra_O3.html": "3. Oyun (O3)",
+        "Sefa_Mat1.html": "4. Matematik 1",
+        "Mirac-Mat2.html": "5. Matematik 2"
+      },
+      "grup1h": {
+        // Grup 1H dosyaları için özel başlıkları buraya ekleyebilirsin:
+        // "Ornek_O1.html": "1. Okuma (O1)",
+        // "Ornek_Mat1.html": "2. Matematik 1"
+      }
     };
 
     // Sıralama: O1 -> O2 -> O3 -> Mat1 -> Mat2 -> diğer Mat -> diğer dosyalar
@@ -161,6 +169,18 @@
       return folderName.replace(/[_-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
     }
 
+    function getCustomTitle(folderName, fileName) {
+      const folderKey = folderName.toLowerCase();
+      const folderMap = CUSTOM_TITLES[folderKey] || {};
+      if (folderMap[fileName]) return folderMap[fileName];
+
+      // Büyük/küçük harf farkı olursa esnek eşleşme
+      const matchedKey = Object.keys(folderMap).find(
+        k => k.toLowerCase() === fileName.toLowerCase()
+      );
+      return matchedKey ? folderMap[matchedKey] : null;
+    }
+
     function sortGamesInFolder(folderName, fileNames) {
       const htmls = [...new Set(fileNames)].filter(
         n => n.toLowerCase().endsWith(".html") && n.toLowerCase() !== "index.html"
@@ -175,31 +195,26 @@
 
       return sortedFiles.map((file, idx) => ({
         path: `${folderName}/${file}`,
-        title: CUSTOM_TITLES[file] || `${idx + 1}. ${cleanName(file)}`
+        title: getCustomTitle(folderName, file) || `${idx + 1}. ${cleanName(file)}`
       }));
     }
 
-    const defaultFiles = [
-      "Gulizar_O1.html",
-      "Ece_O2.html",
-      "Kubra_O3.html",
-      "Sefa_Mat1.html",
-      "Mirac-Mat2.html"
-    ];
+    const FALLBACK_FILES_BY_GROUP = {
+      "grup1a": [
+        "Gulizar_O1.html",
+        "Ece_O2.html",
+        "Kubra_O3.html",
+        "Sefa_Mat1.html",
+        "Mirac-Mat2.html"
+      ],
+      "grup1h": []
+    };
 
-    // Yedek yapı (grup1a ve grup1h)
-    let groupsData = [
-      {
-        folder: "grup1a",
-        label: "Grup 1A",
-        games: sortGamesInFolder("grup1a", defaultFiles)
-      },
-      {
-        folder: "grup1h",
-        label: "Grup 1H",
-        games: sortGamesInFolder("grup1h", defaultFiles)
-      }
-    ];
+    let groupsData = Object.entries(FALLBACK_FILES_BY_GROUP).map(([folder, files]) => ({
+      folder,
+      label: formatGroupLabel(folder),
+      games: sortGamesInFolder(folder, files)
+    }));
 
     let activeGroupIdx = 0;
     let activeGameIdx = 0;
