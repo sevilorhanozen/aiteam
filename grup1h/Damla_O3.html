@@ -1,1 +1,115 @@
-
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Orman Macerası – Okuma Oyunu</title>
+<meta name="claude:search" content="1. sınıflar için cümle okuma oyunu. Öğrenciler a, e, ı, i, o, u, k, l, m, n, r, t harfleriyle yazılmış cümleleri okur, süre yoktur. Her cümleden sonra resimli bir anlama sorusu sorulur. Her cümleden sonra tavşan 1, 2, 3 diye zıplayarak havuca yaklaşır; hepsi bitince tavşan havucu yer. Yerinden kalkmadan yapılan eğlenceli hareket kartları vardır.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff8e6;--card:#ffffff;--ink:#2b2b2b;--mute:#6b6b6b;--a:#ff8a3d;--b:#2f9e6e;--c:#3d7bff;--s0:#d6336c;--s1:#1c7ed6;--move:#ffe3f1;--line:#ecd9a8;--grass:#d8f3c4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a12;--card:#2a261b;--ink:#f4efe0;--mute:#b8b09a;--s0:#ff8fb5;--s1:#74c0fc;--move:#41263a;--line:#4a4330;--grass:#2c4a24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1a12;--card:#2a261b;--ink:#f4efe0;--mute:#b8b09a;--s0:#ff8fb5;--s1:#74c0fc;--move:#41263a;--line:#4a4330;--grass:#2c4a24;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px}
+h1{font-size:1.3rem;margin:4px 0}
+.scene{width:100%;max-width:640px;background:var(--grass);border:3px solid var(--line);border-radius:20px;padding:8px 10px;margin:8px 0}
+.track{position:relative;padding-top:46px}
+.cells{display:grid;grid-template-columns:repeat(17,1fr)}
+.cell{display:grid;place-items:center}
+.dc{width:88%;aspect-ratio:1;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font-size:.62rem;font-weight:800;transition:background .4s}
+.dc.done{background:var(--b);color:#fff;border-color:var(--b)}
+.carrot{font-size:1.3rem;line-height:1;transition:opacity .5s,transform .5s}
+.carrot.gone{opacity:0;transform:scale(0)}
+.rab{position:absolute;top:8px;font-size:2rem;line-height:1;transform:translateX(-50%);transition:left .6s ease}
+.rab span{display:inline-block}
+.rab span.hop{animation:hop .6s ease}
+@keyframes hop{0%{transform:translateY(0)}50%{transform:translateY(-16px) scale(1.2)}100%{transform:translateY(0)}}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:22px 16px;width:100%;max-width:640px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.card.move{background:var(--move)}
+.badge{font-size:.85rem;color:#fff;border-radius:999px;padding:2px 12px}
+.sent{font-size:clamp(2rem,9vw,3.4rem);font-weight:800;line-height:1.35;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center}
+.s0{color:var(--s0)}.s1{color:var(--s1)}
+.big{font-size:3.6rem}.mtxt{font-size:1.6rem;font-weight:700;line-height:1.4}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:12px 18px;font-size:1.05rem;background:var(--c);color:#fff;cursor:pointer}
+button.g{background:var(--b);font-size:1.25rem;padding:14px 26px}button.o{background:var(--a)}button.n{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.opt{background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:20px;padding:12px 20px;font-size:1.5rem;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:120px}
+.opt .oe{font-size:2.8rem;line-height:1}
+.opt:disabled{opacity:.6}
+.hint{color:var(--mute);font-size:.9rem;text-align:center;max-width:560px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>🌳 Orman Macerası</h1>
+<div class="scene"><div class="track" id="track"></div></div>
+<div class="card" id="card"></div>
+<div class="row" id="btns"></div>
+<div class="hint">Süre yok! Önce öğretmen okur, sonra sınıf birlikte, sonra sıra bir arkadaşta.</div>
+<script>
+var A=["🍎","elma"],E=["🍞","ekmek"],K=["✏️","kalem"],T=["🦊","tilki"],N=["👩","anne"],O=["🌳","orman"];
+var pool=[[
+["E-la el-ma al",["Ela ne alır?",A,E]],["A-li ek-mek al",["Ali ne alır?",E,A]],["An-ne ka-lem al",["Anne ne alır?",K,A]],["Til-ki el-ma al",["Kim elma alır?",T,N]],["Ke-mal ek-mek al",["Kemal ne alır?",E,K]],
+["U-mut el-ma al",["Umut ne alır?",A,E]],["Mi-ne ek-mek al",["Mine ne alır?",E,K]],["Mert ka-lem al",["Kim kalem alır?",["🧒","Mert"],T]],["Nur el-ma al",["Nur ne alır?",A,K]],["A-nıl ek-mek al",["Anıl ne alır?",E,A]]],[
+["A-nıl o-ku-la er-ken kal-kar",["Kim erken kalkar?",["🧒","Anıl"],T]],["Til-ki or-ma-nı ko-rur",["Tilki ne korur?",O,A]],["Mi-ne i-le E-la el-ma a-lır",["Mine ile Ela ne alır?",A,K]],["Mu-rat an-ne i-le ek-mek a-lır",["Murat kim ile ekmek alır?",N,T]],["U-mut ka-le-mi a-lır",["Umut ne alır?",K,E]],
+["E-la i-le A-li o-ku-la er-ken kal-kar",["Kim okula kalkar?",["🧒🧒","Ela ile Ali"],T]],["Nur an-ne i-le el-ma a-lır",["Nur kim ile elma alır?",N,T]],["Ke-mal ka-le-mi a-rar",["Kemal ne arar?",K,E]],["Til-ki ek-mek a-lır",["Tilki ne alır?",E,O]],["Mi-ne or-ma-nı a-rar",["Mine ne arar?",O,A]]],[
+["Mert i-le A-nıl o-ku-la er-ken kal-kar",["Kim erken kalkar?",["🧒🧒","Mert ile Anıl"],T]],["Til-ki i-le Mu-rat or-ma-nı a-rar",["Tilki ile Murat ne arar?",O,A]],["Ke-mal E-la i-le Mi-ne el-ma a-lır",["Kemal, Ela ile Mine ne alır?",A,E]],["U-mut i-le Nur ka-le-mi a-rar",["Umut ile Nur ne arar?",K,O]],["A-li ek-mek a-lır E-la el-ma a-lır",["Ela ne alır?",A,E]],
+["A-nıl i-le Nur ek-mek i-le el-ma a-lır",["Anıl ile Nur ekmek ile ne alır?",A,K]],["Mert Mi-ne i-le U-mut or-ma-nı a-rar",["Mert, Mine ile Umut ne arar?",O,A]],["U-mut E-la i-le A-nıl ka-le-mi a-rar",["Umut, Ela ile Anıl ne arar?",K,A]],["A-li i-le Ke-mal o-ku-la er-ken kal-kar",["Kim erken kalkar?",["🧒🧒","Ali ile Kemal"],T]],["Nur ka-lem a-lır Mert ek-mek a-lır",["Mert ne alır?",E,K]]]];
+var mvAll=[["✈️","Uçak ol! Kollarını yana aç, 3 saniye uç!"],["👏","Kendini 5 kez alkışla!"],["🐰","Tavşan ol! Yerinde 5 kez zıpla."],["🌳","Ağaç ol! Kollarını yukarı aç, rüzgârda salla."],["🤗","Kendine sarıl, sonra yanındaki arkadaşına el salla!"],["🤸","Omuzlarını 5 kez kaldır, indir!"],["🎈","Derin nefes al, balon gibi şiş, yavaşça ver!"],["🦋","Kelebek ol! Kollarınla 5 kez kanat çırp."]];
+var used=[[],[],[]],steps=[],TOTAL=15;
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function build(){
+var all=[],lvI,i;
+for(lvI=0;lvI<3;lvI++){
+var av=[];for(i=0;i<pool[lvI].length;i++)if(used[lvI].indexOf(i)<0)av.push(i);
+if(av.length<5){used[lvI]=[];av=[];for(i=0;i<pool[lvI].length;i++)av.push(i)}
+var pick5=shuf(av).slice(0,5);
+for(i=0;i<5;i++){used[lvI].push(pick5[i]);var it=pool[lvI][pick5[i]];all.push({t:"s",lv:lvI,x:it[0],q:it[1]})}}
+var mv=shuf(mvAll),k=0;steps=[];
+for(i=0;i<all.length;i++){steps.push(all[i]);if((i+1)%3==0)steps.push({t:"m",x:mv[k++]});}
+}
+build();
+var started=false,cur=0,hece=false,read=0,just=false,phase="read",res=0,ord=[1,2];
+var cols=["#2f9e6e","#ff8a3d","#d6336c"],names=["Seviye 1","Seviye 2","Seviye 3"];
+function sentHTML(x){return x.split(" ").map(function(w){var p=w.split("-");
+return "<span>"+(hece?p.map(function(s,n){return "<span class='s"+(n%2)+"'>"+s+"</span>"}).join(""):p.join(""))+"</span>"}).join("")}
+var prevIdx=-1;
+function buildTrack(){var h="<span class='rab' id='rab'><span id='rabi'>🐰</span></span><div class='cells'>",i;
+for(i=0;i<=TOTAL;i++)h+="<div class='cell'><span class='dc' id='c"+i+"'>"+(i==0?"▶":i)+"</span></div>";
+h+="<div class='cell'><span class='carrot' id='car'>🥕</span></div></div>";document.getElementById("track").innerHTML=h}
+function scene(){
+var fin=cur>=steps.length,idx=fin?TOTAL+1:read,i;
+var rab=document.getElementById("rab"),ri=document.getElementById("rabi");
+rab.style.left=((idx+.5)/(TOTAL+2)*100)+"%";
+for(i=0;i<=TOTAL;i++)document.getElementById("c"+i).className="dc"+(i<=idx?" done":"");
+document.getElementById("car").className="carrot"+(fin?" gone":"");
+ri.textContent=fin?"😋":"🐰";
+if(idx!=prevIdx&&prevIdx>=0){ri.className="";void ri.offsetWidth;ri.className="hop"}
+prevIdx=idx}
+function render(){
+var c=document.getElementById("card"),b=document.getElementById("btns");
+scene();
+if(!started){c.className="card";c.style.borderColor="";c.innerHTML="<div class='big'>🐰➜🥕</div><div class='mtxt'>Tavşan havucuna kavuşmak istiyor!</div><div class='mtxt' style='font-size:1.25rem;font-weight:600'>Cümleyi oku, soruyu doğru cevapla. Her doğru cevapta tavşan bir basamak zıplar. Havuca ulaşmasına yardım edelim!</div>";b.innerHTML="<button class='g' onclick='start()'>Başla ▶</button>";return}
+if(cur>=steps.length){c.className="card";c.innerHTML="<div class='big'>🐰🥕😋</div><div class='mtxt'>Tavşan havucu yedi! Harikasınız!</div><div class='mtxt'>Hep birlikte alkışlayın! 👏</div>";
+b.innerHTML="<button class='o' onclick='again()'>Baştan oyna</button>";return}
+var s=steps[cur];
+if(s.t=="m"){c.className="card move";c.style.borderColor="";c.innerHTML="<div class='badge' style='background:#d6336c;font-size:1.1rem;padding:4px 16px'>Hareket zamanı! Tüm sınıf birlikte 🙌</div><div class='big'>"+s.x[0]+"</div><div class='mtxt'>"+s.x[1]+"</div>";
+b.innerHTML="<button class='g' onclick='go(0)'>Yaptık! ➜</button>"}
+else if(phase=="read"){c.className="card";c.style.borderColor="";c.innerHTML="<div class='sent'>"+sentHTML(s.x)+".</div>";
+b.innerHTML="<button class='n' onclick='hece=!hece;just=false;render()'>"+(hece?"Heceleri gizle":"Heceleri göster")+"</button><button class='g' onclick='ask()'>Okuduk ✅</button>"}
+else{var q=s.q;c.className="card";c.style.borderColor="";
+c.innerHTML="<div class='badge' style='background:#3d7bff'>Anlama sorusu</div><div class='sent'>"+q[0]+"</div><div class='opts'>"+ord.map(function(n){return "<button class='opt' "+(res==1?"disabled ":"")+"onclick='pick("+n+")'><span class='oe'>"+q[n][0]+"</span>"+q[n][1]+"</button>"}).join("")+"</div>"+(res==1?"<div class='mtxt'>🎉 Aferin! Doğru bildin!</div>":res==2?"<div class='mtxt'>Olmadı, cümleyi tekrar oku 🙂</div><div class='sent' style='font-size:1.6rem'>"+sentHTML(s.x)+".</div>":"");
+b.innerHTML=res==1?"<button class='g' onclick='go(1)'>Devam ➜</button>":"<button class='n' onclick='back()'>Cümleye geri dön</button>"}
+}
+function go(r){if(r)read++;just=!!r;cur++;phase="read";res=0;render()}
+function ask(){phase="ask";res=0;ord=Math.random()<.5?[1,2]:[2,1];just=false;render()}
+function pick(n){res=n==1?1:2;render()}
+function start(){started=true;render()}
+function back(){phase="read";res=0;render()}
+function again(){build();cur=0;read=0;just=false;phase="read";res=0;render()}
+buildTrack();render();
+window.addEventListener("resize",scene);
+</script>
+</body>
+</html>
