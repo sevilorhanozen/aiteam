@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ü-S-Ö Ekspresi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #0ea5e9 0%, #38bdf8 34%, #bae6fd 58%, #fef3c7 58%, #fde68a 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      color: #0f172a;
+      position: relative;
+    }
+
+    /* Zengin Arka Plan Manzara Katmanı */
+    .scenery-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .sun {
+      position: absolute;
+      top: 68px;
+      right: 8%;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 0%, #facc15 58%, #f59e0b 100%);
+      box-shadow: 0 0 60px rgba(250, 204, 21, 0.85), 0 0 110px rgba(245, 158, 11, 0.4);
+      animation: sunPulse 4.5s ease-in-out infinite alternate;
+    }
+    @keyframes sunPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .cloud {
+      position: absolute;
+      background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.14);
+      animation: driftCloud linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .cloud-1 { width: 150px; height: 48px; top: 88px; left: -170px; animation-duration: 48s; }
+    .cloud-1::before { width: 68px; height: 68px; top: -32px; left: 22px; }
+    .cloud-1::after { width: 52px; height: 52px; top: -22px; right: 24px; }
+
+    .cloud-2 { width: 118px; height: 38px; top: 152px; left: -140px; animation-duration: 64s; animation-delay: -20s; opacity: 0.92; }
+    .cloud-2::before { width: 52px; height: 52px; top: -25px; left: 18px; }
+    .cloud-2::after { width: 40px; height: 40px; top: -16px; right: 18px; }
+
+    .cloud-3 { width: 175px; height: 54px; top: 105px; left: -200px; animation-duration: 56s; animation-delay: -34s; opacity: 0.95; }
+    .cloud-3::before { width: 78px; height: 78px; top: -36px; left: 28px; }
+    .cloud-3::after { width: 58px; height: 58px; top: -24px; right: 26px; }
+
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 280px)); }
+    }
+
+    .hills-svg {
+      position: fixed;
+      bottom: 84px;
+      left: 0;
+      width: 100%;
+      height: 190px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Konfeti Kanvası */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 250;
+    }
+
+    /* Üst Kontrol Çubuğu */
+    .top-bar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid #0284c7;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.16);
+      z-index: 20;
+    }
+    .game-title {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.3px;
+    }
+    .q-counter {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.2rem;
+      padding: 8px 26px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 #075985, 0 8px 16px rgba(2, 132, 199, 0.25);
+      border: 2px solid rgba(255,255,255,0.65);
+    }
+    .sound-btn {
+      background: linear-gradient(180deg, #ffffff, #e2e8f0);
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 15px;
+      font-size: 1.35rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #94a3b8;
+      transition: transform 0.1s;
+    }
+    .sound-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #94a3b8; }
+
+    /* Ana Oyun Sahnesi */
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 24px 0 24px;
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Soru + Kömür Deposu Satırı */
+    .center-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      flex: 1;
+      margin: auto 0;
+    }
+
+    /* Soru Kartı */
+    .question-box {
+      flex: 1;
+      max-width: 840px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-radius: 34px;
+      border: 5px solid #0284c7;
+      box-shadow:
+        0 20px 44px rgba(15, 23, 42, 0.18),
+        0 8px 0 #0369a1,
+        inset 0 4px 0 rgba(255, 255, 255, 0.9);
+      padding: 28px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+      min-height: 375px;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Kart Çek / Aktif Kart Alanı */
+    .student-card-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 106px;
+    }
+    .draw-btn {
+      background: linear-gradient(135deg, #fb923c 0%, #f97316 55%, #ea580c 100%);
+      color: #fff;
+      border: 4px solid #fff;
+      border-radius: 24px;
+      padding: 16px 42px;
+      font-size: 1.65rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #9a3412, 0 16px 30px rgba(234, 88, 12, 0.38);
+      transition: transform 0.12s, box-shadow 0.12s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: pulseGlow 1.9s ease-in-out infinite;
+    }
+    .draw-btn:hover { transform: translateY(-2px); }
+    .draw-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #9a3412; }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .active-badge {
+      width: 104px;
+      height: 104px;
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.24),
+        0 5px 0 rgba(0, 0, 0, 0.18),
+        inset 0 4px 10px rgba(255, 255, 255, 0.45);
+      border: 5px solid #fff;
+      animation: popIn 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .bg-orange { background: linear-gradient(145deg, #fdba74 0%, #f97316 45%, #c2410c 100%); }
+    .bg-red { background: linear-gradient(145deg, #fca5a5 0%, #ef4444 45%, #b91c1c 100%); }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* Cümle Vagon Yuvaları */
+    .slots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .word-slot {
+      min-width: 185px;
+      height: 82px;
+      border-radius: 22px;
+      border: 3.5px dashed #94a3b8;
+      background: linear-gradient(180deg, #f8fafc, #e2e8f0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: #0f172a;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      padding: 0 24px;
+      box-shadow: inset 0 3px 8px rgba(15, 23, 42, 0.08);
+    }
+    .word-slot.locked-card {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .word-slot.filled {
+      border: 3.5px solid #0284c7;
+      background: linear-gradient(180deg, #e0f2fe, #bae6fd);
+      box-shadow: 0 6px 0 #0284c7, 0 10px 18px rgba(2, 132, 199, 0.2);
+      transform: translateY(-2px);
+    }
+    .word-slot.filled:hover {
+      background: linear-gradient(180deg, #bae6fd, #7dd3fc);
+    }
+    .word-slot.correct-slot {
+      border-color: #16a34a;
+      background: linear-gradient(180deg, #dcfce7, #86efac);
+      color: #14532d;
+      box-shadow: 0 6px 0 #15803d, 0 12px 22px rgba(22, 163, 74, 0.28);
+    }
+    .word-slot.wrong-shake {
+      animation: shake 0.42s ease;
+      border-color: #dc2626;
+      background: linear-gradient(180deg, #fee2e2, #fca5a5);
+      color: #7f1d1d;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    /* Kelime Seçenekleri Havuzu */
+    .choices-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .choice-btn {
+      background: linear-gradient(180deg, #fef9c3 0%, #fde047 55%, #facc15 100%);
+      border: 3.5px solid #ca8a04;
+      box-shadow: 0 6px 0 #a16207, 0 10px 18px rgba(161, 98, 7, 0.22), inset 0 3px 0 rgba(255,255,255,0.7);
+      border-radius: 22px;
+      padding: 14px 32px;
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: #422006;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s, filter 0.15s;
+    }
+    .choice-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      filter: brightness(1.04);
+    }
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #a16207;
+    }
+    .choice-btn.awaiting-card {
+      opacity: 0.48;
+      filter: grayscale(0.55);
+      cursor: not-allowed;
+      box-shadow: 0 3px 0 #94a3b8;
+      border-color: #94a3b8;
+      background: linear-gradient(180deg, #f1f5f9, #cbd5e1);
+      color: #475569;
+    }
+    .choice-btn:disabled:not(.awaiting-card) {
+      opacity: 0.2;
+      cursor: default;
+      box-shadow: none;
+      transform: translateY(4px);
+    }
+
+    /* Kompakt ve Dikey Ortalanmış Tren Kömür Deposu */
+    .coal-panel {
+      width: 126px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 50%, #0f172a 100%);
+      border: 4px solid #64748b;
+      border-radius: 26px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.34), inset 0 2px 0 rgba(255,255,255,0.2);
+      color: #f8fafc;
+      align-self: center;
+    }
+    .coal-title {
+      font-size: 0.88rem;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.25;
+      color: #e2e8f0;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+    .coal-bar-track {
+      width: 48px;
+      height: 176px;
+      background: #020617;
+      border: 3px solid #64748b;
+      border-radius: 14px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 3px;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.65);
+    }
+    .coal-segment {
+      flex: 1;
+      border-radius: 5px;
+      background: #1e293b;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .coal-segment.active {
+      background: linear-gradient(90deg, #ea580c, #f97316, #facc15);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+    }
+    .coal-count {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #facc15;
+    }
+
+    /* Tren, Duman ve Ray Sahnesi */
+    .railway-area {
+      position: relative;
+      height: 162px;
+      width: 100%;
+      margin-top: 6px;
+      overflow: hidden;
+      z-index: 12;
+    }
+    .train-wrapper {
+      position: absolute;
+      bottom: 24px;
+      left: 8%;
+      transform: translateX(0);
+      transition: left 3.5s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+      display: flex;
+      align-items: flex-end;
+      filter: drop-shadow(0 10px 10px rgba(15, 23, 42, 0.3));
+    }
+    .train-wrapper.depart {
+      left: 145%;
+    }
+    .smoke-puff {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(226,232,240,0.7) 100%);
+      border-radius: 50%;
+      top: 4px;
+      left: 256px;
+      animation: puffUp 2.3s ease-out infinite;
+    }
+    .smoke-puff:nth-child(2) { animation-delay: 0.75s; width: 26px; height: 26px; }
+    .smoke-puff:nth-child(3) { animation-delay: 1.5s; width: 18px; height: 18px; }
+
+    @keyframes puffUp {
+      0% { transform: translate(0, 0) scale(0.55); opacity: 0.95; }
+      100% { transform: translate(-44px, -48px) scale(1.85); opacity: 0; }
+    }
+
+    .ground-strip {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 28px;
+      background: linear-gradient(180deg, #92400e 0%, #78350f 100%);
+    }
+    .tracks {
+      position: absolute;
+      bottom: 14px;
+      left: -5%;
+      width: 110%;
+      height: 16px;
+      background: repeating-linear-gradient(
+        90deg,
+        #451a03 0px,
+        #451a03 20px,
+        transparent 20px,
+        transparent 40px
+      );
+      border-top: 6px solid #cbd5e1;
+      box-shadow: inset 0 2px 0 #64748b;
+    }
+
+    /* Dev Tam Ekran 3D Kart Çekiliş Sahnesi */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      flex-direction: column;
+      gap: 28px;
+      perspective: 1200px;
+    }
+    .modal-overlay.open { display: flex; }
+    .jumbo-card {
+      width: 315px;
+      height: 375px;
+      border-radius: 40px;
+      border: 10px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.6),
+        inset 0 6px 18px rgba(255, 255, 255, 0.45);
+      transform-style: preserve-3d;
+      transition: transform 0.2s;
+    }
+    .jumbo-card.spinning {
+      animation: cardSpin3D 0.26s infinite linear;
+    }
+    @keyframes cardSpin3D {
+      0% { transform: rotateY(0deg) scale(0.95); }
+      50% { transform: rotateY(180deg) scale(1.06); }
+      100% { transform: rotateY(360deg) scale(0.95); }
+    }
+    .continue-btn {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      color: #fff;
+      border: 3px solid #fff;
+      border-radius: 22px;
+      padding: 14px 40px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #15803d, 0 12px 24px rgba(22, 163, 74, 0.35);
+      display: none;
+    }
+    .continue-btn.visible { display: inline-block; }
+
+    /* Bitiş Kutlama Ekranı */
+    .finish-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+    .finish-banner h2 {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: #15803d;
+    }
+    .restart-btn {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #fff;
+      border: 3px solid #fff;
+      border-radius: 22px;
+      padding: 14px 36px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #075985;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="scenery-layer" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+  </div>
+
+  <!-- Katmanlı Tepeler & Ağaçlar (Vektörel SVG) -->
+  <svg class="hills-svg" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,130 C220,40 440,160 720,85 C980,15 1220,145 1440,70 L1440,200 L0,200 Z" fill="#4ade80" opacity="0.72"/>
+    <path d="M0,145 C300,90 540,175 860,115 C1140,65 1300,155 1440,120 L1440,200 L0,200 Z" fill="#22c55e" opacity="0.88"/>
+    <!-- Küçük Çam Ağaçları -->
+    <g transform="translate(110,98)">
+      <rect x="-4" y="24" width="8" height="16" fill="#78350f"/>
+      <polygon points="0,-12 18,24 -18,24" fill="#15803d"/>
+      <polygon points="0,-24 14,6 -14,6" fill="#16a34a"/>
+    </g>
+    <g transform="translate(1280,92)">
+      <rect x="-4" y="24" width="8" height="16" fill="#78350f"/>
+      <polygon points="0,-12 18,24 -18,24" fill="#15803d"/>
+      <polygon points="0,-24 14,6 -14,6" fill="#16a34a"/>
+    </g>
+    <g transform="translate(1335,108) scale(0.8)">
+      <rect x="-4" y="24" width="8" height="16" fill="#78350f"/>
+      <polygon points="0,-12 18,24 -18,24" fill="#166534"/>
+      <polygon points="0,-24 14,6 -14,6" fill="#15803d"/>
+    </g>
+  </svg>
+
+  <header class="top-bar">
+    <div class="game-title">🚂 Ü-S-Ö Ekspresi</div>
+    <div class="q-counter" id="qCounter">Soru 1 / 10</div>
+    <button class="sound-btn" id="soundToggle" title="Sesi Aç/Kapat">🔊</button>
+  </header>
+
+  <main class="main-stage">
+    <div class="center-row">
+      <!-- Soru Alanı -->
+      <section class="question-box" id="questionBox">
+        <div class="student-card-area" id="studentCardArea">
+          <button class="draw-btn" id="drawCardBtn">🎴 Kartı Çek</button>
+        </div>
+
+        <div class="slots-row" id="slotsRow"></div>
+        <div class="choices-row" id="choicesRow"></div>
+
+        <div class="finish-banner" id="finishBanner">
+          <h2>🎉 Harika! Tren Yola Çıktı! 🎉</h2>
+          <button class="restart-btn" id="restartBtn">🔄 Yeniden Oyna</button>
+        </div>
+      </section>
+
+      <!-- Sağda Ortalanmış Kompakt Kömür Deposu -->
+      <aside class="coal-panel" aria-label="Tren Kömür Deposu">
+        <div class="coal-title">Tren Kömür Deposu</div>
+        <div class="coal-bar-track" id="coalTrack"></div>
+        <div class="coal-count" id="coalCount">0 / 10</div>
+      </aside>
+    </div>
+
+    <!-- Alt Tren ve Ray Sahnesi -->
+    <div class="railway-area">
+      <div class="train-wrapper" id="trainWrapper">
+        <div class="smoke-puff"></div>
+        <div class="smoke-puff"></div>
+        <div class="smoke-puff"></div>
+        <svg width="360" height="122" viewBox="0 0 360 122">
+          <defs>
+            <linearGradient id="locoBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#b91c1c"/>
+            </linearGradient>
+            <linearGradient id="wagonBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="100%" stop-color="#0369a1"/>
+            </linearGradient>
+            <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="100%" stop-color="#7dd3fc"/>
+            </linearGradient>
+          </defs>
+          <!-- Kömür Vagonu -->
+          <polygon points="22,44 46,20 100,20 120,44" fill="#1e293b"/>
+          <circle cx="54" cy="24" r="9" fill="#334155"/>
+          <circle cx="76" cy="20" r="10" fill="#0f172a"/>
+          <circle cx="96" cy="26" r="8" fill="#334155"/>
+          <rect x="12" y="42" width="118" height="50" rx="10" fill="url(#wagonBody)" stroke="#0f172a" stroke-width="3.5"/>
+          <rect x="18" y="50" width="106" height="8" rx="4" fill="#38bdf8" opacity="0.6"/>
+          <circle cx="42" cy="98" r="14" fill="#1e293b" stroke="#cbd5e1" stroke-width="3.5"/>
+          <circle cx="42" cy="98" r="5" fill="#94a3b8"/>
+          <circle cx="100" cy="98" r="14" fill="#1e293b" stroke="#cbd5e1" stroke-width="3.5"/>
+          <circle cx="100" cy="98" r="5" fill="#94a3b8"/>
+          <!-- Bağlantı -->
+          <rect x="130" y="72" width="22" height="9" rx="3" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+          <!-- Lokomotif Kabini -->
+          <rect x="152" y="14" width="66" height="44" rx="8" fill="url(#locoBody)" stroke="#0f172a" stroke-width="3.5"/>
+          <rect x="146" y="10" width="78" height="9" rx="4" fill="#facc15" stroke="#0f172a" stroke-width="2.5"/>
+          <rect x="164" y="24" width="42" height="24" rx="5" fill="url(#glassGrad)" stroke="#0f172a" stroke-width="2.5"/>
+          <!-- Lokomotif Gövde -->
+          <rect x="152" y="40" width="142" height="52" rx="12" fill="url(#locoBody)" stroke="#0f172a" stroke-width="3.5"/>
+          <rect x="158" y="50" width="130" height="8" rx="4" fill="#fca5a5" opacity="0.5"/>
+          <rect x="288" y="52" width="10" height="22" rx="4" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+          <!-- Baca -->
+          <rect x="254" y="12" width="24" height="28" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+          <polygon points="246,12 286,12 278,22 254,22" fill="#facc15" stroke="#0f172a" stroke-width="2.5"/>
+          <!-- Ön Tampon -->
+          <polygon points="294,58 326,92 294,92" fill="#f59e0b" stroke="#0f172a" stroke-width="3.5"/>
+          <!-- Tekerlekler & Piston -->
+          <circle cx="186" cy="98" r="17" fill="#1e293b" stroke="#facc15" stroke-width="4"/>
+          <circle cx="232" cy="98" r="17" fill="#1e293b" stroke="#facc15" stroke-width="4"/>
+          <circle cx="276" cy="98" r="14" fill="#1e293b" stroke="#facc15" stroke-width="3.5"/>
+          <rect x="182" y="95" width="96" height="6" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+          <circle cx="186" cy="98" r="4" fill="#ef4444"/>
+          <circle cx="232" cy="98" r="4" fill="#ef4444"/>
+          <circle cx="276" cy="98" r="3.5" fill="#ef4444"/>
+        </svg>
+      </div>
+      <div class="ground-strip"></div>
+      <div class="tracks"></div>
+    </div>
+  </main>
+
+  <!-- Dev Kart Çekiliş Sahnesi (Yazısız Saf Renk & Şekil) -->
+  <div class="modal-overlay" id="cardModal">
+    <div class="jumbo-card bg-orange" id="jumboCard"></div>
+    <button class="continue-btn" id="closeModalBtn">Soruya Geç ➜</button>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      { words: ["Suna", "ütüler."] },
+      { words: ["Ömer", "oturur."] },
+      { words: ["Ümit", "okur."] },
+      { words: ["Mert", "süt", "alır."] },
+      { words: ["Emel", "atkı", "örer."] },
+      { words: ["Okan", "türkü", "söyler."] },
+      { words: ["Selma", "örtü", "serer."] },
+      { words: ["Kaan", "kürek", "alır."] },
+      { words: ["Nalan", "elma", "tartar."] },
+      { words: ["Tuna", "saksı", "alır."] }
+    ];
+
+    const COLORS = ["orange", "red"];
+    const SHAPES = ["star", "circle", "heart", "triangle", "square"];
+
+    let deck = [];
+    let currentQ = 0;
+    let coalCount = 0;
+    let selectedCard = null;
+    let slotValues = [];
+    let choiceStates = [];
+    let shuffledChoices = [];
+    let soundEnabled = true;
+    let isLocked = false;
+    let autoCloseTimer = null;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTone(freq, type = "sine", duration = 0.14, delay = 0) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function playSuccess() {
+      playTone(523.25, "triangle", 0.16, 0);
+      playTone(659.25, "triangle", 0.16, 0.1);
+      playTone(783.99, "triangle", 0.28, 0.2);
+    }
+
+    function playError() {
+      playTone(220, "sawtooth", 0.2, 0);
+      playTone(180, "sawtooth", 0.25, 0.12);
+    }
+
+    function playTrainWhistle() {
+      playTone(587.33, "triangle", 0.45, 0);
+      playTone(739.99, "triangle", 0.45, 0);
+      playTone(587.33, "triangle", 0.7, 0.55);
+      playTone(739.99, "triangle", 0.7, 0.55);
+    }
+
+    /* Konfeti Efekti */
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 65) {
+      const palette = ["#f97316", "#ef4444", "#facc15", "#22c55e", "#0284c7", "#a855f7"];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 340,
+          y: window.innerHeight / 2 - 60,
+          vx: (Math.random() - 0.5) * 15,
+          vy: (Math.random() - 1.25) * 14,
+          size: 8 + Math.random() * 7,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 90 + Math.random() * 40
+        });
+      }
+    }
+
+    function updateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter(p => p.life > 0);
+      for (const p of confettiParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.rot += p.vRot;
+        p.life--;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+    updateConfetti();
+
+    function getShapeSVG(shape, size) {
+      const fill = "#ffffff";
+      const shadow = `filter="drop-shadow(0 4px 6px rgba(0,0,0,0.22))"`;
+      if (shape === "star") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" ${shadow}>
+          <polygon points="50,6 63,36 95,39 71,60 78,92 50,75 22,92 29,60 5,39 37,36" fill="${fill}"/>
+        </svg>`;
+      }
+      if (shape === "circle") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" ${shadow}>
+          <circle cx="50" cy="50" r="40" fill="${fill}"/>
+        </svg>`;
+      }
+      if (shape === "heart") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" ${shadow}>
+          <path d="M50 86 C20 64 8 46 8 30 C8 16 19 8 31 8 C40 8 46 13 50 20 C54 13 60 8 69 8 C81 8 92 16 92 30 C92 46 80 64 50 86 Z" fill="${fill}"/>
+        </svg>`;
+      }
+      if (shape === "triangle") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" ${shadow}>
+          <polygon points="50,10 92,86 8,86" fill="${fill}"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" ${shadow}>
+        <rect x="14" y="14" width="72" height="72" rx="14" fill="${fill}"/>
+      </svg>`;
+    }
+
+    function buildDeck() {
+      deck = [];
+      for (const color of COLORS) {
+        for (const shape of SHAPES) {
+          deck.push({ color, shape });
+        }
+      }
+    }
+
+    function buildCoalBar() {
+      const track = document.getElementById("coalTrack");
+      track.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const seg = document.createElement("div");
+        seg.className = "coal-segment" + (i < coalCount ? " active" : "");
+        track.appendChild(seg);
+      }
+      document.getElementById("coalCount").textContent = `${coalCount} / 10`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderCardArea() {
+      const area = document.getElementById("studentCardArea");
+      if (!selectedCard) {
+        area.innerHTML = `<button class="draw-btn" id="drawCardBtn">🎴 Kartı Çek</button>`;
+        document.getElementById("drawCardBtn").addEventListener("click", startCardSpin);
+      } else {
+        const bgClass = selectedCard.color === "orange" ? "bg-orange" : "bg-red";
+        area.innerHTML = `<div class="active-badge ${bgClass}">${getShapeSVG(selectedCard.shape, 64)}</div>`;
+      }
+    }
+
+    function startCardSpin() {
+      if (deck.length === 0) return;
+      const modal = document.getElementById("cardModal");
+      const jumbo = document.getElementById("jumboCard");
+      const closeBtn = document.getElementById("closeModalBtn");
+
+      closeBtn.classList.remove("visible");
+      jumbo.classList.add("spinning");
+      modal.classList.add("open");
+
+      let ticks = 0;
+      const totalTicks = 16;
+      const spinInterval = setInterval(() => {
+        const preview = deck[Math.floor(Math.random() * deck.length)];
+        jumbo.className = `jumbo-card spinning ${preview.color === "orange" ? "bg-orange" : "bg-red"}`;
+        jumbo.innerHTML = getShapeSVG(preview.shape, 185);
+        playTone(340 + ticks * 18, "sine", 0.06, 0);
+        ticks++;
+
+        if (ticks >= totalTicks) {
+          clearInterval(spinInterval);
+          const chosenIdx = Math.floor(Math.random() * deck.length);
+          selectedCard = deck.splice(chosenIdx, 1)[0];
+
+          jumbo.className = `jumbo-card ${selectedCard.color === "orange" ? "bg-orange" : "bg-red"}`;
+          jumbo.innerHTML = getShapeSVG(selectedCard.shape, 195);
+          playSuccess();
+          closeBtn.classList.add("visible");
+
+          clearTimeout(autoCloseTimer);
+          autoCloseTimer = setTimeout(closeCardModal, 2000);
+        }
+      }, 95);
+    }
+
+    function closeCardModal() {
+      clearTimeout(autoCloseTimer);
+      document.getElementById("cardModal").classList.remove("open");
+      renderCardArea();
+      renderBoard();
+    }
+
+    function loadQuestion(index) {
+      isLocked = false;
+      selectedCard = null;
+      document.getElementById("qCounter").textContent = `Soru ${index + 1} / ${QUESTIONS.length}`;
+
+      const targetWords = QUESTIONS[index].words;
+      slotValues = new Array(targetWords.length).fill(null);
+
+      let candidate = shuffleArray(targetWords);
+      while (candidate.join(" ") === targetWords.join(" ")) {
+        candidate = shuffleArray(targetWords);
+      }
+      shuffledChoices = candidate;
+      choiceStates = new Array(shuffledChoices.length).fill(false);
+
+      renderCardArea();
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const slotsRow = document.getElementById("slotsRow");
+      const choicesRow = document.getElementById("choicesRow");
+      slotsRow.innerHTML = "";
+      choicesRow.innerHTML = "";
+
+      const cardNotDrawn = !selectedCard;
+
+      slotValues.forEach((item, sIdx) => {
+        const slot = document.createElement("div");
+        slot.className = "word-slot" + (item ? " filled" : "") + (cardNotDrawn ? " locked-card" : "");
+        slot.textContent = item ? item.word : "";
+        slot.addEventListener("click", () => {
+          if (cardNotDrawn || isLocked || !item) return;
+          choiceStates[item.choiceIdx] = false;
+          slotValues[sIdx] = null;
+          playTone(300, "sine", 0.08, 0);
+          renderBoard();
+        });
+        slotsRow.appendChild(slot);
+      });
+
+      shuffledChoices.forEach((word, cIdx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn" + (cardNotDrawn ? " awaiting-card" : "");
+        btn.textContent = word;
+        btn.disabled = cardNotDrawn || choiceStates[cIdx] || isLocked;
+        btn.addEventListener("click", () => {
+          if (cardNotDrawn || isLocked || choiceStates[cIdx]) return;
+          const emptyIdx = slotValues.findIndex(v => v === null);
+          if (emptyIdx === -1) return;
+
+          slotValues[emptyIdx] = { word, choiceIdx: cIdx };
+          choiceStates[cIdx] = true;
+          playTone(460, "sine", 0.09, 0);
+          renderBoard();
+          checkSentence();
+        });
+        choicesRow.appendChild(btn);
+      });
+    }
+
+    function checkSentence() {
+      if (slotValues.some(v => v === null)) return;
+
+      const built = slotValues.map(v => v.word);
+      const target = QUESTIONS[currentQ].words;
+      const isMatch = built.every((w, i) => w === target[i]);
+
+      const slots = document.querySelectorAll(".word-slot");
+      if (isMatch) {
+        isLocked = true;
+        slots.forEach(s => s.classList.add("correct-slot"));
+        coalCount++;
+        buildCoalBar();
+        playSuccess();
+        launchConfetti(60);
+
+        setTimeout(() => {
+          if (currentQ + 1 < QUESTIONS.length) {
+            currentQ++;
+            loadQuestion(currentQ);
+          } else {
+            finishGame();
+          }
+        }, 1250);
+      } else {
+        slots.forEach(s => s.classList.add("wrong-shake"));
+        playError();
+        setTimeout(() => {
+          slots.forEach(s => s.classList.remove("wrong-shake"));
+        }, 450);
+      }
+    }
+
+    function finishGame() {
+      document.getElementById("studentCardArea").style.display = "none";
+      document.getElementById("slotsRow").style.display = "none";
+      document.getElementById("choicesRow").style.display = "none";
+      document.getElementById("finishBanner").style.display = "flex";
+
+      launchConfetti(150);
+      playTrainWhistle();
+      setTimeout(() => {
+        document.getElementById("trainWrapper").classList.add("depart");
+      }, 450);
+    }
+
+    function initGame() {
+      buildDeck();
+      currentQ = 0;
+      coalCount = 0;
+      buildCoalBar();
+
+      document.getElementById("studentCardArea").style.display = "flex";
+      document.getElementById("slotsRow").style.display = "flex";
+      document.getElementById("choicesRow").style.display = "flex";
+      document.getElementById("finishBanner").style.display = "none";
+      document.getElementById("trainWrapper").classList.remove("depart");
+
+      loadQuestion(0);
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeCardModal);
+    document.getElementById("restartBtn").addEventListener("click", initGame);
+    document.getElementById("soundToggle").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "🔊" : "🔇";
+    });
+
+    initGame();
+  </script>
+</body>
+</html>

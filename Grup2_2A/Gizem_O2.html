@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ü ve S Sesi Avı - 1. Sınıf Etkinliği</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Andika', 'Nunito', sans-serif;
+            background-color: #f8fafc;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .smart-btn {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+        }
+        .smart-btn:active {
+            transform: scale(0.95);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        @keyframes bounceSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce-slow {
+            animation: bounceSlow 1.4s infinite ease-in-out;
+        }
+        @keyframes pulseBorder {
+            0%, 100% { border-color: #eab308; box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.45); }
+            50% { border-color: #f59e0b; box-shadow: 0 0 0 8px rgba(234, 179, 8, 0); }
+        }
+        .active-slot {
+            animation: pulseBorder 1.5s infinite;
+        }
+        @keyframes fireworkBurst {
+            0% { transform: scale(0.2); opacity: 0; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+        .firework-1 { animation: fireworkBurst 1.6s infinite ease-out; transform-origin: center; }
+        .firework-2 { animation: fireworkBurst 1.9s infinite 0.5s ease-out; transform-origin: center; }
+        .firework-3 { animation: fireworkBurst 1.7s infinite 1s ease-out; transform-origin: center; }
+        @keyframes turtleWalk {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(-3deg); }
+        }
+        .animate-turtle-walk {
+            animation: turtleWalk 0.9s infinite ease-in-out;
+        }
+        @keyframes legStepLeft {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-2.5px) rotate(-14deg); }
+        }
+        @keyframes legStepRight {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-2.5px) rotate(14deg); }
+        }
+        @keyframes shellBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
+        }
+        .turtle-leg-front {
+            animation: legStepLeft 0.45s infinite ease-in-out;
+            transform-box: fill-box;
+            transform-origin: top center;
+        }
+        .turtle-leg-back {
+            animation: legStepRight 0.45s infinite ease-in-out;
+            transform-box: fill-box;
+            transform-origin: top center;
+        }
+        .turtle-body-bob {
+            animation: shellBob 0.45s infinite ease-in-out;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        @keyframes happyWaveLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-28deg); }
+        }
+        @keyframes happyWaveRight {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(28deg); }
+        }
+        @keyframes happyHop {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .home-turtle-hop {
+            animation: happyHop 0.9s infinite ease-in-out;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .home-turtle-wave-l {
+            animation: happyWaveLeft 0.55s infinite ease-in-out;
+            transform-box: fill-box;
+            transform-origin: top center;
+        }
+        .home-turtle-wave-r {
+            animation: happyWaveRight 0.55s infinite ease-in-out;
+            transform-box: fill-box;
+            transform-origin: top center;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -16px;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes wiggleCard {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-3deg) scale(1.04); }
+            75% { transform: rotate(3deg) scale(1.04); }
+        }
+        .mystery-card:hover {
+            animation: wiggleCard 0.45s ease-in-out infinite;
+        }
+        #wheelCanvas {
+            transition: transform 3.8s cubic-bezier(0.15, 0.85, 0.18, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+    <!-- Üst Kontrol ve Soru Sayacı -->
+    <header class="w-full bg-white shadow-sm border-b-4 border-slate-200 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span id="roundCounter" class="bg-indigo-600 text-white px-3.5 py-1.5 rounded-2xl text-base sm:text-xl font-black tracking-wide shadow-sm">
+                1/10
+            </span>
+            <span id="selectedStudentBadge" class="hidden bg-amber-100 text-amber-900 border-2 border-amber-400 px-3 py-1 rounded-2xl text-sm sm:text-lg font-black shadow-sm">
+                🎯 NO: -
+            </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button onclick="resetGame()" class="smart-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-3.5 py-2 rounded-2xl text-sm border-2 border-slate-300">
+                BAŞA DÖN
+            </button>
+        </div>
+    </header>
+
+    <!-- Ana Oyun Sahnesi -->
+    <main id="appContainer" class="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 max-w-5xl mx-auto w-full">
+
+        <!-- 1. GİRİŞ EKRANI -->
+        <section id="startScreen" class="w-full text-center bg-white rounded-3xl shadow-xl border-4 border-indigo-100 p-6 sm:p-10 animate-pop">
+            <div class="inline-flex items-center justify-center gap-4 mb-4">
+                <span class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-amber-400 text-white text-4xl sm:text-5xl font-black flex items-center justify-center shadow-md border-b-4 border-amber-600">Ü</span>
+                <span class="text-3xl sm:text-4xl font-black text-slate-400">+</span>
+                <span class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-sky-500 text-white text-4xl sm:text-5xl font-black flex items-center justify-center shadow-md border-b-4 border-sky-700">S</span>
+            </div>
+
+            <div class="max-w-xl mx-auto mb-5 bg-gradient-to-b from-sky-100 via-emerald-50 to-lime-100 rounded-3xl border-4 border-emerald-200 p-4 shadow-inner">
+                <div class="flex items-center justify-between gap-2 px-2 py-2">
+                    <div class="animate-turtle-walk flex flex-col items-center">
+                        <svg viewBox="0 0 110 80" class="w-20 h-16 sm:w-24 sm:h-20 drop-shadow-sm select-none overflow-visible" aria-label="Eve bakan sevimli kaplumbağa">
+                            <ellipse cx="52" cy="70" rx="34" ry="6" fill="rgba(22, 101, 52, 0.2)" />
+                            <g class="turtle-leg-back">
+                                <rect x="28" y="50" width="12" height="16" rx="6" fill="#4d7c0f" stroke="#1e293b" stroke-width="2.5" />
+                            </g>
+                            <g class="turtle-leg-front">
+                                <rect x="62" y="50" width="12" height="16" rx="6" fill="#65a30d" stroke="#1e293b" stroke-width="2.5" />
+                            </g>
+                            <path d="M22 48 L11 52 L22 56 Z" fill="#65a30d" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round" />
+                            <g class="turtle-body-bob">
+                                <path d="M72 44 Q82 40 88 38" stroke="#84cc16" stroke-width="11" stroke-linecap="round" />
+                                <circle cx="91" cy="36" r="14" fill="#a3e635" stroke="#1e293b" stroke-width="2.8" />
+                                <circle cx="95" cy="33" r="3.4" fill="#1e293b" />
+                                <circle cx="96.2" cy="31.8" r="1.2" fill="#ffffff" />
+                                <ellipse cx="93" cy="40.5" rx="4" ry="2.4" fill="#fb7185" opacity="0.75" />
+                                <path d="M93 38.5 Q97.5 42 101 38.5" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
+                                <path d="M23 52 C23 21 75 21 75 52 Z" fill="#16a34a" stroke="#14532d" stroke-width="3" stroke-linejoin="round" />
+                                <path d="M29 48 C33 28 65 28 69 48" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
+                                <polygon points="49,28 39,37 42,48 56,48 59,37" fill="#4ade80" stroke="#14532d" stroke-width="2" stroke-linejoin="round" />
+                                <polygon points="36,31 28,38 30,48 39,48 39,37" fill="#22c55e" stroke="#14532d" stroke-width="1.8" stroke-linejoin="round" />
+                                <polygon points="62,31 70,38 68,48 59,48 59,37" fill="#22c55e" stroke="#14532d" stroke-width="1.8" stroke-linejoin="round" />
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="flex-1 flex items-center justify-center gap-1.5 sm:gap-2 px-2">
+                        <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-500/80"></span>
+                        <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-500/70"></span>
+                        <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-500/60"></span>
+                        <span class="text-xl sm:text-2xl font-black text-emerald-700">➜</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-5xl sm:text-6xl leading-none select-none">🏡</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="smart-btn w-full sm:w-auto px-14 py-6 bg-emerald-500 hover:bg-emerald-600 text-white text-3xl sm:text-4xl font-black rounded-3xl shadow-lg border-b-8 border-emerald-700">
+                OYUNA BAŞLA ▶
+            </button>
+        </section>
+
+        <!-- 2. SORU EKRANI -->
+        <section id="questionScreen" class="hidden w-full flex flex-col items-center gap-4 sm:gap-5 animate-pop">
+
+            <!-- 10 Adımlı Patika ve Yürüyen Kaplumbağa -->
+            <div id="turtlePathCard" class="w-full max-w-3xl bg-gradient-to-b from-sky-100 via-emerald-50 to-lime-100 rounded-3xl shadow-md border-4 border-emerald-300 px-3 sm:px-5 py-3.5 overflow-hidden">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-black text-emerald-950 mb-2">
+                    <span class="flex items-center gap-1.5">
+                        <span>🐢</span>
+                        <span>KAPLUMBAĞA PATİKADA EVİNE YÜRÜYOR</span>
+                    </span>
+                    <span id="turtleStepLabel" class="bg-white/95 px-2.5 py-0.5 rounded-xl border border-emerald-300 text-emerald-800 shadow-xs">
+                        0 / 10 ADIM
+                    </span>
+                </div>
+
+                <div class="relative rounded-2xl bg-gradient-to-b from-emerald-200/70 via-amber-200/90 to-amber-300/95 border-2 border-amber-400/80 px-2 sm:px-3 pt-5 pb-2.5 shadow-inner">
+                    <div class="flex items-center justify-between text-sm sm:text-base px-1 mb-1 select-none pointer-events-none opacity-85">
+                        <span>🌲</span>
+                        <span class="hidden sm:inline">🌿</span>
+                        <span>🌼</span>
+                        <span class="hidden sm:inline">🌿</span>
+                        <span>🌳</span>
+                        <span class="hidden sm:inline">🌿</span>
+                        <span>🌼</span>
+                    </div>
+
+                    <div class="relative flex items-end justify-between gap-1 sm:gap-1.5">
+                        <div class="absolute left-1 right-12 sm:right-14 bottom-2.5 h-4 sm:h-5 bg-amber-500/35 rounded-full blur-[0.5px] pointer-events-none"></div>
+
+                        <div id="turtlePathSteps" class="relative z-10 flex-1 grid grid-cols-10 gap-1 sm:gap-1.5 items-end"></div>
+
+                        <div id="turtleHomeGoal" class="relative z-10 ml-1 sm:ml-1.5 flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-100 border-2 border-amber-500 shadow-md flex items-center justify-center text-2xl sm:text-3xl" title="Kaplumbağanın Evi">
+                            🏡
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Her Adımdan Önce Beliren 30 Kişilik Öğrenci Numara Çarkı -->
+            <div id="stepWheelPanel" class="w-full max-w-3xl bg-white rounded-3xl shadow-xl border-4 border-indigo-200 p-5 sm:p-7 flex flex-col items-center animate-pop">
+                <div class="relative w-[290px] h-[290px] sm:w-[330px] sm:h-[330px] flex items-center justify-center my-2">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md pointer-events-none">
+                        <svg width="34" height="32" viewBox="0 0 34 32">
+                            <polygon points="17,30 3,3 31,3" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+
+                    <canvas id="wheelCanvas" width="330" height="330" class="w-full h-full rounded-full shadow-xl border-4 border-white"></canvas>
+
+                    <button id="spinWheelBtn" onclick="spinWheel()" class="smart-btn absolute z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 hover:from-amber-400 hover:to-orange-600 text-white font-black text-base sm:text-lg tracking-wider shadow-lg border-4 border-white flex items-center justify-center cursor-pointer">
+                        ÇEVİR
+                    </button>
+                </div>
+
+                <!-- Çark Yerine Ekranda Büyük Çıkan Pembe Numara Görünümü -->
+                <div id="wheelResultBox" class="hidden w-full py-4 flex flex-col items-center justify-center animate-pop">
+                    <div id="wheelResultNumber" class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-pink-500 text-white text-6xl sm:text-8xl font-black shadow-2xl border-4 border-white flex items-center justify-center">
+                        -
+                    </div>
+                    <button onclick="showQuestionAfterWheel()" aria-label="Soruyu göster" class="smart-btn mt-6 w-full max-w-xs py-4 bg-pink-500 hover:bg-pink-600 text-white font-black rounded-2xl text-4xl sm:text-5xl border-b-4 border-pink-700 shadow-lg flex items-center justify-center leading-none">
+                        ▶
+                    </button>
+                </div>
+            </div>
+
+            <!-- Seçilen Numara ile Açılan Soru Alanı -->
+            <div id="activeQuestionBlock" class="hidden w-full flex flex-col items-center gap-4 sm:gap-5 animate-pop">
+                <div id="wordCard" class="w-full max-w-3xl bg-white rounded-3xl shadow-xl border-4 border-slate-200 p-5 sm:p-7 flex flex-col items-center justify-center relative">
+                    <div id="visualBox" class="mt-2 mb-4 flex items-center justify-center min-h-[110px] sm:min-h-[130px] select-none"></div>
+                    <div id="letterBoxes" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-1 w-full"></div>
+                </div>
+
+                <div id="optionsContainer" class="w-full max-w-3xl"></div>
+            </div>
+
+            <!-- Cümle Tamamlandığında Bütün Halini Gösteren Ara Ekran -->
+            <div id="completedSentenceOverlay" class="hidden w-full max-w-3xl bg-gradient-to-br from-amber-50 via-white to-emerald-50 rounded-3xl shadow-2xl border-4 border-emerald-400 p-7 sm:p-10 text-center flex flex-col items-center justify-center gap-6 animate-pop">
+                <div id="completedSentenceVisual" class="flex items-center justify-center min-h-[110px] sm:min-h-[130px] select-none"></div>
+                <div id="completedSentenceText" class="text-3xl sm:text-5xl font-black text-slate-800 tracking-wide px-5 py-4 bg-white rounded-3xl border-4 border-emerald-200 shadow-md">
+                    -
+                </div>
+                <button onclick="openRewardCardsFromSentence()" aria-label="Kartlara geç" class="smart-btn px-12 py-5 bg-emerald-500 hover:bg-emerald-600 text-white text-4xl sm:text-5xl font-black rounded-3xl shadow-lg border-b-8 border-emerald-700 flex items-center justify-center leading-none">
+                    ▶
+                </button>
+            </div>
+
+            <!-- Önceki Soru / Sonraki Soru Kontrolleri -->
+            <div id="roundNavBar" class="w-full max-w-3xl flex items-center justify-between gap-3 mt-1">
+                <button id="prevRoundBtn" onclick="prevRound()" class="smart-btn bg-white hover:bg-slate-100 text-slate-600 font-black px-5 py-3 rounded-2xl text-base sm:text-lg border-2 border-slate-300 shadow-sm flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                    <span>◀</span>
+                    <span>ÖNCEKİ SORU</span>
+                </button>
+                <button id="nextRoundQuestionBtn" onclick="nextRound()" class="smart-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black px-5 py-3 rounded-2xl text-base sm:text-lg border-2 border-indigo-300 shadow-sm flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                    <span>SONRAKİ SORU</span>
+                    <span>▶</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- DOĞRU CEVAP: 3 KAPALI HAREKET KARTI -->
+        <section id="actionScreen" class="hidden w-full max-w-3xl bg-emerald-500 text-white rounded-3xl shadow-2xl border-b-8 border-emerald-700 p-6 sm:p-10 text-center animate-pop">
+            <div id="rewardCardGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-5">
+                <button onclick="pickRewardCard(0)" class="smart-btn mystery-card bg-white hover:bg-amber-50 text-emerald-700 rounded-3xl p-6 sm:p-8 shadow-xl border-b-8 border-emerald-200 flex items-center justify-center min-h-[175px]">
+                    <span class="text-6xl sm:text-7xl font-black">❓</span>
+                </button>
+                <button onclick="pickRewardCard(1)" class="smart-btn mystery-card bg-white hover:bg-amber-50 text-emerald-700 rounded-3xl p-6 sm:p-8 shadow-xl border-b-8 border-emerald-200 flex items-center justify-center min-h-[175px]">
+                    <span class="text-6xl sm:text-7xl font-black">❓</span>
+                </button>
+                <button onclick="pickRewardCard(2)" class="smart-btn mystery-card bg-white hover:bg-amber-50 text-emerald-700 rounded-3xl p-6 sm:p-8 shadow-xl border-b-8 border-emerald-200 flex items-center justify-center min-h-[175px]">
+                    <span class="text-6xl sm:text-7xl font-black">❓</span>
+                </button>
+            </div>
+
+            <div id="revealedRewardCard" class="hidden my-5 flex flex-col items-center justify-center">
+                <div id="rewardCardVisual" class="my-3 flex items-center justify-center animate-bounce-slow select-none"></div>
+                <button id="nextRoundRewardBtn" onclick="nextRound()" class="smart-btn mt-4 w-full sm:w-auto px-12 py-5 bg-white hover:bg-slate-100 text-emerald-700 text-2xl sm:text-3xl font-black rounded-3xl shadow-lg border-b-4 border-slate-300">
+                    SONRAKİ SORU ▶
+                </button>
+            </div>
+        </section>
+
+        <!-- YANLIŞ CEVAP EKRANI -->
+        <section id="wrongActionScreen" class="hidden w-full max-w-3xl bg-amber-500 text-white rounded-3xl shadow-2xl border-b-8 border-amber-700 p-6 sm:p-10 text-center animate-pop">
+            <div class="text-7xl sm:text-8xl my-3 animate-shake select-none">
+                🔄
+            </div>
+            <button onclick="closeWrongScreen()" class="smart-btn w-full sm:w-auto px-12 py-5 bg-white hover:bg-slate-100 text-amber-700 text-2xl sm:text-3xl font-black rounded-3xl shadow-lg border-b-4 border-slate-300">
+                TEKRAR DENE ▶
+            </button>
+        </section>
+
+        <!-- 4. FİNAL KUTLAMA EKRANI -->
+        <section id="endScreen" class="hidden w-full max-w-3xl bg-gradient-to-b from-indigo-900 via-purple-900 to-slate-900 text-white rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-10 text-center animate-pop overflow-hidden">
+            <div class="w-full max-w-md mx-auto mb-3">
+                <svg viewBox="0 0 320 220" class="w-full h-52 sm:h-60 mx-auto">
+                    <g class="firework-1">
+                        <circle cx="58" cy="48" r="4" fill="#facc15"/>
+                        <line x1="58" y1="22" x2="58" y2="36" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="58" y1="60" x2="58" y2="74" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="32" y1="48" x2="46" y2="48" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="70" y1="48" x2="84" y2="48" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="40" y1="30" x2="50" y2="40" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="66" y1="56" x2="76" y2="66" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="76" y1="30" x2="66" y2="40" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="50" y1="56" x2="40" y2="66" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+                    <g class="firework-2">
+                        <circle cx="262" cy="45" r="4" fill="#38bdf8"/>
+                        <line x1="262" y1="18" x2="262" y2="33" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="262" y1="57" x2="262" y2="72" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="235" y1="45" x2="250" y2="45" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="274" y1="45" x2="289" y2="45" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="243" y1="26" x2="253" y2="36" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="271" y1="54" x2="281" y2="64" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="281" y1="26" x2="271" y2="36" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="253" y1="54" x2="243" y2="64" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+                    <g class="firework-3">
+                        <circle cx="160" cy="24" r="3.5" fill="#4ade80"/>
+                        <line x1="160" y1="6" x2="160" y2="16" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="142" y1="24" x2="152" y2="24" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="168" y1="24" x2="178" y2="24" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="147" y1="11" x2="154" y2="18" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="173" y1="11" x2="166" y2="18" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+
+                    <ellipse cx="160" cy="202" rx="135" ry="14" fill="#16a34a" opacity="0.75"/>
+                    <rect x="132" y="116" width="118" height="82" rx="10" fill="#fef3c7" stroke="#92400e" stroke-width="3.5"/>
+                    <polygon points="122,120 191,66 260,120" fill="#ef4444" stroke="#7f1d1d" stroke-width="3.5" stroke-linejoin="round"/>
+                    <rect x="218" y="74" width="18" height="28" rx="3" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+                    <rect x="208" y="134" width="28" height="28" rx="6" fill="#bae6fd" stroke="#0369a1" stroke-width="3"/>
+                    <line x1="222" y1="134" x2="222" y2="162" stroke="#0369a1" stroke-width="2.5"/>
+                    <line x1="208" y1="148" x2="236" y2="148" stroke="#0369a1" stroke-width="2.5"/>
+                    <path d="M154 198 L154 152 Q174 136 194 152 L194 198 Z" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+                    <circle cx="186" cy="176" r="3.5" fill="#facc15"/>
+
+                    <g class="home-turtle-hop">
+                        <ellipse cx="104" cy="201" rx="42" ry="6" fill="rgba(20, 83, 45, 0.25)"/>
+                        <rect x="68" y="176" width="13" height="18" rx="6.5" fill="#4d7c0f" stroke="#1e293b" stroke-width="2.5"/>
+                        <g class="home-turtle-wave-l">
+                            <rect x="86" y="174" width="13" height="19" rx="6.5" fill="#65a30d" stroke="#1e293b" stroke-width="2.5"/>
+                        </g>
+                        <g class="home-turtle-wave-r">
+                            <rect x="112" y="174" width="13" height="19" rx="6.5" fill="#65a30d" stroke="#1e293b" stroke-width="2.5"/>
+                        </g>
+                        <path d="M62 175 L50 180 L62 184 Z" fill="#65a30d" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M124 170 Q136 165 142 162" stroke="#84cc16" stroke-width="12" stroke-linecap="round"/>
+                        <circle cx="145" cy="159" r="16" fill="#a3e635" stroke="#1e293b" stroke-width="3"/>
+                        <circle cx="150" cy="155" r="3.5" fill="#1e293b"/>
+                        <circle cx="151.3" cy="153.7" r="1.3" fill="#ffffff"/>
+                        <ellipse cx="147" cy="164" rx="4.5" ry="2.8" fill="#fb7185" opacity="0.8"/>
+                        <path d="M146 162 Q151.5 167 156 162" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M64 178 C64 140 128 140 128 178 Z" fill="#16a34a" stroke="#14532d" stroke-width="3.2" stroke-linejoin="round"/>
+                        <polygon points="96,148 84,159 88,173 104,173 108,159" fill="#4ade80" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round"/>
+                        <polygon points="81,152 71,160 74,173 84,173 84,159" fill="#22c55e" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+                        <polygon points="111,152 121,160 118,173 108,173 108,159" fill="#22c55e" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M138 130 C134 125 127 128 129 134 C131 138 138 143 138 143 C138 143 145 138 147 134 C149 128 142 125 138 130 Z" fill="#fb7185"/>
+                    </g>
+                </svg>
+            </div>
+            <button onclick="resetGame()" class="smart-btn px-12 py-5 bg-amber-400 hover:bg-amber-500 text-slate-900 text-2xl sm:text-3xl font-black rounded-3xl shadow-lg border-b-8 border-amber-600">
+                TEKRAR OYNA ↻
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        // ÖZEL VEKTÖR ÇİZİMLER (SVG)
+        const customSvgs = {
+            erkekSimit: `
+                <svg viewBox="0 0 240 135" class="w-48 h-28 sm:w-56 sm:h-32 drop-shadow-sm">
+                    <rect x="118" y="72" width="102" height="52" rx="8" fill="#fef3c7" stroke="#92400e" stroke-width="3"/>
+                    <rect x="112" y="64" width="114" height="10" rx="4" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+                    <path d="M150 64 C150 44 202 44 202 64 Z" fill="#f59e0b" stroke="#92400e" stroke-width="3"/>
+                    <circle cx="164" cy="52" r="7" fill="none" stroke="#b45309" stroke-width="3"/>
+                    <circle cx="178" cy="49" r="7" fill="none" stroke="#b45309" stroke-width="3"/>
+                    <circle cx="190" cy="53" r="7" fill="none" stroke="#b45309" stroke-width="3"/>
+                    <circle cx="56" cy="42" r="18" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M38 39 Q56 17 74 39" fill="#1e293b"/>
+                    <circle cx="50" cy="41" r="2.4" fill="#1e293b"/>
+                    <circle cx="62" cy="41" r="2.4" fill="#1e293b"/>
+                    <path d="M50 49 Q56 54 62 49" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M30 128 C30 80 82 80 82 128 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/>
+                    <path d="M76 86 Q104 76 124 62" fill="none" stroke="#fed7aa" stroke-width="9" stroke-linecap="round"/>
+                    <circle cx="132" cy="58" r="14" fill="none" stroke="#d97706" stroke-width="6"/>
+                    <circle cx="132" cy="58" r="14" fill="none" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="4 4"/>
+                </svg>
+            `,
+            kizSimit: `
+                <svg viewBox="0 0 240 135" class="w-48 h-28 sm:w-56 sm:h-32 drop-shadow-sm">
+                    <rect x="118" y="72" width="102" height="52" rx="8" fill="#fef3c7" stroke="#92400e" stroke-width="3"/>
+                    <rect x="112" y="64" width="114" height="10" rx="4" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+                    <path d="M150 64 C150 44 202 44 202 64 Z" fill="#f59e0b" stroke="#92400e" stroke-width="3"/>
+                    <circle cx="164" cy="52" r="7" fill="none" stroke="#b45309" stroke-width="3"/>
+                    <circle cx="178" cy="49" r="7" fill="none" stroke="#b45309" stroke-width="3"/>
+                    <circle cx="190" cy="53" r="7" fill="none" stroke="#b45309" stroke-width="3"/>
+                    <circle cx="38" cy="34" r="8.5" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="74" cy="34" r="8.5" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="56" cy="42" r="18" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M38 39 Q56 17 74 39" fill="#92400e"/>
+                    <circle cx="50" cy="41" r="2.4" fill="#1e293b"/>
+                    <circle cx="62" cy="41" r="2.4" fill="#1e293b"/>
+                    <path d="M50 49 Q56 54 62 49" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M30 128 C30 80 82 80 82 128 Z" fill="#ec4899" stroke="#9d174d" stroke-width="3"/>
+                    <path d="M76 86 Q104 76 124 62" fill="none" stroke="#fed7aa" stroke-width="9" stroke-linecap="round"/>
+                    <circle cx="132" cy="58" r="14" fill="none" stroke="#d97706" stroke-width="6"/>
+                    <circle cx="132" cy="58" r="14" fill="none" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="4 4"/>
+                </svg>
+            `,
+            kizMisir: `
+                <svg viewBox="0 0 210 135" class="w-44 h-28 sm:w-52 sm:h-32 drop-shadow-sm">
+                    <circle cx="48" cy="34" r="9" fill="#78350f" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="84" cy="34" r="9" fill="#78350f" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="66" cy="42" r="19" fill="#fde68a" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M47 38 Q66 18 85 38" fill="#78350f"/>
+                    <circle cx="60" cy="41" r="2.5" fill="#1e293b"/>
+                    <circle cx="72" cy="41" r="2.5" fill="#1e293b"/>
+                    <ellipse cx="70" cy="51" rx="7" ry="5.5" fill="#be123c"/>
+                    <rect x="65" y="46" width="10" height="3.5" rx="1" fill="#ffffff"/>
+                    <path d="M38 128 C38 80 94 80 94 128 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="3"/>
+                    <path d="M84 88 Q98 76 102 64" fill="none" stroke="#fde68a" stroke-width="9" stroke-linecap="round"/>
+                    <g transform="rotate(-38 98 62)">
+                        <ellipse cx="104" cy="64" rx="19" ry="32" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+                        <path d="M85 78 Q78 96 104 104 Q96 86 91 74 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+                        <path d="M123 78 Q130 96 104 104 Q112 86 117 74 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+                        <line x1="89" y1="50" x2="119" y2="50" stroke="#eab308" stroke-width="2"/>
+                        <line x1="86" y1="64" x2="122" y2="64" stroke="#eab308" stroke-width="2"/>
+                        <line x1="89" y1="76" x2="119" y2="76" stroke="#eab308" stroke-width="2"/>
+                        <circle cx="88" cy="52" r="7" fill="#ffffff"/>
+                    </g>
+                    <text x="92" y="34" font-size="16">✨</text>
+                </svg>
+            `,
+            kizMakas: `
+                <svg viewBox="0 0 240 135" class="w-48 h-28 sm:w-56 sm:h-32 drop-shadow-sm">
+                    <rect x="118" y="72" width="102" height="52" rx="8" fill="#f3e8ff" stroke="#6b21a8" stroke-width="3"/>
+                    <rect x="112" y="64" width="114" height="10" rx="4" fill="#a855f7" stroke="#581c87" stroke-width="3"/>
+                    <path d="M150 64 C150 46 202 46 202 64 Z" fill="#e9d5ff" stroke="#6b21a8" stroke-width="3"/>
+                    <text x="166" y="60" font-size="22">✂️</text>
+                    <circle cx="38" cy="34" r="8.5" fill="#1e293b"/>
+                    <circle cx="74" cy="34" r="8.5" fill="#1e293b"/>
+                    <circle cx="56" cy="42" r="18" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M38 39 Q56 17 74 39" fill="#1e293b"/>
+                    <circle cx="50" cy="41" r="2.4" fill="#1e293b"/>
+                    <circle cx="62" cy="41" r="2.4" fill="#1e293b"/>
+                    <path d="M50 49 Q56 54 62 49" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M30 128 C30 80 82 80 82 128 Z" fill="#a855f7" stroke="#6b21a8" stroke-width="3"/>
+                    <path d="M76 86 Q104 76 124 62" fill="none" stroke="#fed7aa" stroke-width="9" stroke-linecap="round"/>
+                    <text x="122" y="64" font-size="24">✂️</text>
+                </svg>
+            `,
+            erkenKalk: `
+                <svg viewBox="0 0 230 135" class="w-48 h-28 sm:w-56 sm:h-32 drop-shadow-sm">
+                    <circle cx="182" cy="36" r="20" fill="#facc15" stroke="#eab308" stroke-width="3"/>
+                    <line x1="182" y1="8" x2="182" y2="14" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="182" y1="58" x2="182" y2="64" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="154" y1="36" x2="160" y2="36" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="204" y1="36" x2="210" y2="36" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="28" y="88" width="110" height="30" rx="6" fill="#94a3b8" stroke="#475569" stroke-width="3"/>
+                    <rect x="28" y="68" width="14" height="54" rx="4" fill="#78350f"/>
+                    <circle cx="82" cy="54" r="18" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M64 50 Q82 30 100 50" fill="#1e293b"/>
+                    <circle cx="76" cy="53" r="2.5" fill="#1e293b"/>
+                    <circle cx="88" cy="53" r="2.5" fill="#1e293b"/>
+                    <path d="M76 61 Q82 66 88 61" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M56 96 C56 72 108 72 108 96 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/>
+                    <path d="M104 82 L126 60" stroke="#fed7aa" stroke-width="9" stroke-linecap="round"/>
+                </svg>
+            `,
+            kizSirada: `
+                <svg viewBox="0 0 220 140" class="w-48 h-28 sm:w-56 sm:h-32 drop-shadow-sm">
+                    <rect x="34" y="46" width="9" height="84" rx="3" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+                    <rect x="24" y="48" width="20" height="16" rx="4" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5"/>
+                    <rect x="22" y="84" width="38" height="9" rx="3" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5"/>
+                    <rect x="26" y="93" width="8" height="37" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="52" cy="24" r="8" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="86" cy="24" r="8" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="69" cy="34" r="17" fill="#fde68a" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M52 30 Q69 12 86 30" fill="#92400e"/>
+                    <circle cx="64" cy="33" r="2.2" fill="#1e293b"/>
+                    <circle cx="74" cy="33" r="2.2" fill="#1e293b"/>
+                    <path d="M64 40 Q69 45 74 40" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M46 84 C46 52 92 52 92 84 Z" fill="#ec4899" stroke="#9d174d" stroke-width="3"/>
+                    <path d="M58 84 L54 112" stroke="#fed7aa" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M78 84 L82 112" stroke="#fed7aa" stroke-width="8" stroke-linecap="round"/>
+                    <polygon points="94,56 196,56 210,74 84,74" fill="#eab308" stroke="#854d0e" stroke-width="3.5" stroke-linejoin="round"/>
+                    <rect x="84" y="74" width="126" height="9" rx="2" fill="#ca8a04" stroke="#854d0e" stroke-width="3"/>
+                    <rect x="98" y="83" width="9" height="47" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+                    <rect x="188" y="83" width="9" height="47" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+                </svg>
+            `,
+            erkekSula: `
+                <svg viewBox="0 0 240 135" class="w-48 h-28 sm:w-56 sm:h-32 drop-shadow-sm">
+                    <polygon points="36,84 86,84 80,126 42,126" fill="#ea580c" stroke="#9a3412" stroke-width="3.5" stroke-linejoin="round"/>
+                    <rect x="32" y="76" width="58" height="9" rx="3" fill="#f97316" stroke="#9a3412" stroke-width="3"/>
+                    <line x1="61" y1="76" x2="61" y2="52" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round"/>
+                    <circle cx="61" cy="46" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/>
+                    <g transform="rotate(-22 132 48)">
+                        <rect x="114" y="30" width="38" height="28" rx="6" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/>
+                        <path d="M152 34 C166 34 166 54 152 54" fill="none" stroke="#0369a1" stroke-width="4"/>
+                        <path d="M114 48 L88 36 L88 44 L114 54 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+                    </g>
+                    <circle cx="80" cy="56" r="3" fill="#38bdf8"/>
+                    <circle cx="72" cy="66" r="3" fill="#38bdf8"/>
+                    <circle cx="82" cy="70" r="3" fill="#38bdf8"/>
+                    <circle cx="192" cy="40" r="19" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M173 37 Q192 14 211 37" fill="#1e293b"/>
+                    <circle cx="186" cy="39" r="2.5" fill="#1e293b"/>
+                    <circle cx="198" cy="39" r="2.5" fill="#1e293b"/>
+                    <path d="M186 47 Q192 52 198 47" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M166 128 C166 78 218 78 218 128 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/>
+                    <path d="M178 86 L154 58" stroke="#fed7aa" stroke-width="10" stroke-linecap="round"/>
+                </svg>
+            `,
+            susluMasa: `
+                <svg viewBox="0 0 240 135" class="w-48 h-28 sm:w-56 sm:h-32 drop-shadow-sm">
+                    <polygon points="122,58 214,58 228,74 110,74" fill="#f472b6" stroke="#be185d" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M110 74 Q122 86 134 74 Q146 86 158 74 Q170 86 182 74 Q194 86 206 74 Q218 86 228 74" fill="#fbcfe8" stroke="#be185d" stroke-width="3"/>
+                    <rect x="124" y="82" width="10" height="44" rx="2" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+                    <rect x="204" y="82" width="10" height="44" rx="2" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+                    <path d="M164 62 L160 46 L180 46 L176 62 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+                    <circle cx="165" cy="39" r="5" fill="#facc15"/>
+                    <circle cx="175" cy="39" r="5" fill="#fb7185"/>
+                    <circle cx="170" cy="34" r="5" fill="#a855f7"/>
+                    <text x="126" y="46" font-size="16">✨</text>
+                    <text x="192" y="46" font-size="16">✨</text>
+                    <circle cx="38" cy="34" r="8.5" fill="#1e293b"/>
+                    <circle cx="74" cy="34" r="8.5" fill="#1e293b"/>
+                    <circle cx="56" cy="42" r="18" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M38 39 Q56 17 74 39" fill="#1e293b"/>
+                    <circle cx="50" cy="41" r="2.4" fill="#1e293b"/>
+                    <circle cx="62" cy="41" r="2.4" fill="#1e293b"/>
+                    <path d="M50 49 Q56 54 62 49" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M30 128 C30 80 82 80 82 128 Z" fill="#a855f7" stroke="#6b21a8" stroke-width="3"/>
+                    <path d="M76 86 Q102 74 124 66" fill="none" stroke="#fed7aa" stroke-width="9" stroke-linecap="round"/>
+                    <circle cx="126" cy="65" r="5.5" fill="#fed7aa" stroke="#1e293b" stroke-width="2.5"/>
+                </svg>
+            `,
+            kizSusAs: `
+                <svg viewBox="0 0 240 135" class="w-48 h-28 sm:w-56 sm:h-32 drop-shadow-sm">
+                    <line x1="112" y1="22" x2="218" y2="22" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="116" cy="22" r="5" fill="#d97706"/>
+                    <circle cx="214" cy="22" r="5" fill="#d97706"/>
+                    <line x1="186" y1="22" x2="186" y2="44" stroke="#64748b" stroke-width="2.5"/>
+                    <polygon points="186,44 191,54 202,55 194,62 196,73 186,68 176,73 178,62 170,55 181,54" fill="#facc15" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+                    <line x1="142" y1="22" x2="142" y2="42" stroke="#64748b" stroke-width="2.5"/>
+                    <circle cx="142" cy="56" r="14" fill="#f472b6" stroke="#be185d" stroke-width="3"/>
+                    <circle cx="142" cy="56" r="5" fill="#fef08a"/>
+                    <path d="M132 70 L128 84 L142 78 L156 84 L152 70 Z" fill="#fb7185" stroke="#be185d" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="48" cy="36" r="8.5" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="84" cy="36" r="8.5" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="66" cy="44" r="18" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M48 41 Q66 19 84 41" fill="#92400e"/>
+                    <circle cx="60" cy="43" r="2.4" fill="#1e293b"/>
+                    <circle cx="72" cy="43" r="2.4" fill="#1e293b"/>
+                    <path d="M60 51 Q66 56 72 51" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M40 128 C40 82 92 82 92 128 Z" fill="#ec4899" stroke="#9d174d" stroke-width="3"/>
+                    <path d="M84 86 Q112 68 134 58" fill="none" stroke="#fed7aa" stroke-width="9" stroke-linecap="round"/>
+                    <circle cx="136" cy="57" r="5.5" fill="#fed7aa" stroke="#1e293b" stroke-width="2.5"/>
+                </svg>
+            `,
+            sera: `
+                <svg viewBox="0 0 220 135" class="w-44 h-28 sm:w-52 sm:h-32 drop-shadow-sm">
+                    <polygon points="32,52 110,14 188,52" fill="#e0f2fe" stroke="#0284c7" stroke-width="3.5" stroke-linejoin="round"/>
+                    <rect x="38" y="52" width="144" height="54" rx="4" fill="#f0f9ff" stroke="#0284c7" stroke-width="3.5"/>
+                    <line x1="86" y1="52" x2="86" y2="106" stroke="#7dd3fc" stroke-width="2.5"/>
+                    <line x1="134" y1="52" x2="134" y2="106" stroke="#7dd3fc" stroke-width="2.5"/>
+                    <rect x="54" y="78" width="22" height="22" rx="3" fill="#ea580c" stroke="#9a3412" stroke-width="2.5"/>
+                    <line x1="65" y1="78" x2="65" y2="62" stroke="#16a34a" stroke-width="3.5"/>
+                    <circle cx="65" cy="58" r="7" fill="#4ade80"/>
+                    <rect x="144" y="78" width="22" height="22" rx="3" fill="#ea580c" stroke="#9a3412" stroke-width="2.5"/>
+                    <line x1="155" y1="78" x2="155" y2="62" stroke="#16a34a" stroke-width="3.5"/>
+                    <circle cx="155" cy="58" r="7" fill="#4ade80"/>
+                    <ellipse cx="110" cy="116" rx="94" ry="13" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5" opacity="0.72"/>
+                    <ellipse cx="74" cy="115" rx="28" ry="5" fill="#bae6fd" opacity="0.85"/>
+                    <ellipse cx="146" cy="118" rx="32" ry="5.5" fill="#bae6fd" opacity="0.85"/>
+                    <path d="M52 114 Q62 111 72 114" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M136 117 Q148 114 160 117" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M98 68 C95 73 95 76 98 76 C101 76 101 73 98 68 Z" fill="#0ea5e9"/>
+                    <path d="M122 76 C119 81 119 84 122 84 C125 84 125 81 122 76 Z" fill="#0ea5e9"/>
+                </svg>
+            `
+        };
+
+        // DOĞRU CEVAP KART GÖRSELLERİ
+        const rewardCardImages = [
+            {
+                soundType: "handshake",
+                svg: `
+                    <svg viewBox="0 0 240 150" class="w-48 h-32 sm:w-56 sm:h-36 drop-shadow-md">
+                        <circle cx="62" cy="42" r="19" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                        <path d="M43 38 Q62 18 81 38" fill="#1e293b"/>
+                        <circle cx="56" cy="41" r="2.5" fill="#1e293b"/>
+                        <circle cx="68" cy="41" r="2.5" fill="#1e293b"/>
+                        <path d="M56 49 Q62 54 68 49" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M36 136 C36 82 88 82 88 136 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/>
+                        <circle cx="178" cy="42" r="19" fill="#fde68a" stroke="#1e293b" stroke-width="3"/>
+                        <path d="M159 38 Q178 18 197 38" fill="#92400e"/>
+                        <circle cx="172" cy="41" r="2.5" fill="#1e293b"/>
+                        <circle cx="184" cy="41" r="2.5" fill="#1e293b"/>
+                        <path d="M172 49 Q178 54 184 49" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M152 136 C152 82 204 82 204 136 Z" fill="#f97316" stroke="#9a3412" stroke-width="3"/>
+                        <path d="M84 96 L112 92" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M156 96 L128 92" stroke="#fde68a" stroke-width="11" stroke-linecap="round"/>
+                        <ellipse cx="120" cy="93" rx="15" ry="10" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                        <path d="M111 89 L129 97" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                soundType: "hug",
+                svg: `
+                    <svg viewBox="0 0 240 150" class="w-48 h-32 sm:w-56 sm:h-36 drop-shadow-md">
+                        <circle cx="94" cy="42" r="19" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                        <path d="M75 38 Q94 18 113 38" fill="#1e293b"/>
+                        <circle cx="88" cy="41" r="2.5" fill="#1e293b"/>
+                        <circle cx="100" cy="41" r="2.5" fill="#1e293b"/>
+                        <path d="M88 49 Q94 54 100 49" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M64 138 C64 82 124 82 124 138 Z" fill="#ec4899" stroke="#9d174d" stroke-width="3"/>
+                        <circle cx="146" cy="42" r="19" fill="#fde68a" stroke="#1e293b" stroke-width="3"/>
+                        <path d="M127 38 Q146 18 165 38" fill="#78350f"/>
+                        <circle cx="140" cy="41" r="2.5" fill="#1e293b"/>
+                        <circle cx="152" cy="41" r="2.5" fill="#1e293b"/>
+                        <path d="M140 49 Q146 54 152 49" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M116 138 C116 82 176 82 176 138 Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/>
+                        <path d="M88 88 Q120 104 156 84" fill="none" stroke="#fed7aa" stroke-width="10" stroke-linecap="round"/>
+                        <path d="M152 96 Q120 112 84 92" fill="none" stroke="#fde68a" stroke-width="10" stroke-linecap="round"/>
+                        <path d="M120 26 C114 18 103 22 106 31 C108 37 120 44 120 44 C120 44 132 37 134 31 C137 22 126 18 120 26 Z" fill="#f43f5e"/>
+                    </svg>
+                `
+            },
+            {
+                soundType: "highfive",
+                svg: `
+                    <svg viewBox="0 0 240 150" class="w-48 h-32 sm:w-56 sm:h-36 drop-shadow-md">
+                        <circle cx="62" cy="48" r="18" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/>
+                        <path d="M44 44 Q62 25 80 44" fill="#1e293b"/>
+                        <circle cx="56" cy="47" r="2.5" fill="#1e293b"/>
+                        <circle cx="68" cy="47" r="2.5" fill="#1e293b"/>
+                        <path d="M56 55 Q62 60 68 55" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M36 138 C36 86 88 86 88 138 Z" fill="#8b5cf6" stroke="#5b21b6" stroke-width="3"/>
+                        <path d="M78 92 L106 46" stroke="#fed7aa" stroke-width="10" stroke-linecap="round"/>
+                        <circle cx="178" cy="48" r="18" fill="#fde68a" stroke="#1e293b" stroke-width="3"/>
+                        <path d="M160 44 Q178 25 196 44" fill="#92400e"/>
+                        <circle cx="172" cy="47" r="2.5" fill="#1e293b"/>
+                        <circle cx="184" cy="47" r="2.5" fill="#1e293b"/>
+                        <path d="M172 55 Q178 60 184 55" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M152 138 C152 86 204 86 204 138 Z" fill="#10b981" stroke="#047857" stroke-width="3"/>
+                        <path d="M162 92 L134 46" stroke="#fde68a" stroke-width="10" stroke-linecap="round"/>
+                        <circle cx="120" cy="40" r="13" fill="#fef08a" stroke="#1e293b" stroke-width="3"/>
+                        <line x1="120" y1="12" x2="120" y2="21" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="101" y1="18" x2="108" y2="25" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="139" y1="18" x2="132" y2="25" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                `
+            }
+        ];
+
+        // 10 Cümlelik Etkinlik Verisi
+        const gameRounds = [
+            { type: "sentence", customSvg: "erkekSimit", word: "Ünal simit al.", slots: ["_", "_", "_"], solutions: ["Ünal", "simit", "al."], options: ["simit", "al.", "Ünal"] },
+            { type: "sentence", customSvg: "kizSimit", word: "Suna simit al.", slots: ["_", "_", "_"], solutions: ["Suna", "simit", "al."], options: ["al.", "Suna", "simit"] },
+            { type: "sentence", customSvg: "kizMisir", word: "Aslı mısır ısır.", slots: ["_", "_", "_"], solutions: ["Aslı", "mısır", "ısır."], options: ["mısır", "Aslı", "ısır."] },
+            { type: "sentence", customSvg: "kizMakas", word: "Selin makas al.", slots: ["_", "_", "_"], solutions: ["Selin", "makas", "al."], options: ["makas", "al.", "Selin"] },
+            { type: "sentence", customSvg: "erkenKalk", word: "Sinan erken kalk.", slots: ["_", "_", "_"], solutions: ["Sinan", "erken", "kalk."], options: ["kalk.", "Sinan", "erken"] },
+            { type: "sentence", customSvg: "kizSirada", word: "Esma sırana otur.", slots: ["_", "_", "_"], solutions: ["Esma", "sırana", "otur."], options: ["otur.", "Esma", "sırana"] },
+            { type: "sentence", customSvg: "erkekSula", word: "Taner saksı sular.", slots: ["_", "_", "_"], solutions: ["Taner", "saksı", "sular."], options: ["sular.", "Taner", "saksı"] },
+            { type: "sentence", customSvg: "susluMasa", word: "Selin süslü masa al.", slots: ["_", "_", "_", "_"], solutions: ["Selin", "süslü", "masa", "al."], options: ["masa", "Selin", "al.", "süslü"] },
+            { type: "sentence", customSvg: "kizSusAs", word: "Sena süs as.", slots: ["_", "_", "_"], solutions: ["Sena", "süs", "as."], options: ["süs", "Sena", "as."] },
+            { type: "sentence", customSvg: "sera", word: "Sera ıslak olur.", slots: ["_", "_", "_"], solutions: ["Sera", "ıslak", "olur."], options: ["ıslak", "Sera", "olur."] }
+        ];
+
+        let currentIndex = 0;
+        let completedCount = 0;
+        let currentSlots = [];
+        let currentSolutionIdx = 0;
+        let currentRewardDeck = [];
+        let lastRewardSoundType = null;
+        let isLocked = false;
+        let audioCtx = null;
+
+        // 30 Kişilik Öğrenci Numara Çarkı Durumu
+        const TOTAL_STUDENTS = 30;
+        const wheelColors = [
+            '#b91c1c', '#0d9488', '#2563eb', '#4d7c0f', '#9333ea',
+            '#0284c7', '#1d4ed8', '#1e40af', '#65a30d', '#c026d3',
+            '#dc2626', '#ea580c', '#0891b2', '#65a30d', '#0f766e',
+            '#06b6d4', '#3b82f6', '#7c3aed', '#8b5cf6', '#c026d3',
+            '#e11d48', '#f97316', '#eab308', '#84cc16', '#10b981',
+            '#0ea5e9', '#2563eb', '#4f46e5', '#7c3aed', '#db2777'
+        ];
+        let pickedStudents = new Set();
+        let currentWheelRotation = 0;
+        let isWheelSpinning = false;
+        let currentStudentNo = null;
+
+        function drawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const center = size / 2;
+            const radius = center - 4;
+            const sliceAngle = (2 * Math.PI) / TOTAL_STUDENTS;
+
+            ctx.clearRect(0, 0, size, size);
+
+            for (let i = 0; i < TOTAL_STUDENTS; i++) {
+                const studentNo = i + 1;
+                const isPicked = pickedStudents.has(studentNo);
+                const startAngle = i * sliceAngle - Math.PI / 2 - sliceAngle / 2;
+                const endAngle = startAngle + sliceAngle;
+
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, endAngle);
+                ctx.closePath();
+
+                ctx.fillStyle = isPicked ? '#e2e8f0' : wheelColors[i % wheelColors.length];
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                if (!isPicked) {
+                    ctx.save();
+                    ctx.translate(center, center);
+                    ctx.rotate(startAngle + sliceAngle / 2);
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 14px Nunito, sans-serif';
+                    ctx.fillText(String(studentNo), radius - 14, 0);
+                    ctx.restore();
+                }
+            }
+        }
+
+        function prepareStepWheel() {
+            if (pickedStudents.size >= TOTAL_STUDENTS) {
+                pickedStudents.clear();
+            }
+            isWheelSpinning = false;
+            const spinBtn = document.getElementById('spinWheelBtn');
+            if (spinBtn) spinBtn.disabled = false;
+            const wheelStage = document.getElementById('wheelCanvas').parentElement;
+            if (wheelStage) wheelStage.classList.remove('hidden');
+            document.getElementById('wheelResultBox').classList.add('hidden');
+            document.getElementById('stepWheelPanel').classList.remove('hidden');
+            document.getElementById('activeQuestionBlock').classList.add('hidden');
+            document.getElementById('completedSentenceOverlay').classList.add('hidden');
+            drawWheel();
+        }
+
+        function showQuestionAfterWheel() {
+            if (isWheelSpinning) return;
+            document.getElementById('stepWheelPanel').classList.add('hidden');
+            document.getElementById('activeQuestionBlock').classList.remove('hidden');
+        }
+
+        function spinWheel() {
+            if (isWheelSpinning) return;
+            const available = [];
+            for (let n = 1; n <= TOTAL_STUDENTS; n++) {
+                if (!pickedStudents.has(n)) available.push(n);
+            }
+            if (available.length === 0) {
+                pickedStudents.clear();
+                for (let n = 1; n <= TOTAL_STUDENTS; n++) available.push(n);
+                drawWheel();
+            }
+
+            isWheelSpinning = true;
+            const spinBtn = document.getElementById('spinWheelBtn');
+            if (spinBtn) spinBtn.disabled = true;
+            document.getElementById('wheelResultBox').classList.add('hidden');
+            ensureAudio();
+
+            const chosenNo = available[Math.floor(Math.random() * available.length)];
+            const sliceDeg = 360 / TOTAL_STUDENTS;
+            const targetAngle = (360 - (chosenNo - 1) * sliceDeg) % 360;
+            const currentMod = currentWheelRotation % 360;
+            let delta = targetAngle - currentMod;
+            if (delta < 0) delta += 360;
+
+            const extraSpins = 5 * 360;
+            currentWheelRotation += extraSpins + delta;
+
+            const canvas = document.getElementById('wheelCanvas');
+            canvas.style.transform = `rotate(${currentWheelRotation}deg)`;
+
+            let tickCount = 0;
+            const tickInterval = setInterval(() => {
+                tickCount++;
+                playTone('step');
+                if (tickCount >= 10) clearInterval(tickInterval);
+            }, 300);
+
+            setTimeout(() => {
+                isWheelSpinning = false;
+                if (spinBtn) spinBtn.disabled = false;
+                pickedStudents.add(chosenNo);
+                currentStudentNo = chosenNo;
+
+                playTone('correct');
+                launchConfetti(22);
+
+                const badge = document.getElementById('selectedStudentBadge');
+                if (badge) {
+                    badge.textContent = `🎯 NO: ${chosenNo}`;
+                    badge.classList.remove('hidden');
+                }
+
+                const wheelStage = document.getElementById('wheelCanvas').parentElement;
+                if (wheelStage) wheelStage.classList.add('hidden');
+                const resultNumEl = document.getElementById('wheelResultNumber');
+                resultNumEl.textContent = `${chosenNo}`;
+                document.getElementById('wheelResultBox').classList.remove('hidden');
+                drawWheel();
+            }, 3900);
+        }
+
+        function launchConfetti(count = 28) {
+            const colors = ['#facc15', '#fb7185', '#38bdf8', '#4ade80', '#a855f7', '#fb923c'];
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.width = `${8 + Math.random() * 8}px`;
+                piece.style.height = `${8 + Math.random() * 8}px`;
+                piece.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
+                piece.style.animationDelay = `${Math.random() * 0.25}s`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3500);
+            }
+        }
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTone(type) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            try {
+                if (type === 'correct') {
+                    [523.25, 659.25, 783.99].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+                        gain.gain.setValueAtTime(0.12, now + i * 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.1);
+                        osc.stop(now + i * 0.1 + 0.36);
+                    });
+                } else if (type === 'step') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } else if (type === 'wrong') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'celebrate') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+                        gain.gain.setValueAtTime(0.13, now + i * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.5);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.12);
+                        osc.stop(now + i * 0.12 + 0.52);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function prepareRewardDeck() {
+            currentRewardDeck = [...rewardCardImages];
+            for (let i = currentRewardDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentRewardDeck[i], currentRewardDeck[j]] = [currentRewardDeck[j], currentRewardDeck[i]];
+            }
+        }
+
+        function playActionSound(soundType) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            try {
+                if (soundType === 'handshake') {
+                    [392.0, 523.25].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+                        gain.gain.setValueAtTime(0.12, now + i * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.28);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.12);
+                        osc.stop(now + i * 0.12 + 0.3);
+                    });
+                } else if (soundType === 'hug') {
+                    [440.0, 554.37, 659.25].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+                        gain.gain.setValueAtTime(0.1, now + i * 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.1);
+                        osc.stop(now + i * 0.1 + 0.42);
+                    });
+                } else if (soundType === 'highfive') {
+                    [587.33, 880.0].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                        gain.gain.setValueAtTime(0.14, now + i * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.08);
+                        osc.stop(now + i * 0.08 + 0.24);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function pickRewardCard(cardIndex) {
+            let candidates = rewardCardImages.filter(item => item.soundType !== lastRewardSoundType);
+            if (candidates.length === 0) {
+                candidates = rewardCardImages;
+            }
+
+            let chosenReward = currentRewardDeck[cardIndex] || candidates[0];
+            if (chosenReward.soundType === lastRewardSoundType && candidates.length > 0) {
+                const fallbackIdx = cardIndex % candidates.length;
+                chosenReward = candidates[fallbackIdx];
+            }
+
+            lastRewardSoundType = chosenReward.soundType;
+            document.getElementById('rewardCardVisual').innerHTML = chosenReward.svg;
+            document.getElementById('rewardCardGrid').classList.add('hidden');
+            document.getElementById('revealedRewardCard').classList.remove('hidden');
+            playActionSound(chosenReward.soundType);
+        }
+
+        function getWalkingTurtleSvg() {
+            return `
+                <svg viewBox="0 0 84 54" class="w-14 h-9 sm:w-16 sm:h-10 drop-shadow-sm select-none overflow-visible" aria-label="Yürüyen Kaplumbağa">
+                    <ellipse cx="40" cy="48" rx="24" ry="4.5" fill="rgba(120, 53, 15, 0.28)"/>
+                    <g class="turtle-leg-back">
+                        <rect x="20" y="34" width="9" height="12" rx="4.5" fill="#4d7c0f" stroke="#1e293b" stroke-width="2.2"/>
+                    </g>
+                    <g class="turtle-leg-front">
+                        <rect x="46" y="34" width="9" height="12" rx="4.5" fill="#65a30d" stroke="#1e293b" stroke-width="2.2"/>
+                    </g>
+                    <path d="M15 33 L7 36 L15 39 Z" fill="#65a30d" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                    <g class="turtle-body-bob">
+                        <path d="M55 31 Q64 28 69 27" stroke="#65a30d" stroke-width="8" stroke-linecap="round"/>
+                        <circle cx="71" cy="26" r="8.5" fill="#84cc16" stroke="#1e293b" stroke-width="2.3"/>
+                        <circle cx="73.5" cy="24" r="1.8" fill="#1e293b"/>
+                        <path d="M72 29.5 Q75 31.5 77 29.5" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M16 35 C16 14 58 14 58 35 Z" fill="#15803d" stroke="#14532d" stroke-width="2.6" stroke-linejoin="round"/>
+                        <polygon points="37,19 29,26 32,34 42,34 45,26" fill="#22c55e" stroke="#14532d" stroke-width="1.8" stroke-linejoin="round"/>
+                        <polygon points="27,21 20,27 22,34 29,34 29,26" fill="#16a34a" stroke="#14532d" stroke-width="1.6" stroke-linejoin="round"/>
+                        <polygon points="47,21 54,27 52,34 45,34 45,26" fill="#16a34a" stroke="#14532d" stroke-width="1.6" stroke-linejoin="round"/>
+                    </g>
+                </svg>
+            `;
+        }
+
+        function renderTurtlePath() {
+            const stepsContainer = document.getElementById('turtlePathSteps');
+            const labelEl = document.getElementById('turtleStepLabel');
+            const homeGoalEl = document.getElementById('turtleHomeGoal');
+            if (!stepsContainer) return;
+
+            const currentStep = Math.min(gameRounds.length, completedCount);
+            if (labelEl) {
+                labelEl.textContent = `${currentStep} / ${gameRounds.length} ADIM`;
+            }
+
+            const turtleStoneIndex = Math.min(currentStep, gameRounds.length - 1);
+            const reachedHome = currentStep >= gameRounds.length;
+
+            stepsContainer.innerHTML = '';
+            for (let i = 0; i < gameRounds.length; i++) {
+                const isPassed = i < currentStep;
+                const isTurtleHere = !reachedHome && i === turtleStoneIndex;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-center justify-end relative pt-7 sm:pt-8';
+
+                if (isTurtleHere) {
+                    const turtleMover = document.createElement('div');
+                    turtleMover.className = 'absolute -top-1 sm:-top-1.5 z-20 transition-all duration-500 ease-out pointer-events-none';
+                    turtleMover.innerHTML = getWalkingTurtleSvg();
+                    wrapper.appendChild(turtleMover);
+                }
+
+                const stone = document.createElement('div');
+                stone.className = `w-full h-8 sm:h-10 rounded-[45%_55%_42%_58%/55%_45%_55%_45%] border-2 flex items-center justify-center transition-all duration-300 shadow-sm ${
+                    isTurtleHere
+                        ? 'bg-stone-300 border-stone-600 ring-2 ring-emerald-400/80'
+                        : (isPassed
+                            ? 'bg-emerald-500 border-emerald-700 text-white'
+                            : 'bg-stone-200/95 border-stone-400 text-stone-700')
+                }`;
+
+                if (isPassed) {
+                    stone.innerHTML = `<span class="text-xs sm:text-sm font-black">✓</span>`;
+                }
+
+                wrapper.appendChild(stone);
+                stepsContainer.appendChild(wrapper);
+            }
+
+            if (homeGoalEl) {
+                if (reachedHome) {
+                    homeGoalEl.className = "relative z-10 ml-1 sm:ml-1.5 flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-200 border-2 border-emerald-600 shadow-md flex items-center justify-center text-2xl sm:text-3xl animate-bounce-slow";
+                } else {
+                    homeGoalEl.className = "relative z-10 ml-1 sm:ml-1.5 flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-100 border-2 border-amber-500 shadow-md flex items-center justify-center text-2xl sm:text-3xl";
+                }
+            }
+        }
+
+        function renderBoxes() {
+            const item = gameRounds[currentIndex];
+            const boxContainer = document.getElementById('letterBoxes');
+            boxContainer.innerHTML = '';
+
+            const activeSlotIndex = currentSlots.indexOf('_');
+
+            currentSlots.forEach((part, idx) => {
+                const box = document.createElement('div');
+                const isMissing = part === '_';
+                const isActiveTarget = idx === activeSlotIndex;
+                const sizeClasses = "min-w-[95px] sm:min-w-[135px] h-14 sm:h-20 px-4 sm:px-6 text-2xl sm:text-4xl rounded-2xl";
+
+                if (isMissing) {
+                    box.className = `${sizeClasses} border-4 border-dashed font-black flex items-center justify-center transition-all ${
+                        isActiveTarget
+                            ? 'bg-amber-100 border-amber-500 text-amber-600 active-slot scale-105'
+                            : 'bg-slate-100 border-slate-300 text-slate-400'
+                    }`;
+                    box.textContent = '?';
+                } else {
+                    const wasBlank = item.slots[idx] === '_';
+                    box.className = `${sizeClasses} border-4 font-black flex items-center justify-center transition-all ${
+                        wasBlank
+                            ? 'bg-emerald-100 border-emerald-500 text-emerald-800 animate-pop'
+                            : 'bg-slate-100 border-slate-300 text-slate-800'
+                    }`;
+                    box.textContent = part;
+                }
+                boxContainer.appendChild(box);
+            });
+        }
+
+        function renderOptions() {
+            const item = gameRounds[currentIndex];
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            const grid = document.createElement('div');
+            const colClass = item.options.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3';
+            grid.className = `grid ${colClass} gap-3 sm:gap-4`;
+
+            const buttonColors = [
+                'bg-amber-400 hover:bg-amber-500 border-amber-600',
+                'bg-sky-500 hover:bg-sky-600 border-sky-700',
+                'bg-purple-500 hover:bg-purple-600 border-purple-700',
+                'bg-teal-500 hover:bg-teal-600 border-teal-700'
+            ];
+
+            item.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = `smart-btn text-xl sm:text-3xl py-5 sm:py-7 px-2 ${buttonColors[i % 4]} text-white font-black rounded-3xl shadow-xl border-b-8 flex items-center justify-center tracking-wide transition-all`;
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                grid.appendChild(btn);
+            });
+            container.appendChild(grid);
+        }
+
+        function startGame() {
+            currentIndex = 0;
+            completedCount = 0;
+            lastRewardSoundType = null;
+            renderTurtlePath();
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            loadRound();
+            ensureAudio();
+        }
+
+        function loadRound() {
+            isLocked = false;
+            const item = gameRounds[currentIndex];
+            currentSlots = [...item.slots];
+            currentSolutionIdx = 0;
+
+            document.getElementById('roundCounter').textContent = `${currentIndex + 1}/${gameRounds.length}`;
+            renderTurtlePath();
+
+            const prevBtn = document.getElementById('prevRoundBtn');
+            if (prevBtn) {
+                prevBtn.disabled = currentIndex === 0;
+            }
+            const nextBtn = document.getElementById('nextRoundQuestionBtn');
+            if (nextBtn) {
+                nextBtn.disabled = false;
+            }
+
+            const visualBox = document.getElementById('visualBox');
+            if (item.customSvg && customSvgs[item.customSvg]) {
+                visualBox.innerHTML = customSvgs[item.customSvg];
+            } else {
+                visualBox.innerHTML = `<span class="text-7xl sm:text-8xl leading-none">${item.emoji}</span>`;
+            }
+
+            renderBoxes();
+            renderOptions();
+
+            document.getElementById('actionScreen').classList.add('hidden');
+            document.getElementById('wrongActionScreen').classList.add('hidden');
+            document.getElementById('completedSentenceOverlay').classList.add('hidden');
+            document.getElementById('questionScreen').classList.remove('hidden');
+
+            prepareStepWheel();
+        }
+
+        function openRewardCardsFromSentence() {
+            document.getElementById('completedSentenceOverlay').classList.add('hidden');
+            prepareRewardDeck();
+            document.getElementById('rewardCardGrid').classList.remove('hidden');
+            document.getElementById('revealedRewardCard').classList.add('hidden');
+            document.getElementById('questionScreen').classList.add('hidden');
+            document.getElementById('actionScreen').classList.remove('hidden');
+        }
+
+        function closeWrongScreen() {
+            document.getElementById('wrongActionScreen').classList.add('hidden');
+            document.getElementById('questionScreen').classList.remove('hidden');
+        }
+
+        function prevRound() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadRound();
+            }
+        }
+
+        function checkAnswer(selectedValue, btnElement) {
+            if (isLocked) return;
+            const item = gameRounds[currentIndex];
+            const expectedValue = item.solutions[currentSolutionIdx];
+
+            if (selectedValue === expectedValue) {
+                const targetSlotIdx = currentSlots.indexOf('_');
+                if (targetSlotIdx !== -1) {
+                    currentSlots[targetSlotIdx] = selectedValue;
+                }
+                currentSolutionIdx++;
+                renderBoxes();
+
+                if (item.type === 'sentence' && btnElement) {
+                    btnElement.disabled = true;
+                    btnElement.classList.add('opacity-30', 'scale-95', 'pointer-events-none');
+                }
+
+                if (currentSolutionIdx >= item.solutions.length) {
+                    isLocked = true;
+                    playTone('correct');
+                    launchConfetti(32);
+
+                    if (completedCount <= currentIndex) {
+                        completedCount = currentIndex + 1;
+                    }
+                    renderTurtlePath();
+
+                    setTimeout(() => {
+                        const sentenceVisual = document.getElementById('completedSentenceVisual');
+                        if (item.customSvg && customSvgs[item.customSvg]) {
+                            sentenceVisual.innerHTML = customSvgs[item.customSvg];
+                        } else {
+                            sentenceVisual.innerHTML = `<span class="text-7xl sm:text-8xl leading-none">${item.emoji || ''}</span>`;
+                        }
+                        document.getElementById('completedSentenceText').textContent = item.word;
+                        document.getElementById('activeQuestionBlock').classList.add('hidden');
+                        document.getElementById('completedSentenceOverlay').classList.remove('hidden');
+                    }, 650);
+                } else {
+                    playTone('step');
+                }
+            } else {
+                playTone('wrong');
+                const card = document.getElementById('wordCard');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+
+                if (btnElement) {
+                    btnElement.classList.add('opacity-60');
+                    setTimeout(() => btnElement.classList.remove('opacity-60'), 450);
+                }
+            }
+        }
+
+        function nextRound() {
+            if (completedCount <= currentIndex) {
+                completedCount = currentIndex + 1;
+                renderTurtlePath();
+            }
+            currentIndex++;
+            if (currentIndex < gameRounds.length) {
+                loadRound();
+            } else {
+                completedCount = gameRounds.length;
+                renderTurtlePath();
+                playTone('celebrate');
+                launchConfetti(60);
+                setTimeout(() => launchConfetti(45), 700);
+                document.getElementById('questionScreen').classList.add('hidden');
+                document.getElementById('actionScreen').classList.add('hidden');
+                document.getElementById('endScreen').classList.remove('hidden');
+            }
+        }
+
+        function resetGame() {
+            currentIndex = 0;
+            completedCount = 0;
+            lastRewardSoundType = null;
+            pickedStudents.clear();
+            currentStudentNo = null;
+            const badge = document.getElementById('selectedStudentBadge');
+            if (badge) badge.classList.add('hidden');
+            renderTurtlePath();
+            document.getElementById('roundCounter').textContent = `1/${gameRounds.length}`;
+            document.getElementById('questionScreen').classList.add('hidden');
+            document.getElementById('actionScreen').classList.add('hidden');
+            document.getElementById('wrongActionScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        renderTurtlePath();
+        drawWheel();
+    </script>
+</body>
+</html>

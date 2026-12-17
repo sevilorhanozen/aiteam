@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ü - S - Ö Gizemli Labirent Macerası</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Ses efektleri için Tone.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Çocuk dostu, okunaklı, ilkokul temel harf formuna uygun fontlar (Nunito & Andika) -->
+    <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* 6-7 yaş çocuklar için canlı gökyüzü, güneş ve orman tepeleri arka planı */
+        .kids-scenery {
+            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 42%, #bbf7d0 76%, #4ade80 100%);
+            position: relative;
+        }
+
+        @keyframes cloudDrift {
+            0% { transform: translateX(-15vw); }
+            100% { transform: translateX(110vw); }
+        }
+        .cloud-1 { animation: cloudDrift 45s linear infinite; }
+        .cloud-2 { animation: cloudDrift 62s linear infinite; animation-delay: -22s; }
+        .cloud-3 { animation: cloudDrift 54s linear infinite; animation-delay: -10s; }
+
+        /* İlkokul 1. sınıf harf formlarına en yakın temiz yazı tipi */
+        .okuma-font {
+            font-family: 'Andika', 'Nunito', sans-serif;
+            letter-spacing: 0.03em;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
+            50% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+        }
+        .active-group-ring {
+            animation: pulseGlow 2s infinite;
+        }
+
+        /* Labirent yolu dokusu */
+        .maze-board {
+            background-image: radial-gradient(#94a3b8 1.5px, transparent 1.5px);
+            background-size: 20px 20px;
+        }
+
+        /* Avatar yumuşak hareket geçişi */
+        .avatar-mover {
+            transition: left 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between kids-scenery text-slate-800">
+
+    <!-- DEKORATİF ÇOCUK DOSTU GÖKYÜZÜ, GÖKKUŞAĞI VE DOĞA KATMANI -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute top-14 right-6 sm:right-12 text-5xl sm:text-7xl animate-float opacity-95">☀️</div>
+        <div class="absolute top-16 left-6 sm:left-16 text-5xl sm:text-6xl opacity-75">🌈</div>
+        <div class="cloud-1 absolute top-20 left-0 text-5xl sm:text-6xl opacity-85">☁️</div>
+        <div class="cloud-2 absolute top-36 left-0 text-4xl sm:text-5xl opacity-75">☁️</div>
+        <div class="cloud-3 absolute top-12 left-0 text-4xl opacity-65">🎈</div>
+        <div class="absolute bottom-5 left-4 text-3xl sm:text-5xl opacity-90">🌳🌼🌻</div>
+        <div class="absolute bottom-5 right-4 text-3xl sm:text-5xl opacity-90">🍄🌲🌷</div>
+        <div class="absolute bottom-14 left-1/3 text-3xl sm:text-4xl animate-float opacity-85">🦋🐝</div>
+    </div>
+
+    <!-- ÜST BİLGİ ÇUBUĞU: 3 Grup Durumu ve Cümle Gösterim Süresi (0-20 sn) -->
+    <header class="relative z-10 w-full bg-white/95 backdrop-blur-md shadow-md border-b-4 border-amber-400 px-3 py-2 sm:px-6">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Harfler & Ses Kontrolü -->
+            <div class="flex items-center gap-2">
+                <span class="text-2xl sm:text-3xl">🗺️</span>
+                <span class="text-lg sm:text-xl font-black text-amber-800 tracking-tight">
+                    <span class="text-rose-600">Ü</span> - <span class="text-amber-600">S</span> - <span class="text-emerald-600">Ö</span>
+                </span>
+                <button id="soundToggleBtn" onclick="toggleSound()" class="ml-1 p-2 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer" title="Sesi Aç/Kapat">
+                    🔊
+                </button>
+            </div>
+
+            <!-- Cümle Gösterim Süresi (0 sn = Süresiz, 1 - 20 sn) -->
+            <div class="flex items-center gap-1 bg-amber-50 border-2 border-amber-400 px-3 py-1.5 rounded-2xl shadow-sm" title="Cümle Gösterim Süresi (0-20 sn)">
+                <span class="text-base sm:text-lg">👀⏳</span>
+                <button onclick="changeSentenceDuration(-1, true)" class="w-8 h-8 rounded-xl bg-amber-200 hover:bg-amber-300 font-black text-amber-950 flex items-center justify-center cursor-pointer active:scale-90">-</button>
+                <span id="sentenceDurationDisplay" class="px-2 font-black text-amber-950 text-xs sm:text-sm min-w-[56px] text-center">5 sn</span>
+                <button onclick="changeSentenceDuration(1, true)" class="w-8 h-8 rounded-xl bg-amber-200 hover:bg-amber-300 font-black text-amber-950 flex items-center justify-center cursor-pointer active:scale-90">+</button>
+            </div>
+
+            <!-- 3 Grup Durum Kartları (Arı, Tavuk, Kuş) -->
+            <div class="flex items-center gap-2" id="groupStatusContainer">
+                <div id="badge-0" class="flex items-center gap-1.5 px-3 py-1 rounded-2xl border-2 border-amber-400 bg-amber-50 shadow-sm">
+                    <span class="text-xl sm:text-2xl inline-block">🐝</span>
+                    <span class="text-xs sm:text-sm font-black text-amber-900" id="pos-text-0">0 / 3</span>
+                </div>
+                <div id="badge-1" class="flex items-center gap-1.5 px-3 py-1 rounded-2xl border-2 border-sky-400 bg-sky-50 shadow-sm">
+                    <span class="text-xl sm:text-2xl inline-block">🐔</span>
+                    <span class="text-xs sm:text-sm font-black text-sky-900" id="pos-text-1">0 / 3</span>
+                </div>
+                <div id="badge-2" class="flex items-center gap-1.5 px-3 py-1 rounded-2xl border-2 border-emerald-400 bg-emerald-50 shadow-sm">
+                    <span class="text-xl sm:text-2xl inline-block">🐦</span>
+                    <span class="text-xs sm:text-sm font-black text-emerald-900" id="pos-text-2">0 / 3</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA OYUN ALANI -->
+    <main class="relative z-10 flex-grow flex items-center justify-center p-3 sm:p-5">
+        
+        <!-- 1. EKRAN: ÇARKIFELEK + 3 KIVRIMLI YOL HARİTASI (3 Basamaklı) -->
+        <section id="boardScreen" class="max-w-6xl w-full flex flex-col items-center gap-4">
+            
+            <!-- Üst Aksiyon & Çarkıfelek Paneli -->
+            <div id="turnBanner" class="w-full bg-white/95 backdrop-blur-sm rounded-3xl shadow-lg border-4 border-amber-400 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-4 transition-all">
+                
+                <!-- Çarkıfelek Bölümü -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center shrink-0">
+                        <!-- Sabit Üst İbre -->
+                        <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[16px] border-t-rose-600 drop-shadow"></div>
+                        <!-- Dönen SVG Çark (3 Eşit Dilim: Arı, Tavuk, Kuş) -->
+                        <svg id="wheelSvg" viewBox="0 0 100 100" class="w-full h-full drop-shadow-md cursor-pointer" onclick="spinWheel()">
+                            <!-- Dilim 0: Arı (0° - 120°) -->
+                            <path d="M50,50 L50,2 A48,48 0 0,1 91.57,74 Z" fill="#fbbf24" stroke="#ffffff" stroke-width="2" />
+                            <!-- Dilim 1: Tavuk (120° - 240°) -->
+                            <path d="M50,50 L91.57,74 A48,48 0 0,1 8.43,74 Z" fill="#38bdf8" stroke="#ffffff" stroke-width="2" />
+                            <!-- Dilim 2: Kuş (240° - 360°) -->
+                            <path d="M50,50 L8.43,74 A48,48 0 0,1 50,2 Z" fill="#34d399" stroke="#ffffff" stroke-width="2" />
+                            <!-- Emojiler -->
+                            <text x="69" y="42" font-size="18" text-anchor="middle" dominant-baseline="middle">🐝</text>
+                            <text x="50" y="76" font-size="18" text-anchor="middle" dominant-baseline="middle">🐔</text>
+                            <text x="31" y="42" font-size="18" text-anchor="middle" dominant-baseline="middle">🐦</text>
+                            <!-- Orta Göbek -->
+                            <circle cx="50" cy="50" r="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2.5" />
+                        </svg>
+                    </div>
+
+                    <button id="spinBtn" onclick="spinWheel()" class="px-5 py-3 bg-gradient-to-r from-violet-500 to-fuchsia-600 hover:from-violet-600 hover:to-fuchsia-700 text-white text-2xl sm:text-3xl font-black rounded-2xl shadow-lg border-b-4 border-fuchsia-800 transform transition hover:scale-105 active:scale-95 cursor-pointer" title="Çarkı Çevir">
+                        🎡
+                    </button>
+                </div>
+
+                <!-- Seçilen Grup Göstergesi -->
+                <div class="flex items-center justify-center bg-amber-50 border-2 border-amber-300 rounded-2xl px-5 py-2 shadow-inner">
+                    <span id="turnIcon" class="text-5xl sm:text-6xl inline-block">🎡</span>
+                </div>
+
+                <!-- Yazısız, sadece göz emojili büyük aksiyon butonu (Çark durunca aktifleşir) -->
+                <button id="startReadBtn" onclick="startReadingRound()" disabled class="opacity-40 pointer-events-none px-9 py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white text-4xl sm:text-5xl rounded-2xl shadow-lg border-b-4 border-orange-700 transform transition hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer" title="Cümleyi Göster">
+                    <span>👀</span>
+                </button>
+            </div>
+
+            <!-- ALT ALTA 3 KIVRIMLI LABİRENT YOL HARİTASI (3 Basamaklı) -->
+            <div id="tracksContainer" class="w-full flex flex-col gap-3">
+                <!-- JS ile oluşturulacak -->
+            </div>
+        </section>
+
+        <!-- 2. EKRAN: SÜRELİ CÜMLE GÖSTERİMİ + OYNAT (▶️) BUTONU -->
+        <section id="readingScreen" class="hidden max-w-4xl w-full flex flex-col items-center justify-center">
+            <!-- Grup emojisi ve Cümle Ekranı İçi Süre Ayarlayıcı -->
+            <div class="w-full flex items-center justify-between mb-4 px-2">
+                <div class="px-4 py-1.5 rounded-full bg-white/95 shadow-sm border-2 border-amber-300 flex items-center justify-center">
+                    <span id="readingGroupIcon" class="text-4xl inline-block">🐝</span>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-white/95 border-2 border-amber-400 px-3 py-1.5 rounded-2xl shadow-sm">
+                    <span class="text-lg">⏳</span>
+                    <button onclick="changeSentenceDuration(-1, true)" class="w-8 h-8 rounded-xl bg-amber-100 hover:bg-amber-200 font-black text-amber-900 shadow-sm cursor-pointer">-</button>
+                    <span id="readingInnerDurationDisplay" class="px-2 font-black text-amber-900 text-base min-w-[60px] text-center">5 sn</span>
+                    <button onclick="changeSentenceDuration(1, true)" class="w-8 h-8 rounded-xl bg-amber-100 hover:bg-amber-200 font-black text-amber-900 shadow-sm cursor-pointer">+</button>
+                </div>
+            </div>
+
+            <!-- Tam Cümle Gösterim Kartı (Belirlenen süre dolunca otomatik seçeneklere geçer) -->
+            <div class="w-full bg-white rounded-3xl shadow-2xl border-4 border-amber-400 p-8 sm:p-14 text-center relative overflow-hidden min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center gap-8">
+                
+                <!-- Cümle Süresi Geri Sayım Çubuğu -->
+                <div id="sentenceTimerWrapper" class="absolute top-0 left-0 w-full h-4 bg-amber-100 overflow-hidden">
+                    <div id="sentenceTimerBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 w-full"></div>
+                </div>
+
+                <!-- Ekranda Direkt Beliren Tam Cümle -->
+                <div id="flashSentenceDisplay" class="okuma-font text-4xl sm:text-6xl md:text-7xl font-bold text-slate-900 tracking-wide my-2 animate-pop">
+                    Suna süt al.
+                </div>
+
+                <!-- Öğrenci Erken Geçmek İsterse veya Süre 0 sn İse OYNAT (▶️) Kutucuğu -->
+                <button id="playQuizBtn" onclick="showQuizOptions()" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-600 hover:from-emerald-500 hover:to-teal-700 text-white shadow-xl border-b-8 border-teal-800 flex items-center justify-center transform transition hover:scale-110 active:scale-95 cursor-pointer" title="Cümle Seçeneklerini Aç">
+                    <span class="text-5xl sm:text-6xl ml-1.5">▶️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. EKRAN: SEÇİM EKRANI (SÜRESİZ, sadece emoji + A/B/C harfsiz cümleler) -->
+        <section id="quizScreen" class="hidden max-w-3xl w-full bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-8 animate-pop">
+            <div class="flex flex-col items-center mb-6">
+                <span class="text-5xl sm:text-6xl">🤔</span>
+            </div>
+
+            <!-- 3 Seçenekli Büyük Butonlar (A, B, C harfleri olmadan sadece cümleler) -->
+            <div id="optionsContainer" class="flex flex-col gap-4">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </section>
+
+        <!-- 4. EKRAN: GERİ BİLDİRİM MODALI (Yazı yok, sadece yıldız ve alkış / dönüş emojisi) -->
+        <section id="eventScreen" class="hidden max-w-md w-full bg-white rounded-3xl shadow-2xl border-4 border-amber-400 p-8 sm:p-10 text-center animate-pop">
+            <div id="eventEmoji" class="text-7xl sm:text-8xl mb-8 animate-bounce">🌟👏</div>
+            <button id="eventContinueBtn" onclick="proceedAfterEvent()" class="w-full sm:w-auto px-10 py-4 bg-amber-500 hover:bg-amber-600 text-white text-2xl font-black rounded-2xl shadow-lg transition transform active:scale-95 cursor-pointer">
+                ➡️
+            </button>
+        </section>
+
+        <!-- 5. EKRAN: FİNAL VE SÜRPRİZ KUTU KUTLAMASI -->
+        <section id="winScreen" class="hidden max-w-2xl w-full bg-gradient-to-b from-amber-50 to-yellow-100 rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-10 text-center animate-pop">
+            <div class="text-6xl sm:text-7xl mb-3">🏆🎊</div>
+            <div id="winnerTitle" class="text-7xl sm:text-8xl my-4 animate-bounce inline-block">
+                🐝
+            </div>
+
+            <!-- Sürpriz Kutu (Tıklayınca İçinden Alkış Sürprizi Çıkar) -->
+            <div id="chestClosed" onclick="openTreasureChest()" class="bg-white rounded-3xl p-8 border-4 border-dashed border-amber-400 cursor-pointer hover:bg-amber-50 transition mb-6">
+                <div class="text-8xl animate-bounce">🎁</div>
+            </div>
+
+            <div id="chestOpened" class="hidden bg-white rounded-3xl p-8 border-4 border-emerald-400 shadow-inner mb-6 animate-pop">
+                <div id="surpriseEmoji" class="text-7xl sm:text-8xl mb-3 animate-bounce">🐝🔊</div>
+                <div id="surpriseText" class="text-2xl sm:text-3xl font-black text-amber-800">Vız vız vızıldayalım!</div>
+            </div>
+
+            <div class="flex items-center justify-center gap-4">
+                <button id="continueGameBtn" onclick="continueAfterSurprise()" class="px-8 py-3.5 bg-amber-500 hover:bg-amber-600 text-white text-xl font-black rounded-2xl shadow-md transition cursor-pointer">
+                    ➡️
+                </button>
+                <button onclick="resetGame()" class="px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-lg font-black rounded-2xl shadow-md transition cursor-pointer" title="Oyunu Sıfırla">
+                    🔄
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ALT BİLGİ: Sade öğretmen kontrol çubuğu -->
+    <footer class="relative z-10 w-full py-2 px-4 text-center text-xs text-slate-800 font-bold flex justify-center items-center gap-4">
+        <span>1. Sınıf İlk Okuma Yazma • Ü - S - Ö</span>
+        <button onclick="resetGame()" class="underline hover:text-slate-950 font-black cursor-pointer">🔄 Sıfırla</button>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. HARF SINIRINA TAM UYUMLU (A,N,E,T,İ,L,O,K,U,R,I,M + Ü,S,Ö) CÜMLE HAVUZU
+        // =========================================================================
+        const CLEAN_SENTENCES = [
+            { correct: "Suna süt al.", distractors: ["Suna su al.", "Sema süt al."] },
+            { correct: "Ömer ot kes.", distractors: ["Ömer et kes.", "Öner ot kes."] },
+            { correct: "Ümit küs olma.", distractors: ["Ümit tok olma.", "Ünal küs olma."] },
+            { correct: "Sema erik sattı.", distractors: ["Suna erik sattı.", "Sema elma sattı."] },
+            { correct: "Ünal ütü tut.", distractors: ["Ümit ütü tut.", "Ünal örtü tut."] },
+            { correct: "Suna örtü ser.", distractors: ["Sema örtü ser.", "Suna atkı ser."] },
+            { correct: "Ömer üst katta.", distractors: ["Ömer alt katta.", "Ümit üst katta."] },
+            { correct: "Selim masa sil.", distractors: ["Selim kasa sil.", "Suna masa sil."] },
+            { correct: "Ümit kötü olma.", distractors: ["Ümit küs olma.", "Ünal kötü olma."] },
+            { correct: "Ömer tost ısıt.", distractors: ["Ömer süt ısıt.", "Ümit tost ısıt."] },
+            { correct: "Ülkü sesli oku.", distractors: ["Ülkü iki oku.", "Ünal sesli oku."] },
+            { correct: "Suna atkı ör.", distractors: ["Sema atkı ör.", "Suna örtü ör."] },
+            { correct: "Ömer kasa taşı.", distractors: ["Ömer masa taşı.", "Ümit kasa taşı."] },
+            { correct: "Ünal elma soy.", distractors: ["Ünal erik soy.", "Ümit elma soy."] },
+            { correct: "Sema kısa koş.", distractors: ["Suna kısa koş.", "Sema tek koş."] }
+        ];
+
+        // =========================================================================
+        // 2. OYUN YAPISI VE 3 BASAMAKLI KIVRIMLI YOL HARİTASI KOORDİNATLARI
+        // =========================================================================
+        const MAX_STEP = 3; // 0 (Başlangıç) -> 3 (Sürpriz Kutu)
+
+        const PATH_COORDS = [
+            { x: 10, y: 55 }, // 0: Başlangıç Bayrağı
+            { x: 38, y: 26 }, // 1. Adım
+            { x: 66, y: 74 }, // 2. Adım
+            { x: 92, y: 50 }  // 3: Sürpriz Kutu (Bitiş)
+        ];
+
+        const GROUPS = [
+            {
+                id: 0,
+                icon: "🐝",
+                pos: 0,
+                bgCard: "bg-amber-50/95",
+                borderClass: "border-amber-400",
+                strokeColor: "#f59e0b",
+                nodeBg: "bg-amber-500",
+                surpriseEmoji: "🐝🔊",
+                surpriseTask: "Vız vız vızıldayalım!"
+            },
+            {
+                id: 1,
+                icon: "🐔",
+                pos: 0,
+                bgCard: "bg-sky-50/95",
+                borderClass: "border-sky-400",
+                strokeColor: "#0ea5e9",
+                nodeBg: "bg-sky-500",
+                surpriseEmoji: "🐔🎵",
+                surpriseTask: "Gıt gıt gıdaklayalım!"
+            },
+            {
+                id: 2,
+                icon: "🐦",
+                pos: 0,
+                bgCard: "bg-emerald-50/95",
+                borderClass: "border-emerald-400",
+                strokeColor: "#10b981",
+                nodeBg: "bg-emerald-500",
+                surpriseEmoji: "🐦🎶",
+                surpriseTask: "Cik cik ötelim!"
+            }
+        ];
+
+        // =========================================================================
+        // 3. OYUN DURUM DEĞİŞKENLERİ (STATE)
+        // =========================================================================
+        let sentenceDurationSec = 5;  // 0 - 20 sn arası (0 = süresiz)
+        let soundEnabled = true;
+        let usedSentenceIndices = [];
+        let currentQuestion = null;
+        let sentenceTimerTimeout = null;
+        let quizAnswered = false;
+        let selectedGroupIndex = null; // Çarkıfelekten seçilen grup
+        let wheelRotation = 0;
+        let isSpinning = false;
+        let pendingWinnerIndex = null;
+        let lastPickedGroupId = null;     // Art arda seçim takibi
+        let consecutivePickCount = 0;     // Aynı grup üst üste kaç kez seçildi?
+
+        // =========================================================================
+        // 4. SES EFEKTLERİ (TONE.JS)
+        // =========================================================================
+        let synth = null;
+        function ensureSynth() {
+            if (!soundEnabled) return null;
+            if (!synth && typeof Tone !== 'undefined') {
+                try {
+                    synth = new Tone.Synth().toDestination();
+                } catch (e) {
+                    return null;
+                }
+            }
+            return synth;
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const s = ensureSynth();
+                if (!s) return;
+                const now = Tone.now();
+                if (type === 'tick') {
+                    s.triggerAttackRelease("C5", "0.06", now);
+                } else if (type === 'word') {
+                    s.triggerAttackRelease("E5", "0.12", now);
+                } else if (type === 'success') {
+                    s.triggerAttackRelease("C5", "0.12", now);
+                    s.triggerAttackRelease("E5", "0.12", now + 0.12);
+                    s.triggerAttackRelease("G5", "0.22", now + 0.24);
+                } else if (type === 'back') {
+                    s.triggerAttackRelease("E4", "0.15", now);
+                    s.triggerAttackRelease("C4", "0.22", now + 0.16);
+                } else if (type === 'win') {
+                    s.triggerAttackRelease("C5", "0.12", now);
+                    s.triggerAttackRelease("E5", "0.12", now + 0.12);
+                    s.triggerAttackRelease("G5", "0.12", now + 0.24);
+                    s.triggerAttackRelease("C6", "0.35", now + 0.36);
+                }
+            } catch (e) {
+                // Ses hatası oyun akışını engellemesin
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // =========================================================================
+        // 5. SÜRE AYARLAMA KONTROLLERİ (0-20 sn Cümle Gösterim Süresi)
+        // =========================================================================
+        function changeSentenceDuration(delta, restartActiveTimer = false) {
+            sentenceDurationSec = Math.max(0, Math.min(20, sentenceDurationSec + delta));
+            updateSentenceDurationUI();
+            playSound('tick');
+
+            const readingScreen = document.getElementById('readingScreen');
+            if (restartActiveTimer && readingScreen && !readingScreen.classList.contains('hidden')) {
+                startSentenceCountdown();
+            }
+        }
+
+        function updateSentenceDurationUI() {
+            const label = sentenceDurationSec === 0 ? '∞' : `${sentenceDurationSec} sn`;
+            const topEl = document.getElementById('sentenceDurationDisplay');
+            const innerEl = document.getElementById('readingInnerDurationDisplay');
+            if (topEl) topEl.textContent = label;
+            if (innerEl) innerEl.textContent = label;
+        }
+
+        // =========================================================================
+        // 6. EKRAN YÖNETİMİ, ÇARKIFELEK VE 3 KIVRIMLI YOL HARİTASI ÇİZİMİ
+        // =========================================================================
+        function showScreen(screenId) {
+            const screens = ['boardScreen', 'readingScreen', 'quizScreen', 'eventScreen', 'winScreen'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(screenId);
+            if (target) target.classList.remove('hidden');
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            const incompleteGroups = GROUPS.filter(g => g.pos < MAX_STEP);
+            if (incompleteGroups.length === 0) {
+                isSpinning = false;
+                return;
+            }
+
+            // Adil oyun (Aşama/Tur bazlı): Her grup bulunduğu aşamayı bitirmeden
+            // bir sonraki aşamaya geçemez. Sadece en düşük basamaktaki gruplar seçilir.
+            const minPos = Math.min(...incompleteGroups.map(g => g.pos));
+            let eligibleGroups = incompleteGroups.filter(g => g.pos === minPos);
+
+            // Aynı grup art arda 2'den fazla üst üste seçilmesin
+            if (consecutivePickCount >= 2 && lastPickedGroupId !== null) {
+                const withoutLast = eligibleGroups.filter(g => g.id !== lastPickedGroupId);
+                if (withoutLast.length > 0) {
+                    eligibleGroups = withoutLast;
+                }
+            }
+
+            // Uygun gruplar arasından rastgele birini seç
+            const chosenGroup = eligibleGroups[Math.floor(Math.random() * eligibleGroups.length)];
+            const targetIdx = chosenGroup.id;
+
+            // Üst üste seçilme sayacını güncelle
+            if (targetIdx === lastPickedGroupId) {
+                consecutivePickCount += 1;
+            } else {
+                lastPickedGroupId = targetIdx;
+                consecutivePickCount = 1;
+            }
+
+            // 3 dilimli çarkta dilim merkezleri:
+            // id 0 (Arı): 60°, id 1 (Tavuk): 180°, id 2 (Kuş): 300°
+            const sliceCenterAngle = targetIdx * 120 + 60;
+            const currentMod = wheelRotation % 360;
+            const extraSpins = 360 * 5; // 5 tam tur
+            const desiredMod = (360 - sliceCenterAngle) % 360;
+            wheelRotation = wheelRotation + extraSpins + ((desiredMod - currentMod + 360) % 360);
+
+            const wheelEl = document.getElementById('wheelSvg');
+            if (wheelEl) {
+                wheelEl.style.transition = 'transform 2.6s cubic-bezier(0.15, 0.85, 0.25, 1)';
+                wheelEl.style.transform = `rotate(${wheelRotation}deg)`;
+            }
+
+            playSound('tick');
+
+            setTimeout(() => {
+                isSpinning = false;
+                selectedGroupIndex = targetIdx;
+                playSound('word');
+
+                const turnIcon = document.getElementById('turnIcon');
+                const startBtn = document.getElementById('startReadBtn');
+                const readingIcon = document.getElementById('readingGroupIcon');
+                if (turnIcon) turnIcon.textContent = GROUPS[targetIdx].icon;
+                if (readingIcon) readingIcon.textContent = GROUPS[targetIdx].icon;
+                if (startBtn) {
+                    startBtn.disabled = false;
+                    startBtn.classList.remove('opacity-40', 'pointer-events-none');
+                }
+
+                renderTracks();
+            }, 2650);
+        }
+
+        function renderTracks() {
+            const container = document.getElementById('tracksContainer');
+            if (!container) return;
+
+            const pathD = PATH_COORDS.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`).join(' ');
+
+            let html = '';
+            GROUPS.forEach((group, gIdx) => {
+                const isSelected = selectedGroupIndex === gIdx;
+                const currentCoord = PATH_COORDS[Math.min(MAX_STEP, Math.max(0, group.pos))];
+
+                let nodesHtml = '';
+                PATH_COORDS.forEach((pt, stepIdx) => {
+                    const isPassed = group.pos >= stepIdx;
+                    let nodeContent = stepIdx;
+                    let nodeSize = 'w-8 h-8 sm:w-10 sm:h-10 text-xs sm:text-sm';
+                    let nodeColor = isPassed ? `${group.nodeBg} text-white border-white` : 'bg-white text-slate-600 border-slate-300';
+
+                    if (stepIdx === 0) {
+                        nodeContent = '🚩';
+                        nodeSize = 'w-9 h-9 sm:w-11 sm:h-11 text-base';
+                        nodeColor = 'bg-emerald-100 border-emerald-400';
+                    } else if (stepIdx === MAX_STEP) {
+                        nodeContent = '🎁';
+                        nodeSize = 'w-10 h-10 sm:w-12 sm:h-12 text-lg sm:text-xl';
+                        nodeColor = 'bg-amber-100 border-amber-400';
+                    }
+
+                    nodesHtml += `
+                        <div style="left: ${pt.x}%; top: ${pt.y}%;"
+                             class="absolute -translate-x-1/2 -translate-y-1/2 ${nodeSize} rounded-full border-4 ${nodeColor} font-black flex items-center justify-center shadow-md z-10 transition-colors">
+                            ${nodeContent}
+                        </div>
+                    `;
+                });
+
+                html += `
+                    <div class="w-full ${group.bgCard} backdrop-blur-sm rounded-3xl p-3 sm:p-4 border-4 ${isSelected ? 'border-amber-500 shadow-2xl scale-[1.01]' : group.borderClass + ' shadow-md'} transition-all">
+                        <div class="flex items-center gap-3">
+                            <!-- Sol Grup Emojisi -->
+                            <div class="w-20 sm:w-24 shrink-0 flex flex-col items-center justify-center bg-white/95 rounded-2xl p-2 border-2 ${group.borderClass} shadow-sm">
+                                <span class="text-3xl sm:text-4xl inline-block">${group.icon}</span>
+                                <span class="text-xs sm:text-sm font-extrabold text-slate-700 mt-1">${group.pos} / ${MAX_STEP}</span>
+                            </div>
+
+                            <!-- Sağ Kıvrımlı Labirent Patika Alanı -->
+                            <div class="relative flex-grow h-28 sm:h-32 bg-white/95 rounded-2xl maze-board border-2 border-slate-200/80 overflow-hidden">
+                                <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                                    <path d="${pathD}" fill="none" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round" />
+                                    <path d="${pathD}" fill="none" stroke="${group.strokeColor}" stroke-width="5" stroke-dasharray="3 2" stroke-linecap="round" />
+                                </svg>
+
+                                ${nodesHtml}
+
+                                <!-- Hareketli Piyon -->
+                                <div style="left: ${currentCoord.x}%; top: ${currentCoord.y}%;"
+                                     class="avatar-mover absolute -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white border-4 ${group.borderClass} shadow-xl flex items-center justify-center text-2xl sm:text-3xl ${isSelected ? 'active-group-ring' : ''}">
+                                    ${group.icon}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const posText = document.getElementById(`pos-text-${gIdx}`);
+                if (posText) posText.textContent = `${group.pos} / ${MAX_STEP}`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // =========================================================================
+        // 7. DİREKT CÜMLE GÖSTERİMİ (SÜRELİ, OYNAT BUTONU İLE ERKEN GEÇİŞ)
+        // =========================================================================
+        function getNextSentence() {
+            if (usedSentenceIndices.length >= CLEAN_SENTENCES.length) {
+                usedSentenceIndices = [];
+            }
+            const available = [];
+            for (let i = 0; i < CLEAN_SENTENCES.length; i++) {
+                if (!usedSentenceIndices.includes(i)) available.push(i);
+            }
+            const randomIdx = available[Math.floor(Math.random() * available.length)];
+            usedSentenceIndices.push(randomIdx);
+            return CLEAN_SENTENCES[randomIdx];
+        }
+
+        function clearSentenceTimer() {
+            if (sentenceTimerTimeout) {
+                clearTimeout(sentenceTimerTimeout);
+                sentenceTimerTimeout = null;
+            }
+        }
+
+        function startSentenceCountdown() {
+            clearSentenceTimer();
+            const wrapper = document.getElementById('sentenceTimerWrapper');
+            const bar = document.getElementById('sentenceTimerBar');
+            if (!wrapper || !bar) return;
+
+            if (sentenceDurationSec === 0) {
+                wrapper.classList.add('hidden');
+                return;
+            }
+
+            wrapper.classList.remove('hidden');
+            bar.style.transition = 'none';
+            bar.style.width = '100%';
+            void bar.offsetWidth;
+
+            const ms = sentenceDurationSec * 1000;
+            bar.style.transition = `width ${ms}ms linear`;
+            bar.style.width = '0%';
+
+            sentenceTimerTimeout = setTimeout(() => {
+                showQuizOptions();
+            }, ms);
+        }
+
+        function startReadingRound() {
+            if (selectedGroupIndex === null) {
+                spinWheel();
+                return;
+            }
+            clearSentenceTimer();
+            currentQuestion = getNextSentence();
+
+            const readingIcon = document.getElementById('readingGroupIcon');
+            if (readingIcon) readingIcon.textContent = GROUPS[selectedGroupIndex].icon;
+
+            const sentenceDisplay = document.getElementById('flashSentenceDisplay');
+            if (sentenceDisplay) {
+                sentenceDisplay.classList.remove('animate-pop');
+                void sentenceDisplay.offsetWidth;
+                sentenceDisplay.textContent = currentQuestion.correct;
+                sentenceDisplay.classList.add('animate-pop');
+            }
+
+            showScreen('readingScreen');
+            playSound('word');
+            startSentenceCountdown();
+        }
+
+        // =========================================================================
+        // 8. OYNAT BUTONUNA VEYA SÜRE BİTİMİNE BASINCA SÜRESİZ SEÇİM EKRANI
+        // =========================================================================
+        function showQuizOptions() {
+            if (!currentQuestion) return;
+            clearSentenceTimer();
+            playSound('tick');
+            quizAnswered = false;
+            const container = document.getElementById('optionsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const choices = [
+                { text: currentQuestion.correct, isCorrect: true },
+                { text: currentQuestion.distractors[0], isCorrect: false },
+                { text: currentQuestion.distractors[1], isCorrect: false }
+            ];
+
+            for (let i = choices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [choices[i], choices[j]] = [choices[j], choices[i]];
+            }
+
+            choices.forEach((choice) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-center p-5 sm:p-6 rounded-2xl border-4 border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 transition-all flex items-center justify-center shadow-sm active:scale-95 cursor-pointer";
+                btn.innerHTML = `<span class="okuma-font text-2xl sm:text-4xl font-bold text-slate-900">${choice.text}</span>`;
+                btn.onclick = () => handleAnswer(choice.isCorrect, btn);
+                container.appendChild(btn);
+            });
+
+            showScreen('quizScreen');
+        }
+
+        function handleAnswer(isCorrect, clickedBtn) {
+            if (quizAnswered || selectedGroupIndex === null) return;
+            quizAnswered = true;
+            clearSentenceTimer();
+
+            const group = GROUPS[selectedGroupIndex];
+            const allBtns = document.getElementById('optionsContainer').querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                playSound('success');
+                if (clickedBtn) {
+                    clickedBtn.className = "w-full text-center p-5 sm:p-6 rounded-2xl border-4 border-emerald-500 bg-emerald-100 transition-all flex items-center justify-center shadow-md scale-[1.02]";
+                }
+
+                setTimeout(() => {
+                    group.pos = Math.min(MAX_STEP, group.pos + 1);
+                    renderTracks();
+
+                    if (group.pos >= MAX_STEP) {
+                        pendingWinnerIndex = selectedGroupIndex;
+                    }
+
+                    showFeedbackScreen(true);
+                }, 700);
+            } else {
+                playSound('back');
+                if (clickedBtn) {
+                    clickedBtn.className = "w-full text-center p-5 sm:p-6 rounded-2xl border-4 border-rose-500 bg-rose-100 transition-all flex items-center justify-center shadow-md";
+                }
+
+                setTimeout(() => {
+                    if (group.pos > 0) {
+                        group.pos = Math.max(0, group.pos - 1);
+                    }
+                    renderTracks();
+                    showFeedbackScreen(false);
+                }, 700);
+            }
+        }
+
+        // =========================================================================
+        // 9. SADE EMOJİLİ GERİ BİLDİRİM EKRANI
+        // =========================================================================
+        function showFeedbackScreen(isSuccess) {
+            const screen = document.getElementById('eventScreen');
+            const emojiEl = document.getElementById('eventEmoji');
+            if (!screen || !emojiEl) return;
+
+            if (isSuccess) {
+                emojiEl.textContent = "🌟👏";
+                screen.className = "max-w-md w-full bg-white rounded-3xl shadow-2xl border-4 border-emerald-400 p-8 sm:p-10 text-center animate-pop";
+            } else {
+                emojiEl.textContent = "🔄🤔";
+                screen.className = "max-w-md w-full bg-white rounded-3xl shadow-2xl border-4 border-rose-400 p-8 sm:p-10 text-center animate-pop";
+            }
+
+            showScreen('eventScreen');
+        }
+
+        function proceedAfterEvent() {
+            playSound('tick');
+            if (pendingWinnerIndex !== null) {
+                const winnerGroup = GROUPS[pendingWinnerIndex];
+                const winnerTitle = document.getElementById('winnerTitle');
+                const surpriseEmoji = document.getElementById('surpriseEmoji');
+                const surpriseText = document.getElementById('surpriseText');
+                if (winnerTitle) winnerTitle.textContent = winnerGroup.icon;
+                if (surpriseEmoji) surpriseEmoji.textContent = winnerGroup.surpriseEmoji;
+                if (surpriseText) surpriseText.textContent = winnerGroup.surpriseTask;
+                document.getElementById('chestClosed').classList.remove('hidden');
+                document.getElementById('chestOpened').classList.add('hidden');
+                pendingWinnerIndex = null;
+                showScreen('winScreen');
+                return;
+            }
+
+            // Sırayı bir sonraki çark çevirme için temizle
+            selectedGroupIndex = null;
+            const turnIcon = document.getElementById('turnIcon');
+            const startBtn = document.getElementById('startReadBtn');
+            if (turnIcon) turnIcon.textContent = '🎡';
+            if (startBtn) {
+                startBtn.disabled = true;
+                startBtn.classList.add('opacity-40', 'pointer-events-none');
+            }
+
+            renderTracks();
+            showScreen('boardScreen');
+        }
+
+        // =========================================================================
+        // 10. FİNAL SÜRPRİZ KUTU VE SIFIRLAMA
+        // =========================================================================
+        function openTreasureChest() {
+            playSound('win');
+            document.getElementById('chestClosed').classList.add('hidden');
+            document.getElementById('chestOpened').classList.remove('hidden');
+        }
+
+        function continueAfterSurprise() {
+            playSound('tick');
+            const remaining = GROUPS.filter(g => g.pos < MAX_STEP);
+
+            // Sırayı bir sonraki çark çevirme için temizle
+            selectedGroupIndex = null;
+            const turnIcon = document.getElementById('turnIcon');
+            const startBtn = document.getElementById('startReadBtn');
+            if (turnIcon) turnIcon.textContent = remaining.length > 0 ? '🎡' : '🎉';
+            if (startBtn) {
+                startBtn.disabled = true;
+                startBtn.classList.add('opacity-40', 'pointer-events-none');
+            }
+
+            renderTracks();
+            showScreen('boardScreen');
+        }
+
+        function resetGame() {
+            clearSentenceTimer();
+            GROUPS.forEach(g => g.pos = 0);
+            selectedGroupIndex = null;
+            pendingWinnerIndex = null;
+            lastPickedGroupId = null;
+            consecutivePickCount = 0;
+            usedSentenceIndices = [];
+            currentQuestion = null;
+            const turnIcon = document.getElementById('turnIcon');
+            const startBtn = document.getElementById('startReadBtn');
+            if (turnIcon) turnIcon.textContent = '🎡';
+            if (startBtn) {
+                startBtn.disabled = true;
+                startBtn.classList.add('opacity-40', 'pointer-events-none');
+            }
+            renderTracks();
+            showScreen('boardScreen');
+        }
+
+        // Sayfa açılır açılmaz oyunu başlat
+        window.onload = function () {
+            updateSentenceDurationUI();
+            renderTracks();
+            showScreen('boardScreen');
+        };
+    </script>
+</body>
+</html>

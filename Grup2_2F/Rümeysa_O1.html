@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ü Harfi Kelime Oyunu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fefce8 100%);
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        @keyframes popReveal {
+            0% { transform: scale(0.88); opacity: 0; }
+            70% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-reveal {
+            animation: popReveal 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes wobbleBox {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-6deg) scale(1.03); }
+            40% { transform: rotate(6deg) scale(1.05); }
+            60% { transform: rotate(-4deg) scale(1.03); }
+            80% { transform: rotate(4deg) scale(1.02); }
+        }
+        .animate-wobble-box {
+            animation: wobbleBox 2s infinite ease-in-out;
+        }
+        @keyframes bunnyHop {
+            0% { transform: translateY(0) scale(1, 1); }
+            25% { transform: translateY(4px) scale(1.12, 0.88); }
+            55% { transform: translateY(-28px) scale(0.92, 1.1); }
+            80% { transform: translateY(-6px) scale(1.03, 0.97); }
+            100% { transform: translateY(0) scale(1, 1); }
+        }
+        .animate-bunny-hop {
+            animation: bunnyHop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes bunnyIdle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-bunny-idle {
+            animation: bunnyIdle 1.6s infinite ease-in-out;
+        }
+        .letter-card {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.15);
+            touch-action: manipulation;
+        }
+        .letter-card:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+        }
+        .slot-box {
+            transition: all 0.2s ease;
+        }
+        .slot-box.drag-over {
+            transform: scale(1.08);
+            border-color: #0284c7;
+            background-color: #e0f2fe;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+    <!-- Üst Sade İlerleme Çubuğu (Kelime yazısı içermez) -->
+    <header class="w-full bg-white/95 backdrop-blur-md shadow-sm border-b-2 border-sky-100 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 z-30">
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-display font-bold text-2xl flex items-center justify-center shadow">
+                Ü
+            </div>
+            <div class="flex items-center gap-1 sm:gap-1.5" id="progress-dots">
+                <!-- 10 aşama noktası -->
+            </div>
+            <span id="stage-counter" class="text-sm sm:text-base font-extrabold text-sky-700 bg-sky-100 px-3 py-1 rounded-xl">
+                1 / 10
+            </span>
+        </div>
+
+        <!-- Kontrol Butonları: Başa Dön, Geri, İleri, Bitir -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button onclick="restartAll()" title="Başa Dön" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border-2 border-amber-300 px-3 py-1.5 rounded-xl text-base sm:text-lg font-extrabold flex items-center justify-center transition cursor-pointer">
+                <span>🔄</span>
+            </button>
+            <button onclick="goPrevStage()" title="Geri" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 px-3 py-1.5 rounded-xl text-base sm:text-lg font-extrabold flex items-center justify-center transition cursor-pointer">
+                <span>◀</span>
+            </button>
+            <button onclick="goNextStage()" title="İleri" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border-2 border-sky-300 px-3 py-1.5 rounded-xl text-base sm:text-lg font-extrabold flex items-center justify-center transition cursor-pointer">
+                <span>▶</span>
+            </button>
+            <button onclick="finishGameNow()" title="Bitir" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border-2 border-rose-300 px-3 py-1.5 rounded-xl text-base sm:text-lg font-extrabold flex items-center justify-center transition cursor-pointer">
+                <span>🏁</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Üst İlerleme Yolu: Çizimli Doğa Manzarası ve Pembe & Yeşil Tavşanlar -->
+    <section id="animal-track-wrapper" class="w-full max-w-5xl mx-auto px-3 pt-2 sm:px-6 sm:pt-3">
+        <div id="animal-track" class="bg-gradient-to-b from-sky-100 via-sky-50 to-emerald-100 rounded-3xl border-4 border-emerald-300 shadow-md overflow-hidden">
+            <!-- Dinamik çizimli doğa yolu ve sıçrayan tavşanlar -->
+        </div>
+    </section>
+
+    <!-- Ana Oyun Alanı: Sürpriz Kutu -> Öğrenci Kartı -> Üstte Görsel, Altta Karışık Harfler -->
+    <main id="game-container" class="flex-1 w-full max-w-5xl mx-auto p-3 sm:p-5 flex flex-col items-center justify-center">
+        <!-- Dinamik içerik -->
+    </main>
+
+    <!-- Geri Bildirim Mesaj Bandı -->
+    <div id="feedback-banner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-6">
+        <div id="feedback-content" class="px-8 py-4 rounded-3xl shadow-2xl text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-3">
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. SES EFEKTLERİ (Web Audio API)
+        // ==========================================
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+
+        function playTone(freq, type, duration, delay = 0) {
+            try {
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.16, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playClickSound() { playTone(520, 'sine', 0.08); }
+        function playBoxPopSound() {
+            playTone(300, 'triangle', 0.12, 0);
+            playTone(550, 'sine', 0.15, 0.08);
+            playTone(880, 'sine', 0.25, 0.16);
+        }
+        function playSuccessSound() {
+            playTone(523.25, 'sine', 0.14, 0);
+            playTone(659.25, 'sine', 0.14, 0.11);
+            playTone(783.99, 'sine', 0.24, 0.22);
+        }
+        function playErrorSound() {
+            playTone(220, 'sawtooth', 0.18, 0);
+            playTone(175, 'sawtooth', 0.22, 0.14);
+        }
+
+        // ==========================================
+        // 1B. RENK VE SEMBOL KARTLARI (Pembe & Yeşil x 5 Sembol = 10 Kart)
+        // ==========================================
+        const COLORS = {
+            pembe: {
+                name: 'PEMBE',
+                bg: 'bg-pink-500',
+                lightBg: 'bg-pink-50',
+                border: 'border-pink-500',
+                text: 'text-pink-700',
+                hex: '#ec4899'
+            },
+            yesil: {
+                name: 'YEŞİL',
+                bg: 'bg-emerald-500',
+                lightBg: 'bg-emerald-50',
+                border: 'border-emerald-500',
+                text: 'text-emerald-700',
+                hex: '#10b981'
+            }
+        };
+
+        const SYMBOLS = {
+            ucgen: {
+                name: 'ÜÇGEN',
+                svg: (color, sizeClass = "w-36 h-36 sm:w-44 sm:h-44") => `<svg viewBox="0 0 100 100" class="${sizeClass} mx-auto drop-shadow-md"><polygon points="50,12 90,84 10,84" stroke-linejoin="round" fill="${color}" stroke="#ffffff" stroke-width="5"/></svg>`
+            },
+            kare: {
+                name: 'KARE',
+                svg: (color, sizeClass = "w-36 h-36 sm:w-44 sm:h-44") => `<svg viewBox="0 0 100 100" class="${sizeClass} mx-auto drop-shadow-md"><rect x="14" y="14" width="72" height="72" rx="16" fill="${color}" stroke="#ffffff" stroke-width="5"/></svg>`
+            },
+            daire: {
+                name: 'DAİRE',
+                svg: (color, sizeClass = "w-36 h-36 sm:w-44 sm:h-44") => `<svg viewBox="0 0 100 100" class="${sizeClass} mx-auto drop-shadow-md"><circle cx="50" cy="50" r="38" fill="${color}" stroke="#ffffff" stroke-width="5"/></svg>`
+            },
+            yildiz: {
+                name: 'YILDIZ',
+                svg: (color, sizeClass = "w-36 h-36 sm:w-44 sm:h-44") => `<svg viewBox="0 0 100 100" class="${sizeClass} mx-auto drop-shadow-md"><polygon points="50,8 63,35 92,39 70,59 76,88 50,74 24,88 30,59 8,39 37,35" stroke-linejoin="round" fill="${color}" stroke="#ffffff" stroke-width="4"/></svg>`
+            },
+            kalp: {
+                name: 'KALP',
+                svg: (color, sizeClass = "w-36 h-36 sm:w-44 sm:h-44") => `<svg viewBox="0 0 100 100" class="${sizeClass} mx-auto drop-shadow-md"><path d="M50 86 C50 86 10 60 10 33 C10 19 22 10 35 10 C43 10 48 16 50 21 C52 16 57 10 65 10 C78 10 90 19 90 33 C90 60 50 86 50 86 Z" fill="${color}" stroke="#ffffff" stroke-width="5"/></svg>`
+            }
+        };
+
+        // ==========================================
+        // 2. 10 KELİME, KARTLAR VE GÖRSELLERİ (Yazılı ipucu yok)
+        // ==========================================
+        const WORDS_DATA = [
+            {
+                color: 'pembe',
+                symbol: 'yildiz',
+                word: 'KÜRE',
+                scrambled: ['R', 'Ü', 'E', 'K'],
+                svg: `<svg viewBox="0 0 220 160" class="w-60 h-44 sm:w-72 sm:h-52 mx-auto">
+                    <path d="M68 144 L152 144 M110 122 L110 144" stroke="#b45309" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M110 18 A56 56 0 1 1 110 130" fill="none" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+                    <circle cx="110" cy="74" r="46" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>
+                    <path d="M84 44 C98 41 106 54 98 68 C90 79 75 72 79 58 Z" fill="#4ade80"/>
+                    <path d="M118 58 C134 55 145 72 134 90 C123 101 110 93 115 74 Z" fill="#4ade80"/>
+                    <path d="M90 96 C101 93 109 104 98 112 C89 115 82 104 90 96 Z" fill="#4ade80"/>
+                </svg>`
+            },
+            {
+                color: 'yesil',
+                symbol: 'kalp',
+                word: 'TÜRKÜ',
+                scrambled: ['K', 'Ü', 'T', 'Ü', 'R'],
+                svg: `<svg viewBox="0 0 220 160" class="w-60 h-44 sm:w-72 sm:h-52 mx-auto">
+                    <!-- Bağlama / Saz -->
+                    <g transform="rotate(-28 110 85)">
+                        <ellipse cx="75" cy="95" rx="34" ry="26" fill="#d97706" stroke="#92400e" stroke-width="4"/>
+                        <ellipse cx="75" cy="95" rx="22" ry="16" fill="#f59e0b"/>
+                        <circle cx="84" cy="95" r="5" fill="#78350f"/>
+                        <rect x="106" y="89" width="84" height="12" rx="4" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+                        <line x1="52" y1="92" x2="188" y2="92" stroke="#fef3c7" stroke-width="1.5"/>
+                        <line x1="52" y1="98" x2="188" y2="98" stroke="#fef3c7" stroke-width="1.5"/>
+                        <circle cx="186" cy="86" r="3" fill="#78350f"/>
+                        <circle cx="186" cy="104" r="3" fill="#78350f"/>
+                    </g>
+                    <!-- Müzik Notaları -->
+                    <g fill="#ec4899">
+                        <circle cx="48" cy="46" r="7"/>
+                        <rect x="53" y="20" width="4" height="26" rx="2"/>
+                        <path d="M53 20 L68 25 L68 32 L53 27 Z"/>
+                    </g>
+                    <g fill="#6366f1">
+                        <circle cx="145" cy="42" r="7"/>
+                        <rect x="150" y="16" width="4" height="26" rx="2"/>
+                        <circle cx="168" cy="47" r="7"/>
+                        <rect x="173" y="21" width="4" height="26" rx="2"/>
+                        <path d="M150 16 L177 21 L177 28 L150 23 Z"/>
+                    </g>
+                </svg>`
+            },
+            {
+                color: 'pembe',
+                symbol: 'daire',
+                word: 'ÜTÜ',
+                scrambled: ['T', 'Ü', 'Ü'],
+                svg: `<svg viewBox="0 0 220 160" class="w-60 h-44 sm:w-72 sm:h-52 mx-auto">
+                    <path d="M32 115 L178 115 L178 128 L26 128 Z" fill="#94a3b8"/>
+                    <path d="M32 115 C38 74 78 60 158 60 L172 115 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>
+                    <path d="M72 60 L72 36 C72 28 78 26 90 26 L148 26 C156 26 162 31 162 40 L162 60" fill="none" stroke="#0369a1" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="116" cy="88" r="9" fill="#fde047"/>
+                    <path d="M178 88 Q198 88 198 66 Q198 44 184 44" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+                    <!-- Buhar çizgileri -->
+                    <path d="M55 136 Q50 144 56 150 M95 136 Q90 144 96 150 M135 136 Q130 144 136 150" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                color: 'yesil',
+                symbol: 'kare',
+                word: 'MENÜ',
+                scrambled: ['N', 'Ü', 'M', 'E'],
+                svg: `<svg viewBox="0 0 220 160" class="w-60 h-44 sm:w-72 sm:h-52 mx-auto">
+                    <!-- Restoran Yemek Listesi / Açık Kart -->
+                    <rect x="44" y="20" width="132" height="122" rx="12" fill="#f97316" stroke="#c2410c" stroke-width="4"/>
+                    <rect x="54" y="28" width="54" height="106" rx="6" fill="#fffbeb"/>
+                    <rect x="112" y="28" width="54" height="106" rx="6" fill="#fffbeb"/>
+                    <!-- Sol Sayfa: Çorba ve Çatal-Bıçak İkonu -->
+                    <circle cx="81" cy="54" r="14" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+                    <path d="M75 54 L87 54 M81 48 L81 60" stroke="#ca8a04" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="64" y1="80" x2="98" y2="80" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="64" y1="94" x2="92" y2="94" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="64" y1="108" x2="96" y2="108" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Sağ Sayfa: Yemek Tabağı ve İçecek -->
+                    <circle cx="139" cy="54" r="13" fill="#fca5a5" stroke="#ef4444" stroke-width="3"/>
+                    <line x1="122" y1="80" x2="156" y2="80" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="122" y1="94" x2="150" y2="94" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="122" y1="108" x2="155" y2="108" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                color: 'pembe',
+                symbol: 'ucgen',
+                word: 'ÜLKE',
+                scrambled: ['L', 'E', 'Ü', 'K'],
+                svg: `<svg viewBox="0 0 220 160" class="w-60 h-44 sm:w-72 sm:h-52 mx-auto">
+                    <!-- Dünya Küresi -->
+                    <circle cx="110" cy="80" r="64" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>
+                    <!-- Arka Plandaki Diğer Kara Parçaları (Soluk) -->
+                    <path d="M56 54 Q70 46 76 58 Q74 72 60 70 Q50 64 56 54 Z" fill="#86efac" opacity="0.65"/>
+                    <path d="M144 98 Q158 92 162 106 Q156 120 142 114 Q138 106 144 98 Z" fill="#86efac" opacity="0.65"/>
+                    <!-- Dünya Üzerinde Belirgin Vurgulanmış Ülke Kara Parçası -->
+                    <path d="M84 58 Q108 46 136 56 Q152 68 144 88 Q126 98 96 94 Q76 84 84 58 Z" fill="#facc15" stroke="#ca8a04" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Vurgulu Ülke Üzerinde Konum İşareti -->
+                    <path d="M114 34 C105 34 98 41 98 50 C98 62 114 75 114 75 C114 75 130 62 130 50 C130 41 123 34 114 34 Z" fill="#ef4444" stroke="#ffffff" stroke-width="3"/>
+                    <circle cx="114" cy="49" r="5" fill="#ffffff"/>
+                    <!-- Küre Parıltısı -->
+                    <path d="M66 42 A52 52 0 0 1 96 24" fill="none" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                color: 'yesil',
+                symbol: 'yildiz',
+                word: 'KÜTÜK',
+                scrambled: ['T', 'K', 'Ü', 'K', 'Ü'],
+                svg: `<svg viewBox="0 0 220 160" class="w-60 h-44 sm:w-72 sm:h-52 mx-auto">
+                    <rect x="34" y="52" width="128" height="72" rx="12" fill="#92400e" stroke="#78350f" stroke-width="4"/>
+                    <ellipse cx="162" cy="88" rx="22" ry="36" fill="#fde68a" stroke="#78350f" stroke-width="4"/>
+                    <ellipse cx="162" cy="88" rx="12" ry="20" fill="none" stroke="#b45309" stroke-width="3"/>
+                    <circle cx="162" cy="88" r="4" fill="#78350f"/>
+                    <path d="M52 72 L122 72 M62 92 L134 92 M46 108 L108 108" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M84 52 L98 28 L112 52" fill="#92400e" stroke="#78350f" stroke-width="4"/>
+                    <ellipse cx="98" cy="28" rx="14" ry="5" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+                </svg>`
+            },
+            {
+                color: 'pembe',
+                symbol: 'kare',
+                word: 'TÜNEL',
+                scrambled: ['N', 'L', 'Ü', 'E', 'T'],
+                svg: `<svg viewBox="0 0 220 160" class="w-60 h-44 sm:w-72 sm:h-52 mx-auto">
+                    <!-- Dağ / Tepe -->
+                    <path d="M16 138 Q62 22 110 22 Q158 22 204 138 Z" fill="#22c55e" stroke="#15803d" stroke-width="4"/>
+                    <!-- Tünel Kemeri -->
+                    <path d="M68 138 L68 92 A42 42 0 0 1 152 92 L152 138 Z" fill="#1e293b" stroke="#64748b" stroke-width="8"/>
+                    <!-- İç Yol ve Şeritler -->
+                    <polygon points="84,138 100,96 120,96 136,138" fill="#475569"/>
+                    <line x1="110" y1="102" x2="110" y2="112" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="110" y1="120" x2="110" y2="132" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                color: 'yesil',
+                symbol: 'daire',
+                word: 'KÜREK',
+                scrambled: ['R', 'K', 'E', 'Ü', 'K'],
+                svg: `<svg viewBox="0 0 220 160" class="w-60 h-44 sm:w-72 sm:h-52 mx-auto">
+                    <g transform="rotate(35 110 80)">
+                        <!-- Tutma Sapı (D-tutamak) -->
+                        <rect x="96" y="10" width="28" height="18" rx="6" fill="none" stroke="#ef4444" stroke-width="6"/>
+                        <!-- Ahşap Gövde -->
+                        <rect x="105" y="28" width="10" height="68" rx="4" fill="#d97706" stroke="#92400e" stroke-width="2.5"/>
+                        <!-- Metal Kürek Ağzı -->
+                        <path d="M84 92 L136 92 L132 132 Q110 150 88 132 Z" fill="#94a3b8" stroke="#475569" stroke-width="4" stroke-linejoin="round"/>
+                        <line x1="110" y1="94" x2="110" y2="124" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+                </svg>`
+            },
+            {
+                color: 'pembe',
+                symbol: 'kalp',
+                word: 'TÜRK',
+                scrambled: ['R', 'Ü', 'K', 'T'],
+                svg: `<svg viewBox="0 0 220 160" class="w-60 h-44 sm:w-72 sm:h-52 mx-auto">
+                    <!-- Bayrak Direği -->
+                    <rect x="34" y="16" width="8" height="130" rx="4" fill="#94a3b8"/>
+                    <circle cx="38" cy="14" r="7" fill="#facc15"/>
+                    <!-- Türk Bayrağı -->
+                    <rect x="42" y="22" width="146" height="94" rx="8" fill="#e11d48" stroke="#be123c" stroke-width="3"/>
+                    <!-- Ay -->
+                    <circle cx="98" cy="69" r="24" fill="#ffffff"/>
+                    <circle cx="105" cy="69" r="19" fill="#e11d48"/>
+                    <!-- Yıldız -->
+                    <polygon points="134,56 138,66 149,66 140,72 143,82 134,76 125,82 128,72 119,66 130,66" fill="#ffffff"/>
+                </svg>`
+            },
+            {
+                color: 'yesil',
+                symbol: 'ucgen',
+                word: 'KÜL',
+                scrambled: ['L', 'Ü', 'K'],
+                svg: `<svg viewBox="0 0 220 160" class="w-60 h-44 sm:w-72 sm:h-52 mx-auto">
+                    <!-- Gri Kül Yığını ve Sönmüş Közler -->
+                    <path d="M28 128 Q68 66 110 72 Q154 66 192 128 Z" fill="#94a3b8" stroke="#64748b" stroke-width="4"/>
+                    <path d="M50 128 Q84 86 115 92 Q146 88 172 128 Z" fill="#cbd5e1"/>
+                    <circle cx="88" cy="108" r="6" fill="#475569"/>
+                    <circle cx="128" cy="112" r="7" fill="#475569"/>
+                    <circle cx="108" cy="95" r="4.5" fill="#f97316"/>
+                    <!-- Hafif Duman Kıvrımları -->
+                    <path d="M88 56 Q80 40 92 26 M112 50 Q120 34 108 20 M134 58 Q142 42 130 28" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                </svg>`
+            }
+        ];
+
+        // ==========================================
+        // 3. OYUN DURUMU VE SÜRÜKLE-BIRAK / DOKUNMA MANTIĞI
+        // ==========================================
+        let currentIdx = 0;
+        let stepPhase = 'surprise'; // 'surprise' | 'invite' | 'task' | 'read-together' | 'finished'
+        // placedSlots: dizi uzunluğu kelime uzunluğu kadar; her eleman { poolIndex, char } veya null
+        let placedSlots = [];
+        let isLocked = false;
+        let draggedPoolIndex = null;
+        let hoppingColor = null;
+        let completedSet = new Set();
+
+        const container = document.getElementById('game-container');
+        const animalTrack = document.getElementById('animal-track');
+        const stageCounter = document.getElementById('stage-counter');
+        const progressDots = document.getElementById('progress-dots');
+        const feedbackBanner = document.getElementById('feedback-banner');
+        const feedbackContent = document.getElementById('feedback-content');
+
+        // ==========================================
+        // 3B. ÇİZİMLİ DOĞA YOLU VE PEMBE & YEŞİL TAVŞANLAR
+        // ==========================================
+        function getBunnySvg(x, y, bodyColor, earInnerColor, eyeColor, hopClass) {
+            return `
+                <g transform="translate(${x}, ${y})">
+                    <g class="${hopClass}">
+                        <!-- Kuyruk -->
+                        <circle cx="-17" cy="-15" r="7.5" fill="#ffffff" stroke="${eyeColor}" stroke-width="2"/>
+                        <!-- Arka Ayak -->
+                        <ellipse cx="-6" cy="-4" rx="10" ry="5.5" fill="${bodyColor}" stroke="${eyeColor}" stroke-width="2.2"/>
+                        <!-- Gövde -->
+                        <ellipse cx="0" cy="-21" rx="16" ry="19" fill="${bodyColor}" stroke="${eyeColor}" stroke-width="2.2"/>
+                        <ellipse cx="3" cy="-20" rx="9" ry="12" fill="#ffffff" opacity="0.85"/>
+                        <!-- Ön Pati -->
+                        <ellipse cx="12" cy="-17" rx="6.5" ry="4.5" fill="${bodyColor}" stroke="${eyeColor}" stroke-width="2"/>
+                        <!-- Kulaklar -->
+                        <g transform="rotate(-12 0 -40)">
+                            <ellipse cx="-5" cy="-60" rx="6" ry="18" fill="${bodyColor}" stroke="${eyeColor}" stroke-width="2.2"/>
+                            <ellipse cx="-5" cy="-60" rx="2.8" ry="12" fill="${earInnerColor}"/>
+                        </g>
+                        <g transform="rotate(12 4 -40)">
+                            <ellipse cx="6" cy="-59" rx="6" ry="18" fill="${bodyColor}" stroke="${eyeColor}" stroke-width="2.2"/>
+                            <ellipse cx="6" cy="-59" rx="2.8" ry="12" fill="${earInnerColor}"/>
+                        </g>
+                        <!-- Kafa -->
+                        <circle cx="4" cy="-40" r="15" fill="${bodyColor}" stroke="${eyeColor}" stroke-width="2.2"/>
+                        <!-- Göz -->
+                        <circle cx="11" cy="-43" r="3" fill="#0f172a"/>
+                        <circle cx="12" cy="-44" r="1" fill="#ffffff"/>
+                        <!-- Yanak ve Burun -->
+                        <circle cx="11" cy="-36" r="3.2" fill="#ffffff" opacity="0.75"/>
+                        <polygon points="17,-39 21,-37 17,-35" fill="#0f172a"/>
+                    </g>
+                </g>
+            `;
+        }
+
+        function renderAnimalTrack() {
+            if (!animalTrack) return;
+
+            let pembeSteps = 0;
+            let yesilSteps = 0;
+            for (let i = 0; i < WORDS_DATA.length; i++) {
+                if (completedSet.has(i) || i < currentIdx || stepPhase === 'finished') {
+                    if (WORDS_DATA[i].color === 'pembe') pembeSteps++;
+                    if (WORDS_DATA[i].color === 'yesil') yesilSteps++;
+                }
+            }
+
+            const startX = 65;
+            const endX = 900;
+            const stepGap = (endX - startX) / 5;
+
+            let stonesSvg = '';
+            for (let i = 0; i < 5; i++) {
+                const cx = startX + (i + 0.5) * stepGap;
+                const cy = 98;
+                const pembePassed = pembeSteps > i;
+                const yesilPassed = yesilSteps > i;
+
+                stonesSvg += `
+                    <g>
+                        <ellipse cx="${cx}" cy="${cy - 11}" rx="34" ry="8" fill="${pembePassed ? '#f9a8d4' : '#f1f5f9'}" stroke="${pembePassed ? '#db2777' : '#cbd5e1'}" stroke-width="2.5"/>
+                        <ellipse cx="${cx}" cy="${cy + 7}" rx="34" ry="8" fill="${yesilPassed ? '#86efac' : '#f1f5f9'}" stroke="${yesilPassed ? '#16a34a' : '#cbd5e1'}" stroke-width="2.5"/>
+                        <text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="11" font-weight="900" fill="#334155" font-family="Fredoka, sans-serif">${i + 1}</text>
+                    </g>
+                `;
+            }
+
+            const pembeX = pembeSteps === 0 ? startX : (pembeSteps === 5 ? endX - 18 : startX + (pembeSteps - 0.5) * stepGap);
+            const pembeY = 88;
+            const yesilX = yesilSteps === 0 ? startX + 16 : (yesilSteps === 5 ? endX + 12 : startX + (yesilSteps - 0.5) * stepGap + 12);
+            const yesilY = 108;
+
+            const pembeHop = hoppingColor === 'pembe' ? 'animate-bunny-hop' : 'animate-bunny-idle';
+            const yesilHop = hoppingColor === 'yesil' ? 'animate-bunny-hop' : 'animate-bunny-idle';
+
+            animalTrack.innerHTML = `
+                <svg viewBox="0 0 1000 138" class="w-full h-24 sm:h-28 block">
+                    <circle cx="945" cy="24" r="16" fill="#fde047" stroke="#facc15" stroke-width="3"/>
+                    <g fill="#ffffff" opacity="0.9">
+                        <circle cx="130" cy="24" r="12"/><circle cx="145" cy="20" r="15"/><circle cx="162" cy="24" r="12"/>
+                        <circle cx="480" cy="20" r="11"/><circle cx="496" cy="17" r="14"/><circle cx="512" cy="21" r="11"/>
+                        <circle cx="740" cy="25" r="11"/><circle cx="755" cy="21" r="14"/><circle cx="770" cy="25" r="11"/>
+                    </g>
+                    <path d="M0 95 Q160 52 340 92 Q540 48 750 90 Q880 60 1000 88 L1000 138 L0 138 Z" fill="#bbf7d0"/>
+                    <g>
+                        <rect x="26" y="64" width="10" height="28" rx="3" fill="#92400e"/>
+                        <circle cx="31" cy="54" r="18" fill="#22c55e"/>
+                        <circle cx="21" cy="60" r="13" fill="#16a34a"/>
+                        <circle cx="41" cy="60" r="13" fill="#4ade80"/>
+                        <rect x="385" y="68" width="8" height="22" rx="3" fill="#92400e"/>
+                        <circle cx="389" cy="58" r="15" fill="#4ade80"/>
+                        <circle cx="380" cy="63" r="11" fill="#22c55e"/>
+                        <circle cx="815" cy="82" r="14" fill="#22c55e"/>
+                        <circle cx="830" cy="80" r="16" fill="#4ade80"/>
+                        <circle cx="844" cy="83" r="12" fill="#16a34a"/>
+                    </g>
+                    <path d="M0 84 Q250 80 500 84 Q750 88 1000 82 L1000 138 L0 138 Z" fill="#4ade80"/>
+                    <path d="M0 112 Q300 108 600 114 Q820 118 1000 111 L1000 138 L0 138 Z" fill="#22c55e"/>
+                    <path d="M45 96 L925 96" fill="none" stroke="#fef3c7" stroke-width="34" stroke-linecap="round" opacity="0.8"/>
+                    <g>
+                        <circle cx="195" cy="120" r="5" fill="#f43f5e"/><circle cx="195" cy="120" r="2" fill="#fde047"/>
+                        <circle cx="445" cy="122" r="5" fill="#ec4899"/><circle cx="445" cy="122" r="2" fill="#fde047"/>
+                        <circle cx="675" cy="121" r="5" fill="#f97316"/><circle cx="675" cy="121" r="2" fill="#ffffff"/>
+                    </g>
+                    ${stonesSvg}
+                    <g transform="translate(882, 26)">
+                        <rect x="64" y="10" width="12" height="22" rx="2" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+                        <rect x="16" y="36" width="68" height="46" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                        <polygon points="8,38 50,8 92,38" fill="#ef4444" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M38 82 L38 58 A12 12 0 0 1 62 58 L62 82 Z" fill="#92400e" stroke="#78350f" stroke-width="2.5"/>
+                        <circle cx="56" cy="70" r="2" fill="#fde047"/>
+                        <rect x="23" y="48" width="12" height="12" rx="2" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+                        <rect x="65" y="48" width="12" height="12" rx="2" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+                        <polygon points="46,24 54,24 50,33" fill="#f97316"/>
+                        <path d="M48 24 L46 19 M50 24 L50 18 M52 24 L54 19" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                    ${getBunnySvg(pembeX, pembeY, '#f472b6', '#fbcfe8', '#be185d', pembeHop)}
+                    ${getBunnySvg(yesilX, yesilY, '#34d399', '#a7f3d0', '#047857', yesilHop)}
+                </svg>
+            `;
+            hoppingColor = null;
+        }
+
+        // Kart renk paleti (her harfe canlı renk)
+        const CARD_STYLES = [
+            'bg-amber-50 border-amber-400 text-amber-900 hover:bg-amber-100',
+            'bg-sky-50 border-sky-400 text-sky-900 hover:bg-sky-100',
+            'bg-emerald-50 border-emerald-400 text-emerald-900 hover:bg-emerald-100',
+            'bg-pink-50 border-pink-400 text-pink-900 hover:bg-pink-100',
+            'bg-violet-50 border-violet-400 text-violet-900 hover:bg-violet-100'
+        ];
+
+        function initStage(idx, hopColor = null) {
+            currentIdx = idx;
+            stepPhase = 'surprise';
+            isLocked = false;
+            draggedPoolIndex = null;
+            hoppingColor = hopColor;
+            const targetLen = WORDS_DATA[currentIdx].word.length;
+            placedSlots = Array(targetLen).fill(null);
+            renderProgressDots();
+            render();
+        }
+
+        function openSurpriseBox() {
+            playBoxPopSound();
+            triggerConfetti();
+            stepPhase = 'invite';
+            render();
+        }
+
+        function startTask() {
+            playClickSound();
+            stepPhase = 'task';
+            render();
+        }
+
+        function renderProgressDots() {
+            stageCounter.textContent = `${currentIdx + 1} / ${WORDS_DATA.length}`;
+            progressDots.innerHTML = WORDS_DATA.map((_, i) => {
+                if (completedSet.has(i) || i < currentIdx || stepPhase === 'finished') {
+                    return `<span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-500 inline-block"></span>`;
+                }
+                if (i === currentIdx) {
+                    return `<span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-amber-400 ring-2 ring-amber-500 inline-block"></span>`;
+                }
+                return `<span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-200 inline-block"></span>`;
+            }).join('');
+        }
+
+        let feedbackTimer;
+        function showFeedback(text, bgClass, icon) {
+            clearTimeout(feedbackTimer);
+            feedbackContent.className = `px-8 py-4 rounded-3xl shadow-2xl text-2xl sm:text-4xl font-extrabold text-white flex items-center gap-3 ${bgClass}`;
+            feedbackContent.innerHTML = `<span>${icon}</span><span>${text}</span>`;
+            feedbackBanner.classList.remove('opacity-0', 'translate-y-6');
+            feedbackBanner.classList.add('opacity-100', 'translate-y-0');
+
+            feedbackTimer = setTimeout(() => {
+                feedbackBanner.classList.remove('opacity-100', 'translate-y-0');
+                feedbackBanner.classList.add('opacity-0', 'translate-y-6');
+            }, 1400);
+        }
+
+        function triggerConfetti() {
+            try {
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 80,
+                        spread: 75,
+                        origin: { y: 0.6 }
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // Harfe dokununca ilk boş kutuya yerleştir
+        function handlePoolClick(poolIndex) {
+            if (isLocked) return;
+            if (placedSlots.some(s => s && s.poolIndex === poolIndex)) return;
+
+            const emptySlotIdx = placedSlots.findIndex(s => s === null);
+            if (emptySlotIdx === -1) return;
+
+            placeLetterInSlot(poolIndex, emptySlotIdx);
+        }
+
+        // Yerleştirilmiş kutuya dokununca harfi geri havuza gönder
+        function handleSlotClick(slotIndex) {
+            if (isLocked) return;
+            if (placedSlots[slotIndex] !== null) {
+                playClickSound();
+                placedSlots[slotIndex] = null;
+                render();
+            }
+        }
+
+        // Sürükle-Bırak Olayları
+        function onDragStart(e, poolIndex) {
+            if (isLocked) {
+                e.preventDefault();
+                return;
+            }
+            draggedPoolIndex = poolIndex;
+            e.dataTransfer.setData('text/plain', String(poolIndex));
+        }
+
+        function onDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function onDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function onDropOnSlot(e, slotIndex) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            if (isLocked) return;
+
+            const raw = e.dataTransfer.getData('text/plain');
+            const poolIndex = raw !== '' ? parseInt(raw, 10) : draggedPoolIndex;
+            if (poolIndex === null || isNaN(poolIndex)) return;
+
+            // Eğer aynı harf başka bir kutudaysa önce onu kaldır
+            const existingIdx = placedSlots.findIndex(s => s && s.poolIndex === poolIndex);
+            if (existingIdx !== -1) {
+                placedSlots[existingIdx] = null;
+            }
+
+            placeLetterInSlot(poolIndex, slotIndex);
+            draggedPoolIndex = null;
+        }
+
+        function placeLetterInSlot(poolIndex, slotIndex) {
+            playClickSound();
+            const item = WORDS_DATA[currentIdx];
+            placedSlots[slotIndex] = {
+                poolIndex,
+                char: item.scrambled[poolIndex]
+            };
+            render();
+            checkCompletion();
+        }
+
+        function clearAllSlots() {
+            if (isLocked) return;
+            playClickSound();
+            placedSlots = Array(WORDS_DATA[currentIdx].word.length).fill(null);
+            render();
+        }
+
+        function checkCompletion() {
+            if (placedSlots.some(s => s === null)) return;
+
+            const formedWord = placedSlots.map(s => s.char).join('');
+            const targetWord = WORDS_DATA[currentIdx].word;
+
+            if (formedWord === targetWord) {
+                isLocked = true;
+                playSuccessSound();
+                triggerConfetti();
+                showFeedback('Harika! Doğru!', 'bg-emerald-500', '🌟');
+
+                completedSet.add(currentIdx);
+                renderProgressDots();
+
+                setTimeout(() => {
+                    isLocked = false;
+                    stepPhase = 'read-together';
+                    render();
+                }, 1100);
+            } else {
+                isLocked = true;
+                playErrorSound();
+                showFeedback('Tekrar Dene!', 'bg-rose-500', '🔄');
+
+                const slotsRow = document.getElementById('slots-row');
+                if (slotsRow) {
+                    slotsRow.classList.add('animate-shake');
+                }
+
+                setTimeout(() => {
+                    placedSlots = Array(targetWord.length).fill(null);
+                    isLocked = false;
+                    render();
+                }, 900);
+            }
+        }
+
+        function goPrevStage() {
+            playClickSound();
+            if (currentIdx > 0) {
+                initStage(currentIdx - 1, null);
+            }
+        }
+
+        function goNextStage() {
+            playClickSound();
+            const finishedColor = WORDS_DATA[currentIdx].color;
+            if (currentIdx < WORDS_DATA.length - 1) {
+                initStage(currentIdx + 1, finishedColor);
+            } else {
+                stepPhase = 'finished';
+                hoppingColor = finishedColor;
+                renderProgressDots();
+                render();
+            }
+        }
+
+        function finishGameNow() {
+            playClickSound();
+            stepPhase = 'finished';
+            renderProgressDots();
+            render();
+        }
+
+        function restartAll() {
+            playClickSound();
+            completedSet.clear();
+            initStage(0, null);
+        }
+
+        // ==========================================
+        // 4. EKRAN ÇİZİMİ
+        // ==========================================
+        function render() {
+            const item = WORDS_DATA[currentIdx];
+            const colorObj = COLORS[item.color];
+            const symObj = SYMBOLS[item.symbol];
+            renderAnimalTrack();
+
+            // --- EKRAN 1: SÜRPRİZ KUTU ---
+            if (stepPhase === 'surprise') {
+                container.innerHTML = `
+                    <div class="w-full max-w-3xl bg-white rounded-3xl shadow-xl border-4 border-amber-300 p-8 sm:p-12 text-center animate-pop-reveal">
+                        <button onclick="openSurpriseBox()" class="group mx-auto block focus:outline-none cursor-pointer">
+                            <div class="w-60 h-60 sm:w-72 sm:h-72 mx-auto relative flex items-center justify-center animate-wobble-box">
+                                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-2xl">
+                                    <rect x="30" y="75" width="140" height="105" rx="16" fill="#f43f5e"/>
+                                    <rect x="88" y="75" width="24" height="105" fill="#fde047"/>
+                                    <rect x="20" y="50" width="160" height="30" rx="10" fill="#e11d48"/>
+                                    <rect x="88" y="50" width="24" height="30" fill="#facc15"/>
+                                    <path d="M100 50 C70 15 45 35 85 50" fill="none" stroke="#fde047" stroke-width="12" stroke-linecap="round"/>
+                                    <path d="M100 50 C130 15 155 35 115 50" fill="none" stroke="#fde047" stroke-width="12" stroke-linecap="round"/>
+                                    <circle cx="100" cy="128" r="26" fill="#ffffff"/>
+                                    <text x="100" y="139" text-anchor="middle" font-size="36" font-weight="900" fill="#e11d48" font-family="Fredoka, sans-serif">?</text>
+                                </svg>
+                            </div>
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // --- EKRAN 2: ÖĞRENCİ KARTI (PEMBE / YEŞİL + SEMBOL) ---
+            if (stepPhase === 'invite') {
+                container.innerHTML = `
+                    <div class="w-full max-w-3xl bg-white rounded-3xl shadow-xl border-4 ${colorObj.border} p-7 sm:p-10 text-center animate-pop-reveal">
+                        <div class="${colorObj.lightBg} border-4 ${colorObj.border} rounded-3xl p-7 sm:p-9 max-w-md mx-auto mb-7 flex flex-col items-center justify-center shadow-md">
+                            ${symObj.svg(colorObj.hex, "w-40 h-40 sm:w-48 sm:h-48")}
+                            <span class="mt-4 text-4xl sm:text-5xl font-extrabold ${colorObj.text} tracking-wide">
+                                ${colorObj.name} ${symObj.name}
+                            </span>
+                        </div>
+                        <button onclick="startTask()" class="letter-card bg-emerald-500 hover:bg-emerald-600 text-white text-4xl sm:text-5xl font-bold py-5 px-16 rounded-3xl cursor-pointer">
+                            ▶
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // --- EKRAN 2B: SINIFÇA HEP BİRLİKTE OKUMA ADIMI (Yönergesiz) ---
+            if (stepPhase === 'read-together') {
+                container.innerHTML = `
+                    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border-4 border-emerald-400 p-6 sm:p-10 text-center animate-pop-reveal">
+                        <div class="flex items-center justify-center gap-4 text-5xl sm:text-6xl mb-4">
+                            <span>👧👦</span>
+                            <span>🗣️</span>
+                            <span>👧👦</span>
+                        </div>
+
+                        <div class="w-full max-w-md mx-auto bg-gradient-to-b from-sky-50 to-white border-4 border-sky-200 rounded-3xl p-4 mb-5 shadow-inner flex items-center justify-center">
+                            ${item.svg}
+                        </div>
+
+                        <div class="mb-7">
+                            <div class="bg-amber-100 border-4 border-amber-400 rounded-3xl py-5 px-12 sm:py-7 sm:px-20 inline-block shadow-md">
+                                <span class="text-6xl sm:text-8xl font-extrabold text-slate-900 tracking-widest">${item.word}</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <button onclick="goNextStage()" class="letter-card bg-emerald-500 hover:bg-emerald-600 text-white text-4xl sm:text-5xl font-extrabold py-5 px-16 rounded-3xl cursor-pointer inline-flex items-center justify-center">
+                                <span>${currentIdx < WORDS_DATA.length - 1 ? '➔' : '🏆'}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // --- EKRAN 3: FİNAL KUTLAMASI ---
+            if (stepPhase === 'finished') {
+                triggerConfetti();
+                setTimeout(triggerConfetti, 500);
+                container.innerHTML = `
+                    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border-4 border-amber-400 p-8 sm:p-12 text-center animate-pop-reveal">
+                        <div class="text-8xl sm:text-9xl mb-4">🐰🏡🎊</div>
+                        <h2 class="text-4xl sm:text-5xl font-extrabold text-emerald-600 mb-6">Tebrikler!</h2>
+                        <div class="grid grid-cols-2 gap-5 max-w-md mx-auto mb-8">
+                            <div class="bg-pink-50 border-4 border-pink-500 rounded-3xl p-5 flex flex-col items-center justify-center shadow">
+                                <span class="w-11 h-11 rounded-full bg-pink-500 text-white font-extrabold flex items-center justify-center text-2xl mb-2">✓</span>
+                                <span class="font-extrabold text-2xl text-pink-700">PEMBE</span>
+                            </div>
+                            <div class="bg-emerald-50 border-4 border-emerald-500 rounded-3xl p-5 flex flex-col items-center justify-center shadow">
+                                <span class="w-11 h-11 rounded-full bg-emerald-500 text-white font-extrabold flex items-center justify-center text-2xl mb-2">✓</span>
+                                <span class="font-extrabold text-2xl text-emerald-700">YEŞİL</span>
+                            </div>
+                        </div>
+                        <button onclick="restartAll()" class="letter-card bg-emerald-500 hover:bg-emerald-600 text-white text-3xl sm:text-4xl font-extrabold py-5 px-14 rounded-3xl cursor-pointer">
+                            🔄 Yeniden Oyna
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // --- EKRAN 4: KELİME TAHMİN VE HARF SIRALAMA GÖREVİ ---
+            const hasAnyPlaced = placedSlots.some(s => s !== null);
+
+            container.innerHTML = `
+                <div class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border-4 ${colorObj.border} p-4 sm:p-7 flex flex-col items-center animate-pop-reveal">
+                    
+                    <!-- Sol Üstte Öğrenci Kartı Rozeti -->
+                    <div class="w-full flex items-center justify-start mb-2">
+                        <div class="inline-flex items-center gap-2 ${colorObj.lightBg} border-2 ${colorObj.border} px-3.5 py-1.5 rounded-2xl">
+                            ${symObj.svg(colorObj.hex, "w-7 h-7")}
+                            <span class="text-base sm:text-lg font-extrabold ${colorObj.text}">${colorObj.name} ${symObj.name}</span>
+                        </div>
+                    </div>
+
+                    <!-- 1. ÜST KISIM: YALNIZCA BÜYÜK VE ANLAŞILIR GÖRSEL -->
+                    <div class="w-full max-w-md bg-gradient-to-b from-sky-50 to-white border-4 border-sky-200 rounded-3xl p-3 sm:p-5 mb-5 shadow-inner flex items-center justify-center">
+                        ${item.svg}
+                    </div>
+
+                    <!-- 2. ORTA KISIM: HARF YERLEŞTİRME KUTULARI -->
+                    <div id="slots-row" class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mb-5">
+                        ${placedSlots.map((slotItem, slotIdx) => {
+                            if (slotItem) {
+                                return `
+                                    <button onclick="handleSlotClick(${slotIdx})"
+                                        ondragover="onDragOver(event)"
+                                        ondragleave="onDragLeave(event)"
+                                        ondrop="onDropOnSlot(event, ${slotIdx})"
+                                        class="slot-box letter-card w-20 h-24 sm:w-28 sm:h-32 rounded-3xl border-4 border-emerald-500 bg-emerald-50 text-emerald-800 flex items-center justify-center text-5xl sm:text-7xl font-extrabold cursor-pointer">
+                                        ${slotItem.char}
+                                    </button>
+                                `;
+                            }
+                            return `
+                                <div ondragover="onDragOver(event)"
+                                    ondragleave="onDragLeave(event)"
+                                    ondrop="onDropOnSlot(event, ${slotIdx})"
+                                    class="slot-box w-20 h-24 sm:w-28 sm:h-32 rounded-3xl border-4 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-4xl sm:text-5xl font-extrabold text-slate-300">
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- 3. ALT KISIM: KARIŞIK HARF KARTLARI (DOKUN VE SÜRÜKLE) -->
+                    <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                        ${item.scrambled.map((char, poolIdx) => {
+                            const isUsed = placedSlots.some(s => s && s.poolIndex === poolIdx);
+                            const colorStyle = CARD_STYLES[poolIdx % CARD_STYLES.length];
+                            return `
+                                <button ${isUsed ? 'disabled' : 'draggable="true"'}
+                                    onclick="handlePoolClick(${poolIdx})"
+                                    ondragstart="onDragStart(event, ${poolIdx})"
+                                    class="letter-card w-20 h-24 sm:w-28 sm:h-32 rounded-3xl border-4 text-5xl sm:text-7xl font-extrabold flex items-center justify-center
+                                    ${isUsed
+                                        ? 'bg-slate-100 border-slate-200 text-slate-300 opacity-35 cursor-not-allowed shadow-none'
+                                        : `${colorStyle} cursor-pointer`}">
+                                    ${char}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Temizle Butonu (Sadece harf seçildiğinde görünür) -->
+                    <div class="h-12 mt-4 flex items-center justify-center">
+                        ${hasAnyPlaced && !isLocked ? `
+                            <button onclick="clearAllSlots()" class="bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-700 font-extrabold px-6 py-2 rounded-2xl text-xl flex items-center gap-2 transition cursor-pointer">
+                                <span>↺</span><span>Temizle</span>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Başlangıç
+        window.onload = function() {
+            initStage(0);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="tr">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Onluk ve Birlik Roketi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#bfe6ff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{font-family:"Nunito","Trebuchet MS",Arial,sans-serif;color:#4a2c6d}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;overflow:hidden;background:linear-gradient(180deg,#8fd8ff 0%,#c7ecff 55%,#fff3d6 100%)}
+.deco{position:absolute;pointer-events:none}
+.cloud{position:absolute;background:#fff;border-radius:60px;opacity:.95}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:55%;height:150%;left:18%;top:-70%}
+.cloud::after{width:40%;height:120%;left:55%;top:-50%}
+.planet{position:absolute;left:1196px;top:628px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe0ef,#ff9cc2 70%);box-shadow:inset -10px -12px 0 rgba(0,0,0,.05)}
+
+#panel{position:absolute;left:40px;top:40px;width:840px;height:480px;border-radius:40px;background-color:rgba(255,255,255,.85);background-image:radial-gradient(rgba(124,92,230,.09) 2px,transparent 2.5px);background-size:28px 28px;box-shadow:0 8px 0 rgba(255,255,255,.6),0 0 0 6px rgba(255,255,255,.5)}
+.zone{position:absolute;top:60px;height:330px}
+#tens{left:30px;width:380px}
+#loose{left:430px;width:380px}
+.label{position:absolute;top:404px;width:380px;text-align:center;font-size:24px;font-weight:900;color:#8a6bd6}
+#helpers{position:absolute;left:30px;top:12px;width:380px;height:50px;display:flex;justify-content:center;align-items:center;gap:18px;opacity:0;transition:opacity .3s}
+#helpers.on{opacity:1}
+#helpers svg{width:34px;height:46px;color:#ffb86b;animation:bob .6s ease-in-out infinite alternate}
+#helpers svg:nth-child(2){animation-delay:.15s}
+#helpers svg:nth-child(3){animation-delay:.3s}
+@keyframes bob{to{transform:translateY(-7px)}}
+
+/* Onluk: on bölmeli dikdörtgen çubuk */
+.bar{position:absolute;top:0;width:72px;height:320px;border-radius:22px;overflow:hidden;background:#ffd9e4;box-shadow:0 0 0 4px #ff8fab;cursor:pointer}
+.seg{position:absolute;left:0;right:0;height:32px;background:#ffd9e4;border-bottom:3px solid #ff8fab}
+.seg:nth-child(even){background:#ffc4d6}
+.seg:last-of-type{border-bottom:none}
+.bar .face{position:absolute;left:0;right:0;top:4px;height:24px;z-index:2}
+.bar .face svg{width:100%;height:100%}
+
+/* Birlik: küp */
+.cube{position:absolute;width:46px;height:46px;border-radius:15px;border:4px solid #5aa9e6;background:linear-gradient(160deg,#dff3ff,#8fd0ff);box-shadow:inset -4px -5px 0 rgba(90,169,230,.25);cursor:pointer}
+.cube .face{position:absolute;left:0;top:8px;width:100%;height:26px}
+.cube .face svg{width:100%;height:100%}
+
+.bump{animation:bump .35s ease-out}
+@keyframes bump{40%{transform:scale(1.1)}}
+.glow{animation:glow 1.6s ease-in-out 2}
+@keyframes glow{50%{filter:drop-shadow(0 0 14px #ffd44d) brightness(1.1)}}
+
+#options{position:absolute;left:40px;top:550px;width:840px;height:110px;display:flex;justify-content:center;align-items:center;gap:26px}
+.opt{width:160px;height:100px;border-radius:30px;background:#fff;border:6px solid #ffd27a;font:900 54px/1 Nunito,Arial,sans-serif;color:#4a2c6d;cursor:pointer;box-shadow:0 6px 0 #e8b861}
+.opt:hover{background:#fff8e6}
+.opt.sel{background:#ffe08a;border-color:#ff7a45;box-shadow:0 6px 0 #d9552a}
+.opt.shake{animation:shake .55s}
+.opt.nudge{animation:nudge .5s}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-8px) rotate(-3deg)}40%{transform:translateX(8px) rotate(3deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes nudge{50%{transform:scale(1.07)}}
+
+/* Roket = ATEŞLE düğmesi */
+#rocket{position:absolute;left:1010px;top:330px;width:150px;height:274px;border:none;background:none;padding:0;cursor:pointer}
+#rocket svg{position:absolute;left:0;top:0;width:150px;height:274px;overflow:visible}
+#rocket .flame{opacity:1;transform-box:view-box;transform-origin:60px 176px;animation:flick .28s ease-in-out infinite alternate}
+
+@keyframes flick{0%{transform:scale(1,1)}100%{transform:scale(.9,1.1)}}
+.pulse-wave{animation:wave .5s ease-in-out;transform-box:view-box;transform-origin:148px 150px}
+@keyframes wave{25%{transform:rotate(-22deg)}75%{transform:rotate(22deg)}}
+#rocket .lbl{position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#ff7a45;color:#fff;font:900 20px/1 Nunito,Arial,sans-serif;letter-spacing:1px;white-space:nowrap;box-shadow:0 4px 0 #c94e1e}
+#pad{position:absolute;left:975px;top:620px;width:220px;height:22px;border-radius:50%;background:#9a7fe0;opacity:.8}
+
+#tour{position:absolute;top:12px;right:16px;padding:6px 16px;border-radius:20px;background:rgba(255,255,255,.95);font-size:18px;font-weight:900;color:#7a5fc4;z-index:5}
+
+#act{position:absolute;left:170px;top:120px;width:500px;height:320px;border-radius:40px;background:#fff;box-shadow:0 10px 0 rgba(124,92,230,.18);opacity:0;pointer-events:none;transform:scale(.92);transition:opacity .35s,transform .35s;z-index:4}
+#act.on{opacity:1;transform:scale(1)}
+#act .icon{position:absolute;left:110px;top:14px;width:280px;height:200px}
+#act .icon svg{width:280px;height:200px;overflow:visible}
+#act .counter{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:20px}
+.num{width:64px;height:64px;border-radius:50%;background:#fff3d6;border:5px solid #ffc46b;font:900 32px/54px Nunito,Arial,sans-serif;text-align:center;color:#b97418;transition:background .2s}
+.num.done{background:#ff9b57;border-color:#ff7a45;color:#fff}
+.num.hit{animation:hit .35s ease-out}
+@keyframes hit{40%{transform:scale(1.15)}}
+.pulse-hop{animation:hop .5s ease-out}
+@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-44px)}100%{transform:translateY(0)}}
+.pulse-clapL{animation:clapL .4s ease-out}
+.pulse-clapR{animation:clapR .4s ease-out}
+@keyframes clapL{40%{transform:translateX(56px)}}
+@keyframes clapR{40%{transform:translateX(-56px)}}
+.pulse-snap{animation:snap .45s ease-out}
+@keyframes snap{40%{transform:rotate(22deg) scale(1.08)}}
+.spark{opacity:0}
+.pulse-snap .spark{animation:spark .45s ease-out}
+@keyframes spark{40%{opacity:1}100%{opacity:0}}
+#overlay{position:absolute;left:0;top:0;width:1280px;height:720px;background:rgba(191,230,255,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:7}
+#overlay.on{display:flex}
+#overlay .otitle{font:900 44px/1 Nunito,Arial,sans-serif;color:#4a2c6d}
+#overlay .otext{font:800 24px/1.3 Nunito,Arial,sans-serif;color:#7a5fc4}
+#overlay .obtns{display:flex;gap:24px;margin-top:12px}
+#overlay .obtn{height:80px;padding:0 40px;border:none;border-radius:40px;font:900 28px/1 Nunito,Arial,sans-serif;color:#fff;cursor:pointer}
+#overlay .obtn.go{background:#5fbf7a;box-shadow:0 7px 0 #3f9a5c}
+#overlay .obtn.stop{background:#ff7a45;box-shadow:0 7px 0 #c94e1e}
+#panel{transform:scale(1.05);transform-origin:50% 50%}
+#hiddenDefs{position:absolute;width:0;height:0;overflow:hidden}
+</style>
+ </head>
+ <body>
+  <svg id="hiddenDefs" aria-hidden="true">
+   <defs>
+    <symbol id="hand" viewBox="0 0 60 80">
+     <rect x="12" y="34" width="40" height="40" rx="18" fill="#ffb86b" /> <rect x="12" y="6" width="9" height="34" rx="4.5" fill="#ffb86b" /> <rect x="23" y="2" width="9" height="36" rx="4.5" fill="#ffb86b" /> <rect x="34" y="4" width="9" height="34" rx="4.5" fill="#ffb86b" /> <rect x="45" y="12" width="9" height="28" rx="4.5" fill="#ffb86b" /> <rect x="2" y="40" width="14" height="9" rx="4.5" fill="#ffb86b" transform="rotate(-20 9 44)" />
+    </symbol>
+   </defs>
+  </svg>
+  <div id="stage">
+   <div class="cloud deco" style="left:952px;top:58px;width:130px;height:40px"></div>
+   <div class="cloud deco" style="left:1118px;top:330px;width:150px;height:44px"></div>
+   <div class="cloud deco" style="left:52px;top:664px;width:170px;height:44px"></div>
+   <div class="cloud deco" style="left:820px;top:668px;width:120px;height:36px"></div>
+   <svg class="deco" style="left:150px;top:8px" width="22" height="22" viewBox="0 0 24 24">
+    <path d="M12 1 L15 9 L23 9 L17 14 L19 22 L12 17 L5 22 L7 14 L1 9 L9 9Z" fill="#ffd54a" />
+   </svg>
+   <svg class="deco" style="left:430px;top:10px" width="18" height="18" viewBox="0 0 24 24">
+    <path d="M12 1 L15 9 L23 9 L17 14 L19 22 L12 17 L5 22 L7 14 L1 9 L9 9Z" fill="#ffe27a" />
+   </svg>
+   <svg class="deco" style="left:640px;top:6px" width="24" height="24" viewBox="0 0 24 24">
+    <path d="M12 1 L15 9 L23 9 L17 14 L19 22 L12 17 L5 22 L7 14 L1 9 L9 9Z" fill="#ffd54a" />
+   </svg>
+   <svg class="deco" style="left:1010px;top:12px" width="18" height="18" viewBox="0 0 24 24">
+    <path d="M12 1 L15 9 L23 9 L17 14 L19 22 L12 17 L5 22 L7 14 L1 9 L9 9Z" fill="#ffe27a" />
+   </svg>
+   <svg class="deco" style="left:10px;top:300px" width="20" height="20" viewBox="0 0 24 24">
+    <path d="M12 1 L15 9 L23 9 L17 14 L19 22 L12 17 L5 22 L7 14 L1 9 L9 9Z" fill="#ffd54a" />
+   </svg>
+   <svg class="deco" style="left:1250px;top:500px" width="22" height="22" viewBox="0 0 24 24">
+    <path d="M12 1 L15 9 L23 9 L17 14 L19 22 L12 17 L5 22 L7 14 L1 9 L9 9Z" fill="#ffd54a" />
+   </svg>
+   <div class="planet"></div>
+   <div id="panel">
+    <div id="helpers">
+     <svg viewBox="0 0 60 80">
+      <use href="#hand" />
+     </svg>
+     <svg viewBox="0 0 60 80">
+      <use href="#hand" />
+     </svg>
+     <svg viewBox="0 0 60 80">
+      <use href="#hand" />
+     </svg>
+    </div>
+    <div id="tens" class="zone"></div>
+    <div class="label" style="left:30px">Onluk</div>
+    <div id="loose" class="zone"></div>
+    <div class="label" style="left:430px">Birlik</div>
+    <div id="act">
+     <div class="icon" id="icon"></div>
+     <div class="counter" id="counter"></div>
+    </div>
+   </div>
+   <div id="options"></div>
+   <button id="rocket" aria-label="ATEŞLE"> 
+    <svg viewBox="0 0 120 220" preserveAspectRatio="xMidYMid meet">
+     <g class="flame">
+      <path d="M46 176 C36 186 38 204 60 216 C82 204 84 186 74 176 Z" fill="#ffd36b" stroke="#4a2c6d" stroke-width="3" stroke-linejoin="round" /><path d="M54 178 C50 188 52 198 60 204 C68 198 70 188 66 178 Z" fill="#fff3b0" />
+     </g>
+     <path d="M26 120 L4 160 L26 168Z" fill="#ff7a45" stroke="#4a2c6d" stroke-width="4" stroke-linejoin="round" /> <path d="M94 120 L116 160 L94 168Z" fill="#ff7a45" stroke="#4a2c6d" stroke-width="4" stroke-linejoin="round" /> <path d="M60 4 C92 40 98 110 94 168 L26 168 C22 110 28 40 60 4Z" fill="#ffffff" stroke="#4a2c6d" stroke-width="4" stroke-linejoin="round" /> <circle cx="60" cy="72" r="16" fill="#8fd8ff" stroke="#4a2c6d" stroke-width="4" /> <rect x="42" y="166" width="36" height="10" rx="4" fill="#ff7a45" />
+    </svg> 
+    <span class="lbl">ATEŞLE</span> 
+   </button>
+   <div id="pad"></div>
+   <div id="overlay"></div>
+   <div id="tour">Tur 1 / 30</div>
+  </div>
+  <script>
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+function fit(){
+  const s = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------- Sesler ---------- */
+let AC = null;
+function ac(){
+  if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+  if(AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(f, dur, o = {}){
+  try{
+    const c = ac(), t0 = c.currentTime + (o.at || 0);
+    const osc = c.createOscillator(), g = c.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(f, t0);
+    if(o.end) osc.frequency.exponentialRampToValueAtTime(o.end, t0 + dur);
+    const v = o.vol || .2;
+    g.gain.setValueAtTime(.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + dur + .05);
+  }catch(e){}
+}
+const sfx = {
+  block(){ tone(523,.12,{type:'triangle',vol:.22}); tone(523,.12,{type:'triangle',vol:.22,at:.17}); tone(784,.3,{type:'triangle',vol:.24,at:.34}); },
+  select(){ tone(660,.16,{vol:.12}); },
+  warn(){ tone(392,.4,{vol:.12,end:330}); },
+  drop(){ tone(1500,.25,{vol:.22,end:600}); [523,659,784,1046].forEach((f,i)=>tone(f,.18,{type:'triangle',vol:.14,at:.18+i*.11})); },
+  beat(){ tone(880,.09,{vol:.16,end:600}); },
+  tick(){ tone(1800,.05,{vol:.14,end:900}); }
+};
+
+/* ---------- Yardımcılar ---------- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const TOTAL = 30;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// 10–49 arası, tekrarsız ve art arda aynı onluk grubu gelmeyen 30 tur
+function buildSeq(){
+  const nums = shuffle(Array.from({length:40}, (_,i) => i + 10));
+  const out = []; let last = -1;
+  while(out.length < TOTAL){
+    let i = nums.findIndex(n => (n/10|0) !== last);
+    if(i < 0) i = 0;
+    const n = nums.splice(i,1)[0];
+    out.push(n); last = n/10|0;
+  }
+  return out;
+}
+
+// Doğru sayı + 3 yanıltıcı (basamakları ters, onluk ±1, birlik ±1 vb.)
+function makeOptions(n){
+  const t = n/10|0, o = n%10;
+  const c = new Set();
+  const add = x => { if(x >= 1 && x <= 50 && x !== n) c.add(x); };
+  add(o*10 + t); add(t + o); add(10*(t+1) + o); add(10*(t-1) + o);
+  add(n+1); add(n-1); add(n+10); add(n-10);
+  const pool = shuffle([...c]).slice(0,3);
+  while(pool.length < 3){
+    const x = n + (Math.random() < .5 ? -1 : 1) * (1 + Math.floor(Math.random()*5));
+    if(x >= 1 && x <= 50 && x !== n && !pool.includes(x)) pool.push(x);
+  }
+  return shuffle([n, ...pool]);
+}
+
+// Birlikler: sıralı, en fazla beşli satırlar halinde, ortalanmış
+function placeLoose(o){
+  const S = 46, G = 18, W = 380, H = 330;
+  const rows = o <= 5 ? [o] : [5, o - 5];
+  const totalH = rows.length * S + (rows.length - 1) * G;
+  const pts = [];
+  let y = H/2 - totalH/2;
+  rows.forEach(cnt => {
+    const rowW = cnt * S + (cnt - 1) * G;
+    let x = W/2 - rowW/2;
+    for(let k = 0; k < cnt; k++){ pts.push([x, y]); x += S + G; }
+    y += S + G;
+  });
+  return pts;
+}
+
+/* ---------- Durum ---------- */
+let seq = [], tour = 0, cur = null, busy = false, sel = null;
+const tensEl = $('#tens'), looseEl = $('#loose'), optsEl = $('#options');
+const rocket = $('#rocket'), pad = $('#pad'), tourEl = $('#tour');
+const helpers = $('#helpers'), actEl = $('#act'), iconEl = $('#icon'), counterEl = $('#counter');
+
+function render(){
+  const n = cur.n, t = n/10|0, o = n%10;
+  tensEl.innerHTML = ''; looseEl.innerHTML = ''; optsEl.innerHTML = '';
+  const bw = 72, gap = 20, total = t*bw + (t-1)*gap, x0 = (380 - total)/2;
+  for(let k = 0; k < t; k++){
+    const b = document.createElement('div');
+    b.className = 'bar';
+    b.style.left = (x0 + k*(bw+gap)) + 'px';
+    let segs = '';
+    for(let s = 0; s < 10; s++) segs += `<div class="seg" style="top:${s*32}px"></div>`;
+    b.innerHTML = segs;
+    tensEl.appendChild(b);
+  }
+  placeLoose(o).forEach(([x,y]) => {
+    const c = document.createElement('div');
+    c.className = 'cube';
+    c.style.left = x + 'px'; c.style.top = y + 'px';
+    looseEl.appendChild(c);
+  });
+  makeOptions(n).forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = v; b.dataset.v = v;
+    b.onclick = () => choose(v, b);
+    optsEl.appendChild(b);
+  });
+  tourEl.textContent = `Tur ${tour} / ${TOTAL}`;
+  sel = null; busy = false;
+}
+
+function next(){
+  tour++;
+  if(tour > TOTAL){ seq = buildSeq(); tour = 1; }
+  cur = { n: seq[tour-1] };
+  render();
+}
+
+function clickBlock(e){
+  const el = e.target.closest('.bar, .cube');
+  if(!el) return;
+  sfx.block();
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+}
+tensEl.addEventListener('click', clickBlock);
+looseEl.addEventListener('click', clickBlock);
+
+function choose(v, btn){
+  if(busy) return;
+  sel = v;
+  optsEl.querySelectorAll('.opt').forEach(b => b.classList.toggle('sel', b === btn));
+  sfx.select();
+}
+
+rocket.addEventListener('click', () => {
+  if(busy) return;
+  sfx.tick();
+  ac();
+  if(sel === null){
+    sfx.warn();
+    optsEl.querySelectorAll('.opt').forEach(b => { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); });
+    return;
+  }
+  busy = true;
+  sel === cur.n ? correct() : wrong();
+});
+
+function launch(){
+  rocket.style.opacity = '1';
+  pad.style.opacity = '0';
+  rocket.classList.add('fly');
+  const a = rocket.animate(
+    [{transform:'translate(0px,0px)'},{transform:'translate(0px,-720px)'}],
+    {duration:1600, easing:'linear'}
+  );
+  return a.finished.then(() => {
+    rocket.classList.remove('fly');
+    rocket.style.opacity = '0';
+  });
+}
+
+function returnRocket(){
+  rocket.style.opacity = '1';
+  pad.style.opacity = '1';
+  rocket.animate([{opacity:0},{opacity:1}],{duration:400});
+}
+
+/* Hareketler: alkış, zıplama, parmak şıklatma. Her biri sayılı ve ikonlu. */
+const KANGA = `<svg viewBox="0 0 280 200">
+  <path d="M104 150 C70 168 46 170 40 150 C60 152 84 146 98 136Z" fill="#ffb366"/>
+  <ellipse cx="128" cy="124" rx="50" ry="60" fill="#ffb366"/>
+  <ellipse cx="128" cy="136" rx="26" ry="20" fill="#ffd9a8"/>
+  <ellipse cx="108" cy="176" rx="14" ry="20" fill="#ffb366"/>
+  <ellipse cx="146" cy="176" rx="14" ry="20" fill="#ffb366"/>
+  <ellipse cx="150" cy="56" rx="30" ry="34" fill="#ffb366"/>
+  <ellipse cx="164" cy="22" rx="10" ry="26" fill="#ffb366"/>
+  <ellipse cx="164" cy="22" rx="5" ry="16" fill="#ffd9a8"/>
+  <ellipse cx="142" cy="18" rx="9" ry="24" fill="#ffb366" transform="rotate(-12 142 18)"/>
+  <ellipse cx="142" cy="18" rx="4" ry="15" fill="#ffd9a8" transform="rotate(-12 142 18)"/>
+</svg>`;
+const CLAP = `<svg viewBox="0 0 280 200">
+  <g class="hl"><use href="#hand" x="36" y="36" width="88" height="116" transform="rotate(20 80 94)"/></g>
+  <g transform="translate(280 0) scale(-1 1)"><g class="hr"><use href="#hand" x="36" y="36" width="88" height="116" transform="rotate(20 80 94)"/></g></g>
+  <path class="spark" d="M140 18 L140 4 M118 24 L108 12 M162 24 L172 12" stroke="#ffb86b" stroke-width="6" stroke-linecap="round"/>
+</svg>`;
+const WAVE = `<svg viewBox="0 0 280 200">
+  <g class="hw"><use href="#hand" x="100" y="30" width="96" height="124"/></g>
+  <path class="spark" d="M60 40 L40 28 M220 40 L240 28 M226 100 L252 100" stroke="#ffd54a" stroke-width="7" stroke-linecap="round"/>
+</svg>`;
+const ACTS = [
+  {svg: CLAP, cls: 'pulse-clapL', name: 'clap'},
+  {svg: KANGA, cls: 'pulse-hop', name: 'jump'},
+  {svg: WAVE, cls: 'pulse-wave', name: 'wave'}
+];
+
+function buildAction(act){
+  iconEl.innerHTML = act.svg;
+  counterEl.innerHTML = '';
+}
+
+function showCounter(count){
+  counterEl.innerHTML = '';
+  for(let i = 1; i <= count; i++){
+    const d = document.createElement('div');
+    d.className = 'num'; d.textContent = i;
+    counterEl.appendChild(d);
+  }
+}
+
+// Hareketi bir kez oynatır (sayı yok)
+function play(act){
+  const svg = iconEl.firstElementChild;
+  const targets = act.name === 'clap' ? [svg.querySelector('.hl'), svg.querySelector('.hr')] : act.name === 'wave' ? [svg.querySelector('.hw')] : [svg];
+  targets.forEach(n => n.classList.remove(act.cls)); void svg.getBoundingClientRect();
+  targets.forEach(n => n.classList.add(act.cls));
+}
+
+function beat(i, act){
+  sfx.beat();
+  const num = counterEl.children[i];
+  num.classList.add('done'); num.classList.remove('hit'); void num.offsetWidth; num.classList.add('hit');
+  play(act);
+}
+
+function showCheckpoint(){
+  const ov = $('#overlay');
+  ov.innerHTML = `<div class="otitle">${tour}. tur tamamlandı</div>
+    <div class="otext">Devam etmek mi, yoksa oyunu bitirmek mi istersiniz?</div>
+    <div class="obtns"><button class="obtn go" id="go">Devam Ettir</button><button class="obtn stop" id="stop">Oyunu Bitir</button></div>`;
+  ov.classList.add('on');
+  $('#go').onclick = () => { ov.classList.remove('on'); next(); };
+  $('#stop').onclick = () => {
+    ov.innerHTML = `<div class="otitle">Oyun bitti</div>
+      <div class="otext">Emeğiniz için teşekkürler.</div>
+      <div class="obtns"><button class="obtn go" id="again">Yeniden Başla</button></div>`;
+    $('#again').onclick = () => { ov.classList.remove('on'); seq = buildSeq(); tour = 0; next(); };
+  };
+}
+
+async function correct(){
+  sfx.drop();
+  await launch();                  // roket ekrandan tamamen çıkana kadar bekle
+  await wait(1000);                // kısa bir nefes, sonra hareket
+  const act = ACTS[Math.random()*ACTS.length|0];
+  const count = 2 + (Math.random() < .5 ? 1 : 0);
+  buildAction(act);
+  actEl.classList.add('on');
+  await wait(400);
+  play(act);                       // önce hareketin ne olduğu gösterilir
+  await wait(1200);
+  showCounter(count);              // sonra sayılmaya başlanır
+  for(let i = 0; i < count; i++){
+    await wait(i ? 900 : 500);
+    beat(i, act);
+  }
+  await wait(1300);
+  actEl.classList.remove('on');
+  await wait(400);
+  returnRocket();
+  if(tour % 3 === 0 && tour < TOTAL) showCheckpoint();
+  else next();
+}
+
+function wrong(){
+  sfx.warn();
+  const b = optsEl.querySelector(`.opt[data-v="${sel}"]`);
+  if(b){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+  tensEl.querySelectorAll('.bar').forEach(x => x.classList.add('glow'));
+  setTimeout(() => tensEl.querySelectorAll('.bar').forEach(x => x.classList.remove('glow')), 3300);
+  helpers.classList.add('on');
+  setTimeout(() => helpers.classList.remove('on'), 2000);
+  setTimeout(() => { busy = false; }, 650);
+}
+
+seq = buildSeq();
+tour = 0;
+next();
+</script>
+ </body>
+</html>

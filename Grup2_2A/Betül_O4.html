@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sihirli Orman: Hayvanları Kurtar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400;1,700&family=Quicksand:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Andika', 'Quicksand', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            letter-spacing: 0.015em;
+        }
+
+        h1, h2, h3, button, .font-black, .font-extrabold {
+            font-family: 'Andika', 'Quicksand', sans-serif;
+            font-weight: 700 !important;
+        }
+
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.7)); }
+            50% { transform: scale(1.06); filter: drop-shadow(0 0 18px rgba(250, 204, 21, 1)); }
+        }
+
+        @keyframes wiggleHappy {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-10deg) scale(1.1); }
+            50% { transform: rotate(10deg) scale(1.15); }
+            75% { transform: rotate(-6deg) scale(1.1); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            70% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes rabbitJump {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            35% { transform: translateY(-34px) scaleY(1.08); }
+            55% { transform: translateY(-38px) scaleY(1.05); }
+            85% { transform: translateY(4px) scaleY(0.92); }
+        }
+
+        @keyframes bearSway {
+            0%, 100% { transform: rotate(-12deg) translateX(-6px); }
+            50% { transform: rotate(12deg) translateX(6px); }
+        }
+
+        @keyframes foxSpin {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.12); }
+            100% { transform: rotateY(360deg) scale(1); }
+        }
+
+        @keyframes squirrelWave {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-16px) rotate(-14deg) scale(1.1); }
+            75% { transform: translateY(-16px) rotate(14deg) scale(1.1); }
+        }
+
+        @keyframes partyGroove {
+            0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+            50% { transform: translateY(-20px) rotate(6deg) scale(1.1); }
+        }
+
+        @keyframes doorOpenLeft {
+            0% { transform: translateX(0) scaleX(1); opacity: 1; }
+            100% { transform: translateX(-110%) scaleX(0.3); opacity: 0; }
+        }
+
+        @keyframes doorOpenRight {
+            0% { transform: translateX(0) scaleX(1); opacity: 1; }
+            100% { transform: translateX(110%) scaleX(0.3); opacity: 0; }
+        }
+
+        @keyframes sparkleBurst {
+            0% { transform: scale(0.2) rotate(0deg); opacity: 1; }
+            70% { transform: scale(1.4) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1.8) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-6px); }
+        }
+
+        .anim-float { animation: floatGentle 3.5s ease-in-out infinite; }
+        .anim-glow { animation: pulseGlow 2.2s ease-in-out infinite; }
+        .anim-wiggle { animation: wiggleHappy 1.4s ease-in-out infinite; }
+        .anim-pop { animation: popIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .anim-shake { animation: gentleShake 0.4s ease-in-out; }
+
+        .dance-rabbit { animation: rabbitJump 0.85s ease-in-out infinite; }
+        .dance-bear { animation: bearSway 1.1s ease-in-out infinite; }
+        .dance-fox { animation: foxSpin 1.6s ease-in-out infinite; display: inline-block; }
+        .dance-squirrel { animation: squirrelWave 0.95s ease-in-out infinite; }
+        .dance-party { animation: partyGroove 1s ease-in-out infinite; }
+
+        .door-leaf-left-open { animation: doorOpenLeft 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .door-leaf-right-open { animation: doorOpenRight 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .magic-burst-anim { animation: sparkleBurst 1.3s ease-out forwards; }
+
+        .btn-kid {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            border-bottom-width: 8px;
+        }
+        .btn-kid:hover {
+            transform: translateY(-3px);
+        }
+        .btn-kid:active {
+            transform: translateY(4px);
+            border-bottom-width: 3px;
+        }
+
+        .forest-sky {
+            background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 45%, #fef9c3 85%, #dcfce7 100%);
+        }
+
+        .confetti {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            animation: confettiFall 4s linear infinite;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0.9; }
+        }
+    </style>
+</head>
+<body class="forest-sky w-screen h-screen flex flex-col justify-between relative overflow-hidden">
+
+    <!-- Arka Plan Orman Manzarası -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <svg class="w-full h-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <circle cx="1450" cy="110" r="65" fill="#fde047" opacity="0.9"/>
+            <circle cx="1450" cy="110" r="85" fill="#fef08a" opacity="0.4"/>
+            
+            <g fill="#ffffff" opacity="0.85">
+                <circle cx="220" cy="110" r="40"/><circle cx="260" cy="100" r="50"/><circle cx="310" cy="115" r="38"/>
+                <circle cx="820" cy="85" r="35"/><circle cx="860" cy="75" r="45"/><circle cx="905" cy="90" r="32"/>
+            </g>
+
+            <path d="M0,620 Q350,470 750,600 T1600,560 L1600,900 L0,900 Z" fill="#86efac" opacity="0.7"/>
+            <path d="M0,670 Q480,550 960,660 T1600,620 L1600,900 L0,900 Z" fill="#4ade80" opacity="0.8"/>
+
+            <g transform="translate(30, 380)">
+                <rect x="65" y="180" width="45" height="220" rx="15" fill="#92400e"/>
+                <circle cx="88" cy="140" r="95" fill="#16a34a"/>
+                <circle cx="40" cy="180" r="70" fill="#22c55e"/>
+                <circle cx="135" cy="180" r="70" fill="#15803d"/>
+                <circle cx="88" cy="90" r="65" fill="#4ade80"/>
+            </g>
+
+            <g transform="translate(1400, 360)">
+                <rect x="65" y="190" width="48" height="240" rx="15" fill="#78350f"/>
+                <circle cx="88" cy="145" r="100" fill="#15803d"/>
+                <circle cx="35" cy="190" r="75" fill="#22c55e"/>
+                <circle cx="140" cy="185" r="75" fill="#16a34a"/>
+                <circle cx="88" cy="90" r="70" fill="#4ade80"/>
+            </g>
+
+            <path d="M0,740 Q800,690 1600,740 L1600,900 L0,900 Z" fill="#22c55e"/>
+            <path d="M0,785 Q800,750 1600,785 L1600,900 L0,900 Z" fill="#16a34a"/>
+
+            <g>
+                <circle cx="180" cy="810" r="8" fill="#f472b6"/><circle cx="180" cy="810" r="3" fill="#fef08a"/>
+                <circle cx="450" cy="830" r="9" fill="#fb923c"/><circle cx="450" cy="830" r="3.5" fill="#ffffff"/>
+                <circle cx="1150" cy="825" r="8" fill="#c084fc"/><circle cx="1150" cy="825" r="3" fill="#fef08a"/>
+                <circle cx="1410" cy="805" r="9" fill="#f87171"/><circle cx="1410" cy="805" r="3.5" fill="#fef08a"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Üst Bilgi Çubuğu -->
+    <header id="top-bar" class="relative z-20 w-full px-4 pt-3 pb-1 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="prev-question-btn" onclick="goToPreviousLevel()" class="hidden btn-kid bg-white/95 hover:bg-amber-50 border-4 border-amber-400 text-slate-800 rounded-2xl px-3 py-2 shadow-md text-xl md:text-2xl font-black cursor-pointer" title="Önceki Soru">
+                ⬅️
+            </button>
+            <div class="bg-white/90 backdrop-blur-md border-4 border-emerald-400 rounded-3xl px-4 py-2 shadow-lg flex items-center gap-2.5">
+                <span class="text-2xl md:text-3xl">🌳</span>
+                <span id="level-indicator" class="text-lg md:text-2xl font-black text-emerald-800">1 / 6</span>
+            </div>
+        </div>
+
+        <div class="flex-1 max-w-3xl bg-amber-50/95 backdrop-blur-md border-4 border-amber-400 rounded-3xl px-3 py-2 shadow-lg flex items-center justify-center">
+            <div id="keys-container" class="flex items-center justify-around w-full">
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+            <div id="header-door" class="bg-purple-100/95 border-4 border-purple-400 rounded-3xl px-3 py-1.5 shadow-lg flex items-center gap-2">
+                <span class="text-3xl md:text-4xl">🚪</span>
+                <span id="door-lock-count" class="text-base md:text-lg font-black text-purple-700">6</span>
+            </div>
+            <button id="sound-toggle-btn" onclick="toggleSound()" class="bg-white/90 hover:bg-amber-100 border-4 border-sky-400 rounded-2xl p-2.5 shadow-lg text-2xl transition active:scale-95 cursor-pointer" title="Sesi Aç / Kapat">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- Ana Oyun Alanı -->
+    <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 flex flex-col items-center justify-center overflow-hidden">
+
+        <!-- Giriş Ekranı -->
+        <section id="intro-screen" style="display: flex;" class="w-full max-w-4xl bg-white/95 backdrop-blur-md border-8 border-emerald-400 rounded-[2.5rem] p-6 sm:p-8 md:p-10 shadow-2xl flex-col items-center justify-center text-center anim-pop">
+            <div class="flex flex-wrap justify-center items-center gap-2 sm:gap-4 text-4xl sm:text-5xl md:text-6xl mb-5">
+                <span class="anim-float" style="animation-delay:0.1s">🐰</span>
+                <span class="anim-float" style="animation-delay:0.3s">🦊</span>
+                <span class="anim-float" style="animation-delay:0.5s">🐻</span>
+                <span class="text-5xl sm:text-6xl md:text-7xl mx-1 sm:mx-2">🚪✨</span>
+                <span class="anim-float" style="animation-delay:0.2s">🐿️</span>
+                <span class="anim-float" style="animation-delay:0.4s">🦔</span>
+                <span class="anim-float" style="animation-delay:0.6s">🦌</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl md:text-5xl font-black text-emerald-700 mb-6 tracking-wide leading-tight">
+                SİHİRLİ ORMAN: HAYVANLARI KURTAR!
+            </h2>
+
+            <button id="start-game-btn" onclick="startGame()" class="btn-kid bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white text-2xl sm:text-3xl md:text-4xl font-black px-10 sm:px-14 py-4 sm:py-5 rounded-full shadow-xl anim-glow cursor-pointer">
+                BAŞLA! 🚀
+            </button>
+        </section>
+
+        <!-- Soru Ekranı -->
+        <section id="game-screen" style="display: none;" class="hidden w-full h-full flex-col items-center justify-center gap-4 md:gap-6 py-2">
+            <div id="rescued-strip" class="min-h-[68px] sm:min-h-[84px] bg-white/85 backdrop-blur-md border-4 border-emerald-400 rounded-full px-6 py-2 shadow-lg flex items-center justify-center gap-4 sm:gap-6 empty:opacity-0 transition-opacity duration-300">
+            </div>
+
+            <div class="w-full max-w-5xl mx-auto bg-white/95 backdrop-blur-md border-8 border-sky-400 rounded-[2.5rem] px-4 py-6 md:py-8 shadow-2xl flex items-center justify-center relative">
+                <div id="sequence-container" class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 md:gap-7">
+                </div>
+            </div>
+
+            <div class="w-full max-w-4xl mx-auto grid grid-cols-2 gap-6 md:gap-10">
+                <button id="option-btn-0" onclick="handleAnswer(0)" class="btn-kid bg-sky-400 hover:bg-sky-300 border-sky-600 rounded-[2.5rem] py-6 md:py-9 px-6 shadow-2xl flex items-center justify-center gap-5 md:gap-8 cursor-pointer">
+                    <span id="option-animal-0" class="text-6xl sm:text-7xl md:text-8xl drop-shadow-md">🐰</span>
+                    <span id="option-val-0" class="text-6xl sm:text-7xl md:text-8xl font-black text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.25)]">30</span>
+                </button>
+
+                <button id="option-btn-1" onclick="handleAnswer(1)" class="btn-kid bg-sky-400 hover:bg-sky-300 border-sky-600 rounded-[2.5rem] py-6 md:py-9 px-6 shadow-2xl flex items-center justify-center gap-5 md:gap-8 cursor-pointer">
+                    <span id="option-animal-1" class="text-6xl sm:text-7xl md:text-8xl drop-shadow-md">🐻</span>
+                    <span id="option-val-1" class="text-6xl sm:text-7xl md:text-8xl font-black text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.25)]">35</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Final Dans Partisi Ekranı -->
+        <section id="final-screen" class="hidden w-full max-w-6xl bg-white/95 backdrop-blur-md border-8 border-emerald-400 rounded-[2.5rem] p-5 sm:p-7 md:p-9 shadow-2xl text-center relative overflow-hidden anim-pop">
+            <div id="magic-door-curtain" class="absolute inset-0 z-30 pointer-events-none flex overflow-hidden rounded-[2rem]">
+                <div id="door-left" class="w-1/2 h-full bg-gradient-to-r from-purple-900 via-purple-700 to-indigo-700 border-r-8 border-yellow-400 flex items-center justify-end pr-6 shadow-2xl">
+                    <div class="text-6xl md:text-8xl">✨🔑</div>
+                </div>
+                <div id="door-right" class="w-1/2 h-full bg-gradient-to-l from-purple-900 via-purple-700 to-indigo-700 border-l-8 border-yellow-400 flex items-center justify-start pl-6 shadow-2xl">
+                    <div class="text-6xl md:text-8xl">🚪✨</div>
+                </div>
+                <div id="door-center-burst" class="absolute inset-0 flex items-center justify-center text-8xl md:text-9xl magic-burst-anim">
+                    🌟
+                </div>
+            </div>
+
+            <div id="confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+            <div class="relative z-10 bg-gradient-to-b from-sky-100/90 via-lime-100/90 to-emerald-200/90 border-4 border-emerald-400 rounded-3xl p-4 sm:p-6 mb-5 shadow-inner">
+                <div id="final-animals-parade" class="grid grid-cols-3 md:grid-cols-6 gap-4 sm:gap-6 items-center justify-items-center py-4">
+                </div>
+            </div>
+
+            <div class="relative z-10 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                <button id="start-dance-btn" onclick="startDanceParty()" class="btn-kid bg-pink-500 hover:bg-pink-400 border-pink-700 text-white text-xl sm:text-2xl md:text-3xl font-black px-8 py-3.5 rounded-full shadow-xl anim-glow cursor-pointer flex items-center gap-2">
+                    <span>🎶</span>
+                    <span id="start-dance-btn-text">DANS PARTİSİNİ BAŞLAT!</span>
+                </button>
+
+                <div id="dance-timer-box" class="hidden bg-white border-4 border-emerald-400 rounded-full px-5 py-2.5 shadow-md flex items-center gap-2 text-lg sm:text-xl font-black text-emerald-700">
+                    <span>⏱️</span>
+                    <span id="dance-timer-text">55 sn</span>
+                </div>
+
+                <button onclick="resetGame()" class="btn-kid bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white text-lg sm:text-xl font-black px-6 py-3 rounded-full shadow-lg cursor-pointer">
+                    YENİDEN OYNA 🔄
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Uçan Anahtar Animasyonu -->
+    <div id="flying-key" class="hidden fixed z-50 text-6xl md:text-7xl pointer-events-none transition-all duration-1000 ease-in-out drop-shadow-[0_0_16px_rgba(250,204,21,1)]">
+        🔑
+    </div>
+
+    <script>
+        const ANIMALS = [
+            { name: "Tavşan", emoji: "🐰" },
+            { name: "Tilki", emoji: "🦊" },
+            { name: "Ayı", emoji: "🐻" },
+            { name: "Sincap", emoji: "🐿️" },
+            { name: "Kirpi", emoji: "🦔" },
+            { name: "Geyik", emoji: "🦌" }
+        ];
+
+        let LEVELS = [
+            { id: 1, step: 5, animalName: "Tavşan", animalEmoji: "🐰", sequence: [15, 20, 25, "?"], options: [ { value: 30, emoji: "🐰" }, { value: 35, emoji: "🐻" } ], correctAnswer: 30 },
+            { id: 2, step: 5, animalName: "Tilki", animalEmoji: "🦊", sequence: [30, 35, 40, "?"], options: [ { value: 50, emoji: "🐰" }, { value: 45, emoji: "🐻" } ], correctAnswer: 45 },
+            { id: 3, step: 5, animalName: "Ayı", animalEmoji: "🐻", sequence: [45, 50, 55, "?"], options: [ { value: 60, emoji: "🐰" }, { value: 65, emoji: "🐻" } ], correctAnswer: 60 },
+            { id: 4, step: 10, animalName: "Sincap", animalEmoji: "🐿️", sequence: [10, 20, 30, "?"], options: [ { value: 35, emoji: "🐰" }, { value: 40, emoji: "🐻" } ], correctAnswer: 40 },
+            { id: 5, step: 10, animalName: "Kirpi", animalEmoji: "🦔", sequence: [20, 30, 40, "?"], options: [ { value: 50, emoji: "🐰" }, { value: 60, emoji: "🐻" } ], correctAnswer: 50 },
+            { id: 6, step: 10, animalName: "Geyik", animalEmoji: "🦌", sequence: [40, 50, 60, "?"], options: [ { value: 80, emoji: "🐰" }, { value: 70, emoji: "🐻" } ], correctAnswer: 70 }
+        ];
+
+        function generateRandomLevels() {
+            const fiveStarts = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80].sort(() => Math.random() - 0.5);
+            const tenStarts = [10, 20, 30, 40, 50, 60].sort(() => Math.random() - 0.5);
+            const newLevels = [];
+
+            for (let i = 0; i < 6; i++) {
+                const isFive = i < 3;
+                const step = isFive ? 5 : 10;
+                const start = isFive ? fiveStarts[i] : tenStarts[i - 3];
+                const fullSeq = [start, start + step, start + step * 2, start + step * 3];
+                const correctVal = fullSeq[3];
+                const sequence = [fullSeq[0], fullSeq[1], fullSeq[2], "?"];
+
+                const wrongDelta = (Math.random() < 0.5 ? 1 : -1) * step;
+                let wrongVal = correctVal + wrongDelta;
+                if (wrongVal <= 0 || wrongVal === correctVal) wrongVal = correctVal + step * 2;
+
+                const opts = Math.random() < 0.5
+                    ? [{ value: correctVal, emoji: "🐰" }, { value: wrongVal, emoji: "🐻" }]
+                    : [{ value: wrongVal, emoji: "🐰" }, { value: correctVal, emoji: "🐻" }];
+
+                newLevels.push({
+                    id: i + 1,
+                    step,
+                    animalName: ANIMALS[i].name,
+                    animalEmoji: ANIMALS[i].emoji,
+                    sequence,
+                    options: opts,
+                    correctAnswer: correctVal
+                });
+            }
+            return newLevels;
+        }
+
+        let currentLevelIndex = 0;
+        let unlockedKeys = Array(6).fill(false);
+        let rescuedAnimals = Array(6).fill(false);
+        let isAnsweringLocked = false;
+        let soundEnabled = true;
+        let wrongFeedbackTimeout = null;
+
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, delay = 0, gainVal = 0.15) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+            }
+        }
+
+        function playSoundClick() {
+            playTone(520, 'sine', 0.12, 0, 0.12);
+        }
+
+        function playSoundCorrect() {
+            playTone(523.25, 'triangle', 0.25, 0.00, 0.18);
+            playTone(659.25, 'triangle', 0.25, 0.12, 0.18);
+            playTone(783.99, 'triangle', 0.25, 0.24, 0.18);
+            playTone(1046.50, 'triangle', 0.50, 0.36, 0.22);
+        }
+
+        function playSoundGentleThink() {
+            playTone(392.00, 'sine', 0.18, 0.00, 0.12);
+            playTone(329.63, 'sine', 0.24, 0.14, 0.12);
+        }
+
+        function playSoundFinale() {
+            const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            notes.forEach((n, idx) => {
+                playTone(n, 'triangle', 0.3, idx * 0.15, 0.2);
+            });
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) {
+                playSoundClick();
+            } else if (isDancePlaying) {
+                stopDanceParty();
+            }
+        }
+
+        function renderTopKeysBar() {
+            const container = document.getElementById('keys-container');
+            container.innerHTML = '';
+
+            for (let i = 0; i < LEVELS.length; i++) {
+                const isUnlocked = unlockedKeys[i];
+                const isCurrent = (i === currentLevelIndex) && !document.getElementById('game-screen').classList.contains('hidden');
+                
+                const slot = document.createElement('div');
+                slot.id = `key-slot-${i}`;
+                slot.className = `w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center text-xl sm:text-2xl md:text-3xl transition-all duration-500 border-2 ${
+                    isUnlocked 
+                        ? 'bg-yellow-300 border-yellow-500 shadow-md scale-105' 
+                        : isCurrent 
+                            ? 'bg-amber-100 border-amber-500 border-dashed animate-pulse' 
+                            : 'bg-slate-200/70 border-slate-300 opacity-60'
+                }`;
+                slot.innerHTML = isUnlocked ? '🔑' : `<span class="text-sm sm:text-base font-black text-slate-500">${i + 1}</span>`;
+                container.appendChild(slot);
+            }
+
+            const remaining = unlockedKeys.filter(k => !k).length;
+            const doorCountEl = document.getElementById('door-lock-count');
+            if (remaining === 0) {
+                doorCountEl.textContent = "✨";
+            } else {
+                doorCountEl.textContent = `${remaining}`;
+            }
+        }
+
+        function renderRescuedAnimalsStrip(newlyRescuedIdx = -1) {
+            const strip = document.getElementById('rescued-strip');
+            if (!strip) return;
+            strip.innerHTML = '';
+
+            rescuedAnimals.forEach((isRescued, idx) => {
+                if (!isRescued) return;
+                const animalSpan = document.createElement('span');
+                const isNew = idx === newlyRescuedIdx;
+                animalSpan.className = `text-4xl sm:text-5xl md:text-6xl inline-block ${isNew ? 'anim-pop anim-wiggle' : 'anim-float'}`;
+                animalSpan.textContent = LEVELS[idx].animalEmoji;
+                strip.appendChild(animalSpan);
+            });
+        }
+
+        function showScreen(screenId) {
+            const screens = ['intro-screen', 'game-screen', 'final-screen'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    el.style.display = id === 'final-screen' ? 'block' : 'flex';
+                } else {
+                    el.classList.add('hidden');
+                    el.style.display = 'none';
+                }
+            });
+        }
+
+        function startGame() {
+            initAudio();
+            playSoundClick();
+            showScreen('game-screen');
+            loadLevel(0);
+        }
+
+        function goToPreviousLevel() {
+            if (currentLevelIndex <= 0) return;
+            playSoundClick();
+            loadLevel(currentLevelIndex - 1);
+        }
+
+        function loadLevel(index) {
+            currentLevelIndex = index;
+            isAnsweringLocked = false;
+            hideWrongFeedback();
+            const level = LEVELS[index];
+
+            document.getElementById('level-indicator').textContent = `${level.id} / ${LEVELS.length}`;
+            const prevBtn = document.getElementById('prev-question-btn');
+            if (index > 0) {
+                prevBtn.classList.remove('hidden');
+            } else {
+                prevBtn.classList.add('hidden');
+            }
+            renderTopKeysBar();
+            renderRescuedAnimalsStrip();
+
+            const seqContainer = document.getElementById('sequence-container');
+            seqContainer.innerHTML = '';
+
+            level.sequence.forEach((item, idx) => {
+                const isMissing = item === "?";
+                const box = document.createElement('div');
+                box.className = isMissing
+                    ? "w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-3xl bg-amber-100 border-4 border-dashed border-amber-500 flex items-center justify-center text-6xl sm:text-7xl md:text-8xl font-black text-amber-600 shadow-inner animate-pulse"
+                    : "w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-3xl bg-sky-50 border-4 border-sky-300 flex items-center justify-center text-6xl sm:text-7xl md:text-8xl font-black text-slate-800 shadow-md";
+                box.textContent = item;
+                seqContainer.appendChild(box);
+
+                if (idx < level.sequence.length - 1) {
+                    const arrow = document.createElement('span');
+                    arrow.className = "text-xl sm:text-2xl md:text-3xl font-bold text-emerald-400/70 select-none";
+                    arrow.textContent = "➔";
+                    seqContainer.appendChild(arrow);
+                }
+            });
+
+            level.options.forEach((opt, idx) => {
+                const btn = document.getElementById(`option-btn-${idx}`);
+                btn.className = "btn-kid bg-sky-400 hover:bg-sky-300 border-sky-600 rounded-[2.5rem] py-6 md:py-9 px-6 shadow-2xl flex items-center justify-center gap-5 md:gap-8 cursor-pointer";
+                document.getElementById(`option-animal-${idx}`).textContent = opt.emoji;
+                document.getElementById(`option-val-${idx}`).textContent = opt.value;
+            });
+        }
+
+        function hideWrongFeedback() {
+            if (wrongFeedbackTimeout) {
+                clearTimeout(wrongFeedbackTimeout);
+                wrongFeedbackTimeout = null;
+            }
+            [0, 1].forEach(idx => {
+                const optionBtn = document.getElementById(`option-btn-${idx}`);
+                if (optionBtn && !isAnsweringLocked) {
+                    optionBtn.className = "btn-kid bg-sky-400 hover:bg-sky-300 border-sky-600 rounded-[2.5rem] py-6 md:py-9 px-6 shadow-2xl flex items-center justify-center gap-5 md:gap-8 cursor-pointer transition-all duration-150";
+                }
+            });
+        }
+
+        function handleAnswer(optionIndex) {
+            if (isAnsweringLocked) return;
+            const level = LEVELS[currentLevelIndex];
+            const chosenOption = level.options[optionIndex];
+            const btn = document.getElementById(`option-btn-${optionIndex}`);
+
+            if (chosenOption.value === level.correctAnswer) {
+                hideWrongFeedback();
+                isAnsweringLocked = true;
+                playSoundCorrect();
+
+                [0, 1].forEach(idx => {
+                    const otherBtn = document.getElementById(`option-btn-${idx}`);
+                    if (otherBtn && idx !== optionIndex) {
+                        otherBtn.className = "btn-kid bg-sky-400 hover:bg-sky-300 border-sky-600 rounded-[2.5rem] py-6 md:py-9 px-6 shadow-2xl flex items-center justify-center gap-5 md:gap-8 cursor-pointer";
+                    }
+                });
+
+                btn.className = "btn-kid bg-emerald-500 border-emerald-700 rounded-[2.5rem] py-6 md:py-9 px-6 shadow-2xl flex items-center justify-center gap-5 md:gap-8 cursor-pointer";
+
+                const missingIdx = level.sequence.indexOf("?");
+                const seqBoxes = document.getElementById('sequence-container').querySelectorAll('div.rounded-3xl');
+                const missingBox = seqBoxes[missingIdx];
+                if (missingBox) {
+                    missingBox.textContent = level.correctAnswer;
+                    missingBox.className = "w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-3xl bg-emerald-200 border-4 border-emerald-500 flex items-center justify-center text-6xl sm:text-7xl md:text-8xl font-black text-emerald-900 shadow-lg anim-pop";
+                }
+
+                unlockedKeys[currentLevelIndex] = true;
+                rescuedAnimals[currentLevelIndex] = true;
+                renderRescuedAnimalsStrip(currentLevelIndex);
+
+                animateFlyingKey(currentLevelIndex, btn, () => {
+                    renderTopKeysBar();
+                    setTimeout(() => {
+                        goToNextLevel();
+                    }, 900);
+                });
+            } else {
+                hideWrongFeedback();
+                playSoundGentleThink();
+
+                btn.className = "btn-kid bg-orange-300 hover:bg-orange-300 border-orange-500 ring-8 ring-orange-200/90 shadow-[0_0_32px_rgba(251,146,60,0.95)] scale-[1.03] rounded-[2.5rem] py-6 md:py-9 px-6 flex items-center justify-center gap-5 md:gap-8 cursor-pointer transition-all duration-150";
+
+                wrongFeedbackTimeout = setTimeout(() => {
+                    hideWrongFeedback();
+                }, 500);
+            }
+        }
+
+        function animateFlyingKey(levelIdx, sourceEl, onComplete) {
+            const flyingKey = document.getElementById('flying-key');
+            const targetSlot = document.getElementById(`key-slot-${levelIdx}`);
+            if (!flyingKey || !targetSlot || !sourceEl) {
+                if (onComplete) onComplete();
+                return;
+            }
+
+            const startRect = sourceEl.getBoundingClientRect();
+            const endRect = targetSlot.getBoundingClientRect();
+
+            flyingKey.style.transition = 'none';
+            flyingKey.style.left = `${startRect.left + startRect.width / 2 - 32}px`;
+            flyingKey.style.top = `${startRect.top + startRect.height / 2 - 32}px`;
+            flyingKey.style.transform = 'scale(1.2)';
+            flyingKey.classList.remove('hidden');
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    flyingKey.style.transition = 'all 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
+                    flyingKey.style.left = `${endRect.left + endRect.width / 2 - 28}px`;
+                    flyingKey.style.top = `${endRect.top + endRect.height / 2 - 28}px`;
+                    flyingKey.style.transform = 'scale(0.65) rotate(360deg)';
+                });
+            });
+
+            setTimeout(() => {
+                flyingKey.classList.add('hidden');
+                if (onComplete) onComplete();
+            }, 900);
+        }
+
+        function goToNextLevel() {
+            if (currentLevelIndex < LEVELS.length - 1) {
+                loadLevel(currentLevelIndex + 1);
+            } else {
+                triggerGrandFinale();
+            }
+        }
+
+        let isDancePlaying = false;
+        let danceInterval = null;
+        let danceTimerInterval = null;
+        let danceSecondsLeft = 55;
+
+        const DANCE_CLASSES = [
+            'dance-rabbit',
+            'dance-fox',
+            'dance-bear',
+            'dance-squirrel',
+            'dance-party',
+            'dance-party'
+        ];
+
+        function triggerGrandFinale() {
+            if (!unlockedKeys.every(k => k === true)) return;
+
+            playSoundFinale();
+            showScreen('final-screen');
+
+            const curtain = document.getElementById('magic-door-curtain');
+            const doorLeft = document.getElementById('door-left');
+            const doorRight = document.getElementById('door-right');
+            curtain.classList.remove('hidden');
+            doorLeft.classList.remove('door-leaf-left-open');
+            doorRight.classList.remove('door-leaf-right-open');
+
+            void doorLeft.offsetWidth;
+            doorLeft.classList.add('door-leaf-left-open');
+            doorRight.classList.add('door-leaf-right-open');
+
+            setTimeout(() => {
+                curtain.classList.add('hidden');
+            }, 1500);
+
+            const parade = document.getElementById('final-animals-parade');
+            parade.innerHTML = '';
+            LEVELS.forEach((lvl, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-white/90 border-4 border-emerald-300 rounded-3xl p-4 sm:p-5 shadow-md flex items-center justify-center";
+                card.innerHTML = `
+                    <span class="text-6xl sm:text-7xl md:text-8xl ${DANCE_CLASSES[idx]}">${lvl.animalEmoji}</span>
+                `;
+                parade.appendChild(card);
+            });
+
+            spawnConfetti();
+        }
+
+        function spawnConfetti() {
+            const layer = document.getElementById('confetti-layer');
+            layer.innerHTML = '';
+            const colors = ['#f43f5e', '#facc15', '#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
+            for (let i = 0; i < 45; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti';
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDelay = `${Math.random() * 3}s`;
+                piece.style.animationDuration = `${3 + Math.random() * 2.5}s`;
+                layer.appendChild(piece);
+            }
+        }
+
+        function startDanceParty() {
+            if (isDancePlaying) {
+                stopDanceParty();
+                return;
+            }
+
+            initAudio();
+            isDancePlaying = true;
+            danceSecondsLeft = 55;
+            document.getElementById('start-dance-btn-text').textContent = "MÜZİĞİ DURDUR ⏸️";
+            const timerBox = document.getElementById('dance-timer-box');
+            const timerText = document.getElementById('dance-timer-text');
+            timerBox.classList.remove('hidden');
+            timerText.textContent = `${danceSecondsLeft} sn`;
+
+            const melody = [
+                523.25, 523.25, 659.25, 783.99,
+                880.00, 783.99, 659.25, 523.25,
+                587.33, 587.33, 698.46, 880.00,
+                783.99, 659.25, 587.33, 523.25
+            ];
+            let step = 0;
+
+            const playBeat = () => {
+                if (!isDancePlaying) return;
+                playTone(melody[step % melody.length], 'triangle', 0.28, 0, 0.18);
+                step++;
+            };
+
+            playBeat();
+            danceInterval = setInterval(playBeat, 380);
+
+            danceTimerInterval = setInterval(() => {
+                danceSecondsLeft--;
+                timerText.textContent = `${danceSecondsLeft} sn`;
+                if (danceSecondsLeft <= 0) {
+                    stopDanceParty();
+                }
+            }, 1000);
+        }
+
+        function stopDanceParty() {
+            isDancePlaying = false;
+            clearInterval(danceInterval);
+            clearInterval(danceTimerInterval);
+            const btnText = document.getElementById('start-dance-btn-text');
+            if (btnText) btnText.textContent = "DANS PARTİSİNİ BAŞLAT!";
+        }
+
+        function resetGame() {
+            stopDanceParty();
+            playSoundClick();
+            LEVELS = generateRandomLevels();
+            currentLevelIndex = 0;
+            unlockedKeys = Array(6).fill(false);
+            rescuedAnimals = Array(6).fill(false);
+            renderRescuedAnimalsStrip();
+            document.getElementById('confetti-layer').innerHTML = '';
+            document.getElementById('prev-question-btn').classList.add('hidden');
+            showScreen('intro-screen');
+            renderTopKeysBar();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTopKeysBar();
+            showScreen('intro-screen');
+        });
+    </script>
+</body>
+</html>

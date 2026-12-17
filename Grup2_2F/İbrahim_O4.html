@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sayı Krallığı: Kayıp Dört Sihirli Taş</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        body {
+            font-family: 'Fredoka', 'Comic Sans MS', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 50%, #e0c3fc 100%);
+        }
+        .draggable-card {
+            touch-action: none;
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+        }
+        .draggable-card:active {
+            cursor: grabbing;
+        }
+        .floating-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%) scale(1.08) rotate(-2deg);
+            box-shadow: 0 18px 35px rgba(0,0,0,0.25);
+            transition: none !important;
+        }
+        .drop-zone {
+            transition: all 0.2s ease;
+        }
+        .drop-zone.highlight {
+            transform: scale(1.08);
+            border-color: #f59e0b !important;
+            background-color: #fef3c7 !important;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.6);
+        }
+        .gem-slot {
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .gem-earned {
+            transform: scale(1.15);
+            filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.9));
+        }
+        @keyframes bounceSoft {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-bounce-soft {
+            animation: bounceSoft 2.5s infinite ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg) scale(0.6); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: 0;
+            z-index: 10000;
+            pointer-events: none;
+            animation: confettiFall 2.2s linear forwards;
+        }
+        .train-wheel {
+            animation: spinSlow 4s linear infinite;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .zone-forest { background: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 60%, #6ee7b7 100%); }
+        .zone-train { background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 60%, #93c5fd 100%); }
+        .zone-path { background: linear-gradient(180deg, #fef3c7 0%, #fde68a 60%, #fcd34d 100%); }
+        .zone-garden { background: linear-gradient(180deg, #fce7f3 0%, #fbcfe8 60%, #f9a8d4 100%); }
+        .card-3d {
+            box-shadow: 0 6px 0 rgba(0,0,0,0.16), 0 10px 15px rgba(0,0,0,0.08);
+        }
+        .card-3d:active {
+            box-shadow: 0 2px 0 rgba(0,0,0,0.16);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Konfeti Konteyneri -->
+    <div id="confetti-container"></div>
+
+    <!-- ÜST ARAYÜZ (Sadece harita ve oyun içi ekranlarda görünür) -->
+    <header id="top-bar" class="hidden w-full bg-white/90 backdrop-blur-md shadow-md border-b-4 border-indigo-200 px-3 py-2 sm:px-6 sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Başlık & Harita Butonu -->
+            <div class="flex items-center gap-2">
+                <button id="btn-home-map" onclick="showMap()" class="hidden bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-3 py-2 rounded-2xl card-3d text-sm sm:text-base flex items-center gap-1">
+                    <span>🗺️</span> <span class="hidden sm:inline">Harita</span>
+                </button>
+                <h1 class="text-lg sm:text-xl font-bold text-indigo-800 tracking-tight">Sayı Krallığı</h1>
+            </div>
+
+            <!-- 4 Sihirli Taş İlerleme Alanı -->
+            <div class="flex items-center gap-1.5 sm:gap-2 bg-indigo-50 px-3 py-1.5 rounded-2xl border-2 border-indigo-100">
+                <div id="gem-0" class="gem-slot text-2xl sm:text-3xl opacity-30 grayscale" title="Orman Taşı">💎</div>
+                <div id="gem-1" class="gem-slot text-2xl sm:text-3xl opacity-30 grayscale" title="Tren Taşı">🔷</div>
+                <div id="gem-2" class="gem-slot text-2xl sm:text-3xl opacity-30 grayscale" title="Yol Taşı">🔶</div>
+                <div id="gem-3" class="gem-slot text-2xl sm:text-3xl opacity-30 grayscale" title="Hazine Taşı">🟣</div>
+            </div>
+
+            <!-- Etkinlik İlerleme Sayacı -->
+            <div class="flex items-center gap-2 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl">
+                <span class="text-lg">⭐</span>
+                <span id="progress-text" class="font-bold text-amber-800 text-base sm:text-lg">0/15</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- GERİ BİLDİRİM BANNERI (Toast) -->
+    <div id="feedback-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-8 py-4 rounded-3xl shadow-2xl font-bold text-2xl sm:text-3xl flex items-center gap-3 animate-pop-in border-4">
+        <span id="feedback-icon">✅</span>
+        <span id="feedback-text">HARİKA!</span>
+    </div>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main class="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 w-full max-w-5xl mx-auto">
+
+        <!-- 1. BAŞLANGIÇ EKRANI -->
+        <section id="screen-start" class="w-full flex flex-col items-center justify-center text-center py-6 sm:py-10">
+            <div class="bg-white/85 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-10 shadow-2xl border-4 border-white max-w-2xl w-full">
+                <!-- 4 Sihirli Taş -->
+                <div class="flex justify-center gap-4 sm:gap-6 mb-4 text-4xl sm:text-5xl animate-bounce-soft">
+                    <span class="drop-shadow-lg">💎</span>
+                    <span class="drop-shadow-lg">🔷</span>
+                    <span class="drop-shadow-lg">🔶</span>
+                    <span class="drop-shadow-lg">🟣</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 mb-2 drop-shadow-sm">
+                    Sayı Krallığı
+                </h1>
+                <p class="text-xl sm:text-2xl font-bold text-amber-600 mb-6">
+                    Kayıp Dört Sihirli Taş
+                </p>
+
+                <!-- 4 Hayvan Karakter -->
+                <div class="grid grid-cols-4 gap-2 sm:gap-4 mb-8 bg-indigo-50/80 p-4 rounded-3xl border-2 border-indigo-100">
+                    <div class="flex flex-col items-center">
+                        <div class="text-5xl sm:text-6xl mb-1">🐿️</div>
+                        <span class="font-bold text-emerald-700 text-xs sm:text-sm">Sincap</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="text-5xl sm:text-6xl mb-1">🐰</div>
+                        <span class="font-bold text-blue-700 text-xs sm:text-sm">Tavşan</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="text-5xl sm:text-6xl mb-1">🐻</div>
+                        <span class="font-bold text-amber-700 text-xs sm:text-sm">Ayı</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="text-5xl sm:text-6xl mb-1">🐱</div>
+                        <span class="font-bold text-pink-700 text-xs sm:text-sm">Kedi</span>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white font-bold text-3xl sm:text-4xl px-12 py-5 rounded-full card-3d border-4 border-emerald-200 transition-transform hover:scale-105 active:scale-95 w-full sm:w-auto">
+                    BAŞLA 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. OYUN HARİTASI -->
+        <section id="screen-map" class="hidden w-full py-4">
+            <h2 class="text-3xl sm:text-4xl font-bold text-center text-indigo-900 mb-6 drop-shadow-sm">
+                Bölgeni Seç!
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                <!-- Bölge 1 -->
+                <button id="map-zone-0" onclick="openZone(0)" class="relative overflow-hidden rounded-3xl p-6 text-left border-4 border-emerald-400 zone-forest card-3d transition-transform hover:scale-[1.02]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="inline-block bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-2">1. BÖLGE • 5'ER</span>
+                            <h3 class="text-2xl font-bold text-emerald-950">Kozalak Ormanı</h3>
+                            <p id="zone-status-0" class="text-emerald-800 font-bold mt-1">0/4 Tamamlandı</p>
+                        </div>
+                        <div class="text-6xl sm:text-7xl">🐿️</div>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 text-2xl">
+                        <span>🌲</span><span>🌰</span><span id="zone-gem-0" class="opacity-30 grayscale">💎</span>
+                    </div>
+                    <div id="zone-lock-0" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center text-white text-5xl">🔒</div>
+                </button>
+
+                <!-- Bölge 2 -->
+                <button id="map-zone-1" onclick="openZone(1)" class="relative overflow-hidden rounded-3xl p-6 text-left border-4 border-blue-400 zone-train card-3d transition-transform hover:scale-[1.02]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="inline-block bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-2">2. BÖLGE • 10'AR</span>
+                            <h3 class="text-2xl font-bold text-blue-950">Sayı Treni</h3>
+                            <p id="zone-status-1" class="text-blue-800 font-bold mt-1">0/4 Tamamlandı</p>
+                        </div>
+                        <div class="text-6xl sm:text-7xl">🐰</div>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 text-2xl">
+                        <span>🚂</span><span>🚃</span><span id="zone-gem-1" class="opacity-30 grayscale">🔷</span>
+                    </div>
+                    <div id="zone-lock-1" class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center text-white text-5xl">🔒</div>
+                </button>
+
+                <!-- Bölge 3 -->
+                <button id="map-zone-2" onclick="openZone(2)" class="relative overflow-hidden rounded-3xl p-6 text-left border-4 border-amber-400 zone-path card-3d transition-transform hover:scale-[1.02]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="inline-block bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-2">3. BÖLGE • 5'ER</span>
+                            <h3 class="text-2xl font-bold text-amber-950">Gizemli Sayı Yolu</h3>
+                            <p id="zone-status-2" class="text-amber-800 font-bold mt-1">0/4 Tamamlandı</p>
+                        </div>
+                        <div class="text-6xl sm:text-7xl">🐻</div>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 text-2xl">
+                        <span>🐾</span><span>⭐</span><span id="zone-gem-2" class="opacity-30 grayscale">🔶</span>
+                    </div>
+                    <div id="zone-lock-2" class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center text-white text-5xl">🔒</div>
+                </button>
+
+                <!-- Bölge 4 -->
+                <button id="map-zone-3" onclick="openZone(3)" class="relative overflow-hidden rounded-3xl p-6 text-left border-4 border-pink-400 zone-garden card-3d transition-transform hover:scale-[1.02]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="inline-block bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-2">4. BÖLGE • KARIŞIK</span>
+                            <h3 class="text-2xl font-bold text-pink-950">Hazine Bahçesi</h3>
+                            <p id="zone-status-3" class="text-pink-800 font-bold mt-1">0/3 Tamamlandı</p>
+                        </div>
+                        <div class="text-6xl sm:text-7xl">🐱</div>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 text-2xl">
+                        <span>🌸</span><span>🎁</span><span id="zone-gem-3" class="opacity-30 grayscale">🟣</span>
+                    </div>
+                    <div id="zone-lock-3" class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center text-white text-5xl">🔒</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. ETKİNLİK EKRANI -->
+        <section id="screen-activity" class="hidden w-full">
+            <div id="activity-card" class="rounded-[2.25rem] p-5 sm:p-8 shadow-2xl border-4 border-white w-full min-h-[460px] flex flex-col justify-between">
+                <!-- Üst: Karakter & Kısa Soru İfadesi -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-3 bg-white/85 px-4 py-2 rounded-3xl shadow-sm border-2 border-white">
+                        <span id="act-character" class="text-4xl sm:text-5xl">🐿️</span>
+                        <div class="text-left">
+                            <span id="act-badge" class="text-xs font-bold uppercase tracking-wider text-indigo-600 block">1. ETKİNLİK</span>
+                            <h2 id="act-prompt" class="text-xl sm:text-2xl font-bold text-slate-800">5'er say: Doğru sayıyı yerleştir!</h2>
+                        </div>
+                    </div>
+                    <div id="act-step-dots" class="flex gap-1.5"></div>
+                </div>
+
+                <!-- Orta: Etkinlik Etkileşim Alanı -->
+                <div id="act-stage" class="flex-1 flex flex-col items-center justify-center gap-6 my-2 relative">
+                    <!-- Dinamik olarak JS ile doldurulur -->
+                </div>
+
+                <!-- Alt: Sürüklenebilir Kart Havuzu / Cevap Alanı -->
+                <div id="act-pool" class="mt-4 pt-4 border-t-4 border-dashed border-white/80 flex flex-wrap items-center justify-center gap-3 sm:gap-5 min-h-[92px]">
+                    <!-- Dinamik olarak JS ile doldurulur -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. FİNAL EKRANI -->
+        <section id="screen-final" class="hidden w-full flex flex-col items-center justify-center text-center py-6">
+            <div class="bg-white/95 rounded-[2.5rem] p-8 sm:p-12 shadow-2xl border-4 border-amber-300 max-w-2xl w-full animate-pop-in">
+                <div class="text-7xl sm:text-8xl mb-4 animate-bounce-soft">🎁</div>
+                <div class="flex justify-center gap-4 text-5xl mb-5">
+                    <span class="gem-earned">💎</span>
+                    <span class="gem-earned">🔷</span>
+                    <span class="gem-earned">🔶</span>
+                    <span class="gem-earned">🟣</span>
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-bold text-emerald-600 mb-3">
+                    SAYI KRALLIĞINI KURTARDIN!
+                </h2>
+                <p class="text-2xl font-bold text-amber-600 bg-amber-100 inline-block px-6 py-2 rounded-full mb-6 border-2 border-amber-300">
+                    15/15 ETKİNLİK TAMAMLANDI
+                </p>
+                <div class="flex justify-center gap-5 text-5xl mb-8">
+                    <span>🐿️</span><span>🐰</span><span>🐻</span><span>🐱</span>
+                </div>
+                <button onclick="resetGame()" class="bg-gradient-to-b from-indigo-500 to-indigo-700 hover:from-indigo-600 hover:to-indigo-800 text-white font-bold text-2xl sm:text-3xl px-10 py-4 rounded-full card-3d border-4 border-indigo-200 transition-transform hover:scale-105">
+                    YENİDEN OYNA 🔄
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =========================================================
+           OYUN VERİLERİ (15 ETKİNLİK - SADECE 5'ER VE 10'AR SAYMA)
+           ========================================================= */
+        const ZONES = [
+            { id: 0, name: 'Kozalak Ormanı', char: '🐿️', bgClass: 'zone-forest', actIndices: [0, 1, 2, 3], gem: '💎' },
+            { id: 1, name: 'Sayı Treni', char: '🐰', bgClass: 'zone-train', actIndices: [4, 5, 6, 7], gem: '🔷' },
+            { id: 2, name: 'Gizemli Sayı Yolu', char: '🐻', bgClass: 'zone-path', actIndices: [8, 9, 10, 11], gem: '🔶' },
+            { id: 3, name: 'Hazine Bahçesi', char: '🐱', bgClass: 'zone-garden', actIndices: [12, 13, 14], gem: '🟣' }
+        ];
+
+        const ACTIVITIES = [
+            // --- 1. BÖLGE: SİNCABIN KOZALAK ORMANI (5'er) ---
+            {
+                id: 1, zone: 0, type: 'dragdrop',
+                prompt: "5'er say: Doğru sayıyı yerleştir!",
+                sequence: [5, 10, null, 20, 25],
+                answers: [15],
+                pool: [15, 30, 40],
+                themeIcon: '🌰'
+            },
+            {
+                id: 2, zone: 0, type: 'match',
+                prompt: "5'er say: Sayıları eşleştir!",
+                pairs: [
+                    { left: '10 →', right: '15' },
+                    { left: '25 →', right: '30' },
+                    { left: '40 →', right: '45' }
+                ],
+                shuffledRight: ['30', '45', '15']
+            },
+            {
+                id: 3, zone: 0, type: 'mcq',
+                prompt: "5'er say: Eksik sayıyı bul!",
+                sequence: [25, 30, 35, '?'],
+                options: [45, 40, 50],
+                answer: 40
+            },
+            {
+                id: 4, zone: 0, type: 'fill',
+                prompt: "5'er say: Eksik sayıyı yerleştir!",
+                sequence: [15, null, 25, null, 35],
+                answers: [20, 30],
+                pool: [20, 30, 45, 10],
+                themeIcon: '🌲'
+            },
+
+            // --- 2. BÖLGE: TAVŞANIN SAYI TRENİ (10'ar) ---
+            {
+                id: 5, zone: 1, type: 'sort',
+                prompt: "10'ar say: Vagonları sıraya diz!",
+                items: [40, 10, 30, 20],
+                correctOrder: [10, 20, 30, 40],
+                theme: 'train'
+            },
+            {
+                id: 6, zone: 1, type: 'dragdrop',
+                prompt: "10'ar say: Eksik vagonu yerleştir!",
+                sequence: [30, 40, null, 60, 70],
+                answers: [50],
+                pool: [50, 80, 20],
+                themeIcon: '🚃'
+            },
+            {
+                id: 7, zone: 1, type: 'match',
+                prompt: "10'ar say: Sayıları eşleştir!",
+                pairs: [
+                    { left: '20 →', right: '30' },
+                    { left: '50 →', right: '60' },
+                    { left: '80 →', right: '90' }
+                ],
+                shuffledRight: ['90', '30', '60']
+            },
+            {
+                id: 8, zone: 1, type: 'mcq',
+                prompt: "10'ar say: Eksik sayıyı bul!",
+                sequence: [60, 70, '?', 90],
+                options: [80, 100, 50],
+                answer: 80
+            },
+
+            // --- 3. BÖLGE: AYININ GİZEMLİ SAYI YOLU (5'er) ---
+            {
+                id: 9, zone: 2, type: 'dragdrop',
+                prompt: "5'er say: Sayı yolunu tamamla!",
+                sequence: [30, null, 40, null, 50],
+                answers: [35, 45],
+                pool: [35, 45, 15, 20],
+                themeIcon: '🐾'
+            },
+            {
+                id: 10, zone: 2, type: 'sort',
+                prompt: "5'er say: Sıraya diz!",
+                items: [25, 10, 20, 15],
+                correctOrder: [10, 15, 20, 25],
+                theme: 'path'
+            },
+            {
+                id: 11, zone: 2, type: 'fix',
+                prompt: "5'er say: Hatalı sayıyı bul ve düzelt!",
+                sequence: [5, 10, 20, 20, 25],
+                wrongIndex: 2,
+                correctValue: 15,
+                pool: [15, 30, 40]
+            },
+            {
+                id: 12, zone: 2, type: 'mcq',
+                prompt: "5'er say: Eksik sayıyı bul!",
+                sequence: [35, 40, '?', 50],
+                options: [45, 30, 25],
+                answer: 45
+            },
+
+            // --- 4. BÖLGE: KEDİNİN HAZİNE BAHÇESİ (Karışık) ---
+            {
+                id: 13, zone: 3, type: 'match',
+                prompt: "Sayıları düzeniyle eşleştir!",
+                pairs: [
+                    { left: '5 - 10 - 15', right: "5'er Sayma", matchId: 'r5' },
+                    { left: '20 - 30 - 40', right: "10'ar Sayma", matchId: 'r10' },
+                    { left: '35 - 40 - 45', right: "5'er Sayma", matchId: 'r5' }
+                ],
+                shuffledRight: [
+                    { text: "5'er Sayma", matchId: 'r5' },
+                    { text: "10'ar Sayma", matchId: 'r10' },
+                    { text: "5'er Sayma", matchId: 'r5' }
+                ],
+                customMatchKey: true
+            },
+            {
+                id: 14, zone: 3, type: 'dragdrop',
+                prompt: "Eksik sayıyı hazineye yerleştir!",
+                dualRows: [
+                    { label: "10'ar say:", sequence: [70, null, 90], answers: [80] },
+                    { label: "5'er say:", sequence: [40, null, 50], answers: [45] }
+                ],
+                pool: [80, 45, 60, 35],
+                themeIcon: '🎁'
+            },
+            {
+                id: 15, zone: 3, type: 'fill',
+                prompt: "Sayı yolunu tamamla!",
+                dualRows: [
+                    { label: "5'er say:", sequence: [5, 10, null, 20], answers: [15] },
+                    { label: "10'ar say:", sequence: [80, null, 100], answers: [90] }
+                ],
+                pool: [15, 90, 30, 50],
+                themeIcon: '🌸'
+            }
+        ];
+
+        /* =========================================================
+           OYUN DURUMU
+           ========================================================= */
+        let completedSet = new Set();
+        let currentZoneId = 0;
+        let currentActIndex = 0;
+        let isTransitioning = false;
+
+        // Sürükleme durumu (Pointer Events)
+        let activeDrag = null;
+
+        /* =========================================================
+           EKRAN GEÇİŞLERİ
+           ========================================================= */
+        function hideAllScreens() {
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-map').classList.add('hidden');
+            document.getElementById('screen-activity').classList.add('hidden');
+            document.getElementById('screen-final').classList.add('hidden');
+        }
+
+        function startGame() {
+            document.getElementById('top-bar').classList.remove('hidden');
+            showMap();
+        }
+
+        function showMap() {
+            if (completedSet.size === 15) {
+                showFinal();
+                return;
+            }
+            hideAllScreens();
+            document.getElementById('screen-map').classList.remove('hidden');
+            document.getElementById('btn-home-map').classList.add('hidden');
+            updateHUD();
+            renderMapState();
+        }
+
+        function openZone(zoneId) {
+            // Kilit kontrolü
+            if (zoneId > 0) {
+                const prevZone = ZONES[zoneId - 1];
+                const prevDone = prevZone.actIndices.every(idx => completedSet.has(idx));
+                if (!prevDone) return;
+            }
+            currentZoneId = zoneId;
+            const zone = ZONES[zoneId];
+            // İlk tamamlanmamış etkinliği aç, hepsi tamamsa ilkini aç
+            let nextIdx = zone.actIndices.find(idx => !completedSet.has(idx));
+            if (nextIdx === undefined) nextIdx = zone.actIndices[0];
+            currentActIndex = nextIdx;
+            loadActivity(currentActIndex);
+        }
+
+        function showFinal() {
+            hideAllScreens();
+            document.getElementById('top-bar').classList.remove('hidden');
+            document.getElementById('btn-home-map').classList.add('hidden');
+            document.getElementById('screen-final').classList.remove('hidden');
+            updateHUD();
+            spawnConfetti(45);
+        }
+
+        function resetGame() {
+            completedSet.clear();
+            currentZoneId = 0;
+            currentActIndex = 0;
+            updateHUD();
+            showMap();
+        }
+
+        /* =========================================================
+           HUD VE HARİTA GÜNCELLEME
+           ========================================================= */
+        function updateHUD() {
+            document.getElementById('progress-text').textContent = `${completedSet.size}/15`;
+            ZONES.forEach((zone, zIdx) => {
+                const allDone = zone.actIndices.every(idx => completedSet.has(idx));
+                const gemEl = document.getElementById(`gem-${zIdx}`);
+                if (allDone) {
+                    gemEl.classList.remove('opacity-30', 'grayscale');
+                    gemEl.classList.add('gem-earned');
+                } else {
+                    gemEl.classList.add('opacity-30', 'grayscale');
+                    gemEl.classList.remove('gem-earned');
+                }
+            });
+        }
+
+        function renderMapState() {
+            ZONES.forEach((zone, zIdx) => {
+                const doneCount = zone.actIndices.filter(idx => completedSet.has(idx)).length;
+                const totalCount = zone.actIndices.length;
+                document.getElementById(`zone-status-${zIdx}`).textContent = `${doneCount}/${totalCount} Tamamlandı`;
+
+                const zoneGem = document.getElementById(`zone-gem-${zIdx}`);
+                if (doneCount === totalCount) {
+                    zoneGem.classList.remove('opacity-30', 'grayscale');
+                } else {
+                    zoneGem.classList.add('opacity-30', 'grayscale');
+                }
+
+                const lockEl = document.getElementById(`zone-lock-${zIdx}`);
+                if (zIdx === 0) {
+                    lockEl.classList.add('hidden');
+                } else {
+                    const prevZone = ZONES[zIdx - 1];
+                    const prevDone = prevZone.actIndices.every(idx => completedSet.has(idx));
+                    if (prevDone) {
+                        lockEl.classList.add('hidden');
+                    } else {
+                        lockEl.classList.remove('hidden');
+                    }
+                }
+            });
+        }
+
+        /* =========================================================
+           GERİ BİLDİRİM & KONFETİ
+           ========================================================= */
+        let feedbackTimer = null;
+        function showFeedback(isSuccess, customMsg) {
+            const banner = document.getElementById('feedback-banner');
+            const icon = document.getElementById('feedback-icon');
+            const text = document.getElementById('feedback-text');
+            clearTimeout(feedbackTimer);
+
+            banner.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 px-8 py-4 rounded-3xl shadow-2xl font-bold text-2xl sm:text-3xl flex items-center gap-3 animate-pop-in border-4';
+            if (isSuccess) {
+                banner.classList.add('bg-emerald-500', 'text-white', 'border-emerald-200');
+                icon.textContent = '✅';
+                text.textContent = customMsg || (Math.random() > 0.5 ? 'HARİKA!' : 'DOĞRU!');
+                spawnConfetti(18);
+            } else {
+                banner.classList.add('bg-rose-500', 'text-white', 'border-rose-200');
+                icon.textContent = '🔄';
+                text.textContent = customMsg || 'TEKRAR DENE!';
+            }
+            banner.classList.remove('hidden');
+            feedbackTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 1300);
+        }
+
+        function spawnConfetti(count = 20) {
+            const container = document.getElementById('confetti-container');
+            const emojis = ['⭐', '🌟', '✨', '🎉', '💫'];
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece text-2xl sm:text-3xl';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = (Math.random() * 94 + 3) + 'vw';
+                el.style.animationDuration = (Math.random() * 1.2 + 1.4) + 's';
+                el.style.animationDelay = (Math.random() * 0.3) + 's';
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 3000);
+            }
+        }
+
+        /* =========================================================
+           ETKİNLİK TAMAMLAMA VE İLERLEME
+           ========================================================= */
+        function completeCurrentActivity() {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            const wasCompleted = completedSet.has(currentActIndex);
+            completedSet.add(currentActIndex);
+            updateHUD();
+
+            const zone = ZONES[currentZoneId];
+            const isZoneJustDone = !wasCompleted && zone.actIndices.every(idx => completedSet.has(idx));
+
+            showFeedback(true, isZoneJustDone ? `${zone.gem} TAŞ KAZANDIN!` : 'HARİKA!');
+
+            setTimeout(() => {
+                isTransitioning = false;
+                if (completedSet.size === 15) {
+                    showFinal();
+                    return;
+                }
+                // Aynı bölgedeki sonraki etkinlik
+                const posInZone = zone.actIndices.indexOf(currentActIndex);
+                if (posInZone < zone.actIndices.length - 1) {
+                    currentActIndex = zone.actIndices[posInZone + 1];
+                    loadActivity(currentActIndex);
+                } else {
+                    showMap();
+                }
+            }, 1450);
+        }
+
+        /* =========================================================
+           ETKİNLİK YÜKLEYİCİ
+           ========================================================= */
+        function loadActivity(index) {
+            hideAllScreens();
+            document.getElementById('screen-activity').classList.remove('hidden');
+            document.getElementById('btn-home-map').classList.remove('hidden');
+
+            const act = ACTIVITIES[index];
+            const zone = ZONES[act.zone];
+
+            const card = document.getElementById('activity-card');
+            card.className = `rounded-[2.25rem] p-5 sm:p-8 shadow-2xl border-4 border-white w-full min-h-[460px] flex flex-col justify-between ${zone.bgClass}`;
+
+            document.getElementById('act-character').textContent = zone.char;
+            document.getElementById('act-badge').textContent = `${zone.name} • ETKİNLİK ${act.id}/15`;
+            document.getElementById('act-prompt').textContent = act.prompt;
+
+            // Adım noktaları
+            const dotsEl = document.getElementById('act-step-dots');
+            dotsEl.innerHTML = '';
+            zone.actIndices.forEach(idx => {
+                const dot = document.createElement('span');
+                const isDone = completedSet.has(idx);
+                const isCurr = idx === index;
+                dot.className = `w-4 h-4 rounded-full border-2 border-white ${isDone ? 'bg-emerald-500' : (isCurr ? 'bg-amber-400 scale-125' : 'bg-white/60')}`;
+                dotsEl.appendChild(dot);
+            });
+
+            const stage = document.getElementById('act-stage');
+            const pool = document.getElementById('act-pool');
+            stage.innerHTML = '';
+            pool.innerHTML = '';
+
+            if (act.type === 'dragdrop' || act.type === 'fill') {
+                renderDragDropActivity(act, stage, pool);
+            } else if (act.type === 'mcq') {
+                renderMCQActivity(act, stage, pool);
+            } else if (act.type === 'match') {
+                renderMatchActivity(act, stage, pool);
+            } else if (act.type === 'sort') {
+                renderSortActivity(act, stage, pool);
+            } else if (act.type === 'fix') {
+                renderFixActivity(act, stage, pool);
+            }
+        }
+
+        /* =========================================================
+           POINTER EVENTS TABANLI GERÇEK SÜRÜKLEME YARDIMCISI
+           ========================================================= */
+        function makeDraggable(el, payload, onDropCallback) {
+            el.classList.add('draggable-card');
+            el.addEventListener('pointerdown', (e) => {
+                if (isTransitioning || el.dataset.locked === 'true') return;
+                e.preventDefault();
+                const rect = el.getBoundingClientRect();
+
+                // Hayalet (kayan) kopya oluştur
+                const ghost = el.cloneNode(true);
+                ghost.classList.add('floating-ghost');
+                ghost.style.width = rect.width + 'px';
+                ghost.style.height = rect.height + 'px';
+                ghost.style.left = e.clientX + 'px';
+                ghost.style.top = e.clientY + 'px';
+                document.body.appendChild(ghost);
+
+                el.style.opacity = '0.35';
+                el.setPointerCapture(e.pointerId);
+
+                activeDrag = {
+                    el, ghost, payload,
+                    pointerId: e.pointerId,
+                    onDropCallback
+                };
+
+                const moveHandler = (ev) => {
+                    if (!activeDrag || ev.pointerId !== activeDrag.pointerId) return;
+                    ghost.style.left = ev.clientX + 'px';
+                    ghost.style.top = ev.clientY + 'px';
+
+                    // Altındaki hedefi vurgula
+                    document.querySelectorAll('.drop-zone').forEach(dz => dz.classList.remove('highlight'));
+                    const target = findDropZoneUnder(ev.clientX, ev.clientY);
+                    if (target && target.dataset.filled !== 'true') {
+                        target.classList.add('highlight');
+                    }
+                };
+
+                const upHandler = (ev) => {
+                    if (!activeDrag || ev.pointerId !== activeDrag.pointerId) return;
+                    el.removeEventListener('pointermove', moveHandler);
+                    el.removeEventListener('pointerup', upHandler);
+                    el.removeEventListener('pointercancel', upHandler);
+
+                    document.querySelectorAll('.drop-zone').forEach(dz => dz.classList.remove('highlight'));
+                    const target = findDropZoneUnder(ev.clientX, ev.clientY);
+
+                    ghost.remove();
+                    el.style.opacity = '1';
+
+                    const cb = activeDrag.onDropCallback;
+                    const data = activeDrag.payload;
+                    activeDrag = null;
+
+                    if (cb) cb(target, data, el);
+                };
+
+                el.addEventListener('pointermove', moveHandler);
+                el.addEventListener('pointerup', upHandler);
+                el.addEventListener('pointercancel', upHandler);
+            });
+        }
+
+        function findDropZoneUnder(x, y) {
+            const zones = document.querySelectorAll('.drop-zone');
+            for (const dz of zones) {
+                const r = dz.getBoundingClientRect();
+                if (x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12) {
+                    return dz;
+                }
+            }
+            return null;
+        }
+
+        /* =========================================================
+           1) SÜRÜKLE-BIRAK & BOŞLUK DOLDURMA
+           ========================================================= */
+        function renderDragDropActivity(act, stage, pool) {
+            let totalBlanks = 0;
+            let filledBlanks = 0;
+
+            const buildRow = (labelText, sequence, answers) => {
+                const rowWrap = document.createElement('div');
+                rowWrap.className = 'flex flex-wrap items-center justify-center gap-2 sm:gap-4 bg-white/60 p-4 rounded-3xl border-2 border-white shadow-inner';
+
+                if (labelText) {
+                    const lbl = document.createElement('span');
+                    lbl.className = 'font-bold text-indigo-800 bg-indigo-100 px-3 py-1 rounded-xl text-base sm:text-lg mr-1';
+                    lbl.textContent = labelText;
+                    rowWrap.appendChild(lbl);
+                }
+
+                let ansIdx = 0;
+                sequence.forEach((item) => {
+                    if (item === null) {
+                        const expected = answers[ansIdx++];
+                        totalBlanks++;
+                        const slot = document.createElement('div');
+                        slot.className = 'drop-zone w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-dashed border-indigo-400 bg-white/90 flex items-center justify-center text-3xl sm:text-4xl font-bold text-indigo-400 shadow-inner';
+                        slot.textContent = '?';
+                        slot.dataset.expected = String(expected);
+                        slot.dataset.filled = 'false';
+                        rowWrap.appendChild(slot);
+                    } else {
+                        const box = document.createElement('div');
+                        box.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-4 border-indigo-200 flex flex-col items-center justify-center shadow-md';
+                        box.innerHTML = `<span class="text-3xl sm:text-4xl font-bold text-slate-800">${item}</span>`;
+                        rowWrap.appendChild(box);
+                    }
+                });
+                return rowWrap;
+            };
+
+            if (act.dualRows) {
+                act.dualRows.forEach(r => stage.appendChild(buildRow(r.label, r.sequence, r.answers)));
+            } else {
+                stage.appendChild(buildRow(null, act.sequence, act.answers));
+            }
+
+            // Alt sürüklenebilir kart havuzu
+            act.pool.forEach(val => {
+                const card = document.createElement('div');
+                card.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 border-4 border-amber-100 flex items-center justify-center text-3xl sm:text-4xl font-bold text-amber-950 card-3d';
+                card.textContent = val;
+                makeDraggable(card, { val }, (target, data, el) => {
+                    if (!target || target.dataset.filled === 'true') return;
+                    if (String(target.dataset.expected) === String(data.val)) {
+                        target.dataset.filled = 'true';
+                        target.textContent = data.val;
+                        target.className = 'drop-zone w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-emerald-400 border-4 border-emerald-100 flex items-center justify-center text-3xl sm:text-4xl font-bold text-white shadow-lg animate-pop-in';
+                        el.dataset.locked = 'true';
+                        el.style.visibility = 'hidden';
+                        filledBlanks++;
+                        if (filledBlanks === totalBlanks) {
+                            completeCurrentActivity();
+                        } else {
+                            showFeedback(true, 'DOĞRU!');
+                        }
+                    } else {
+                        target.classList.add('animate-shake');
+                        setTimeout(() => target.classList.remove('animate-shake'), 400);
+                        showFeedback(false, 'TEKRAR DENE!');
+                    }
+                });
+                pool.appendChild(card);
+            });
+        }
+
+        /* =========================================================
+           2) ÇOKTAN SEÇMELİ
+           ========================================================= */
+        function renderMCQActivity(act, stage, pool) {
+            const row = document.createElement('div');
+            row.className = 'flex flex-wrap items-center justify-center gap-3 sm:gap-4 bg-white/60 p-5 rounded-3xl border-2 border-white shadow-inner';
+            act.sequence.forEach(item => {
+                const box = document.createElement('div');
+                if (item === '?') {
+                    box.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-dashed border-amber-500 bg-amber-50 flex items-center justify-center text-4xl font-bold text-amber-600';
+                    box.textContent = '?';
+                    box.id = 'mcq-target-box';
+                } else {
+                    box.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-4 border-indigo-200 flex items-center justify-center text-3xl sm:text-4xl font-bold text-slate-800 shadow-md';
+                    box.textContent = item;
+                }
+                row.appendChild(box);
+            });
+            stage.appendChild(row);
+
+            act.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'w-24 h-20 sm:w-28 sm:h-24 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 hover:from-sky-500 hover:to-blue-700 border-4 border-sky-200 text-white text-3xl sm:text-4xl font-bold card-3d transition-transform hover:scale-105';
+                btn.textContent = opt;
+                btn.onclick = () => {
+                    if (isTransitioning) return;
+                    if (opt === act.answer) {
+                        const targetBox = document.getElementById('mcq-target-box');
+                        targetBox.textContent = opt;
+                        targetBox.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-emerald-400 border-4 border-emerald-100 flex items-center justify-center text-4xl font-bold text-white shadow-lg animate-pop-in';
+                        completeCurrentActivity();
+                    } else {
+                        btn.classList.add('animate-shake');
+                        setTimeout(() => btn.classList.remove('animate-shake'), 400);
+                        showFeedback(false, 'TEKRAR DENE!');
+                    }
+                };
+                pool.appendChild(btn);
+            });
+        }
+
+        /* =========================================================
+           3) GERÇEK EŞLEŞTİRME (Sürükle-Bırak ile)
+           ========================================================= */
+        function renderMatchActivity(act, stage, pool) {
+            const container = document.createElement('div');
+            container.className = 'w-full max-w-2xl grid grid-cols-2 gap-4 sm:gap-10 items-center';
+
+            const leftCol = document.createElement('div');
+            leftCol.className = 'flex flex-col gap-3 sm:gap-4';
+            const rightCol = document.createElement('div');
+            rightCol.className = 'flex flex-col gap-3 sm:gap-4';
+
+            let matchedCount = 0;
+            const totalPairs = act.pairs.length;
+
+            // Sol Sütun (Sürüklenebilir Kartlar)
+            act.pairs.forEach((p, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-gradient-to-b from-indigo-400 to-indigo-600 text-white font-bold text-xl sm:text-2xl py-4 px-3 rounded-2xl border-4 border-indigo-200 text-center card-3d';
+                card.textContent = p.left;
+
+                const expectedKey = act.customMatchKey ? p.matchId : p.right;
+                makeDraggable(card, { expectedKey, label: p.left, idx }, (target, data, el) => {
+                    if (!target || target.dataset.filled === 'true') return;
+                    if (target.dataset.matchKey === data.expectedKey) {
+                        target.dataset.filled = 'true';
+                        target.classList.remove('border-dashed', 'bg-white/90', 'border-indigo-400');
+                        target.classList.add('bg-emerald-400', 'border-emerald-100', 'text-white', 'animate-pop-in');
+                        target.innerHTML = `<span class="text-sm block opacity-90">${data.label}</span><span>${target.dataset.display}</span>`;
+
+                        el.dataset.locked = 'true';
+                        el.classList.remove('from-indigo-400', 'to-indigo-600');
+                        el.classList.add('from-emerald-400', 'to-emerald-600', 'opacity-60');
+                        el.textContent = '✅ ' + data.label;
+
+                        matchedCount++;
+                        if (matchedCount === totalPairs) {
+                            completeCurrentActivity();
+                        } else {
+                            showFeedback(true, 'DOĞRU!');
+                        }
+                    } else {
+                        target.classList.add('animate-shake');
+                        setTimeout(() => target.classList.remove('animate-shake'), 400);
+                        showFeedback(false, 'TEKRAR DENE!');
+                    }
+                });
+                leftCol.appendChild(card);
+            });
+
+            // Sağ Sütun (Bırakma Hedefleri)
+            act.shuffledRight.forEach(item => {
+                const display = act.customMatchKey ? item.text : item;
+                const key = act.customMatchKey ? item.matchId : item;
+
+                const dz = document.createElement('div');
+                dz.className = 'drop-zone bg-white/90 border-4 border-dashed border-indigo-400 text-indigo-900 font-bold text-xl sm:text-2xl py-4 px-3 rounded-2xl text-center shadow-inner';
+                dz.textContent = display;
+                dz.dataset.matchKey = key;
+                dz.dataset.display = display;
+                dz.dataset.filled = 'false';
+                rightCol.appendChild(dz);
+            });
+
+            container.appendChild(leftCol);
+            container.appendChild(rightCol);
+            stage.appendChild(container);
+
+            pool.innerHTML = `<span class="text-indigo-900/80 font-bold text-base sm:text-lg bg-white/60 px-4 py-2 rounded-full">⬅️ Soldaki kartı sağdaki doğru kutuya sürükle!</span>`;
+        }
+
+        /* =========================================================
+           4) GERÇEK SAYI SIRALAMA (Sürükleyerek Yer Değiştirme)
+           ========================================================= */
+        function renderSortActivity(act, stage, pool) {
+            let currentOrder = [...act.items];
+
+            const renderOrder = () => {
+                stage.innerHTML = '';
+                const track = document.createElement('div');
+                track.className = 'flex flex-wrap items-center justify-center gap-3 sm:gap-4 bg-white/60 p-5 rounded-3xl border-2 border-white shadow-inner';
+
+                currentOrder.forEach((val, idx) => {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'drop-zone relative flex flex-col items-center';
+                    wrap.dataset.index = String(idx);
+                    wrap.dataset.filled = 'false';
+
+                    const card = document.createElement('div');
+                    if (act.theme === 'train') {
+                        card.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-blue-400 to-blue-600 border-4 border-blue-200 flex items-center justify-center text-3xl sm:text-4xl font-bold text-white card-3d';
+                        card.innerHTML = `<span>${val}</span>`;
+                        wrap.appendChild(card);
+                        const wheels = document.createElement('div');
+                        wheels.className = 'flex justify-between w-14 -mt-2 text-base';
+                        wheels.innerHTML = `<span class="train-wheel inline-block">⚙️</span><span class="train-wheel inline-block">⚙️</span>`;
+                        wrap.appendChild(wheels);
+                    } else {
+                        card.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 border-4 border-amber-200 flex items-center justify-center text-3xl sm:text-4xl font-bold text-white card-3d';
+                        card.textContent = val;
+                        wrap.appendChild(card);
+                    }
+
+                    makeDraggable(card, { fromIdx: idx }, (target, data) => {
+                        if (!target || target.dataset.index === undefined) return;
+                        const toIdx = parseInt(target.dataset.index, 10);
+                        if (toIdx === data.fromIdx) return;
+                        // Yer değiştir
+                        const temp = currentOrder[data.fromIdx];
+                        currentOrder[data.fromIdx] = currentOrder[toIdx];
+                        currentOrder[toIdx] = temp;
+                        renderOrder();
+
+                        // Otomatik doğruluk kontrolü
+                        const isCorrect = currentOrder.every((v, i) => v === act.correctOrder[i]);
+                        if (isCorrect) {
+                            completeCurrentActivity();
+                        }
+                    });
+
+                    track.appendChild(wrap);
+                });
+
+                stage.appendChild(track);
+            };
+
+            renderOrder();
+
+            const checkBtn = document.createElement('button');
+            checkBtn.className = 'bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xl px-8 py-3 rounded-full card-3d border-4 border-emerald-200';
+            checkBtn.textContent = 'KONTROL ET ✅';
+            checkBtn.onclick = () => {
+                if (isTransitioning) return;
+                const isCorrect = currentOrder.every((v, i) => v === act.correctOrder[i]);
+                if (isCorrect) {
+                    completeCurrentActivity();
+                } else {
+                    stage.classList.add('animate-shake');
+                    setTimeout(() => stage.classList.remove('animate-shake'), 400);
+                    showFeedback(false, 'TEKRAR DENE!');
+                }
+            };
+            pool.appendChild(checkBtn);
+        }
+
+        /* =========================================================
+           5) HATALI SAYIYI BUL VE DÜZELT
+           ========================================================= */
+        function renderFixActivity(act, stage, pool) {
+            let selectedWrong = false;
+
+            const row = document.createElement('div');
+            row.className = 'flex flex-wrap items-center justify-center gap-3 sm:gap-4 bg-white/60 p-5 rounded-3xl border-2 border-white shadow-inner';
+
+            act.sequence.forEach((val, idx) => {
+                const box = document.createElement('button');
+                box.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-4 border-indigo-200 flex items-center justify-center text-3xl sm:text-4xl font-bold text-slate-800 shadow-md transition-all';
+                box.textContent = val;
+
+                box.onclick = () => {
+                    if (isTransitioning || selectedWrong) return;
+                    if (idx === act.wrongIndex) {
+                        selectedWrong = true;
+                        box.className = 'drop-zone w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-rose-100 border-4 border-dashed border-rose-500 flex items-center justify-center text-3xl sm:text-4xl font-bold text-rose-600 shadow-inner animate-pulse';
+                        box.dataset.expected = String(act.correctValue);
+                        box.dataset.filled = 'false';
+                        showFeedback(true, 'ŞİMDİ DOĞRUYU SÜRÜKLE!');
+                    } else {
+                        box.classList.add('animate-shake');
+                        setTimeout(() => box.classList.remove('animate-shake'), 400);
+                        showFeedback(false, 'TEKRAR DENE!');
+                    }
+                };
+                row.appendChild(box);
+            });
+            stage.appendChild(row);
+
+            act.pool.forEach(val => {
+                const card = document.createElement('div');
+                card.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-purple-400 to-purple-600 border-4 border-purple-200 flex items-center justify-center text-3xl sm:text-4xl font-bold text-white card-3d';
+                card.textContent = val;
+
+                makeDraggable(card, { val }, (target, data, el) => {
+                    if (!selectedWrong) {
+                        showFeedback(false, 'ÖNCE HATALI SAYIYA DOKUN!');
+                        return;
+                    }
+                    if (!target || target.dataset.filled === 'true') return;
+                    if (String(target.dataset.expected) === String(data.val)) {
+                        target.dataset.filled = 'true';
+                        target.textContent = data.val;
+                        target.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-emerald-400 border-4 border-emerald-100 flex items-center justify-center text-3xl sm:text-4xl font-bold text-white shadow-lg animate-pop-in';
+                        el.style.visibility = 'hidden';
+                        completeCurrentActivity();
+                    } else {
+                        target.classList.add('animate-shake');
+                        setTimeout(() => target.classList.remove('animate-shake'), 400);
+                        showFeedback(false, 'TEKRAR DENE!');
+                    }
+                });
+                pool.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>

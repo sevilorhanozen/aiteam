@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Çubuk Bankası</title>
+<meta name="claude:search" content="Birinci sınıf onluk ve birlik sınıf oyunu. Üç grup sırayla iki zar atar: mor zar onluk, beyaz zar birlik sayısını verir. Gruplar sayıyı defterine çizer, tahta kontrol eder, her turda en büyük sayıyı bulan grup yıldız alır. Akıllı tahta için büyük ekranlı, sesli ve süreli oyun.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e3f3f6;--card:#fff;--ink:#1d3557;--muted:#5b7089;--dice:#fff;--pip:#1d3557;--line:#c9dde3;--btn:#f4a300;--btnink:#1d3557;--tc:#8e5bd6;
+--c2:#2e86de;--c3:#2a9d5c;--c5:#e4572e;--i2:#fff;--i3:#fff;--i5:#fff}
+
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);transition:background .5s;color:var(--ink);font-family:"Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500}
+main{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:16px;align-items:start}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+h1{margin:0 0 8px;font-size:1.6rem;font-weight:800}
+.panel{background:var(--card);border-radius:20px;padding:16px;border:2px solid var(--line)}
+.dices{display:flex;gap:4%;justify-content:center}
+.dw{display:flex;flex-direction:column;align-items:center;gap:6px}
+.die{width:min(38vw,140px);aspect-ratio:1;background:var(--dice);border-radius:18px;border:4px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:16%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 0 rgba(29,53,87,.25),0 14px 24px rgba(0,0,0,.18)}
+.die span{width:70%;height:70%;border-radius:50%;place-self:center}
+.die span.on{background:var(--pip)}
+#d1{border-color:var(--tc)}#d1 span.on{background:var(--tc)}
+.lab{font-weight:800;color:var(--muted)}
+button,summary{font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation}
+#rollBtn{background:var(--btn);color:var(--btnink);border:0;border-radius:16px;padding:12px;font-size:1.5rem;min-height:56px;width:100%;margin-top:12px;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+#rollBtn:active{transform:translateY(3px);box-shadow:none}
+#rollBtn:disabled{opacity:.5}
+#result{margin-top:10px;min-height:5em;text-align:center;color:var(--muted)}
+#result .who{font-size:1.3rem;color:var(--ink);font-weight:800}
+.step{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.3rem;color:var(--ink);margin-top:4px}
+.step b{font-size:2.2rem;line-height:1}
+.step em{color:var(--muted);font-style:normal;font-size:.9em}
+.dot{width:1em;height:1em;border-radius:50%;background:var(--ink)}.dot.t{background:var(--tc)}
+#timer{margin-top:8px;text-align:center;font-weight:800}
+#timer[hidden]{display:none}
+#tbar{height:14px;border-radius:8px;background:var(--bg);overflow:hidden;margin-bottom:4px}
+#tbar i{display:block;height:100%;width:100%;background:var(--btn);transition:width 1s linear}
+#nextBtn{background:var(--ink);color:var(--card);border:0;border-radius:16px;padding:12px;width:100%;font-size:1.3rem;min-height:56px;margin-top:8px}
+#nextBtn[hidden]{display:none}
+#info{margin-top:8px;color:var(--muted);text-align:center}
+.set{margin-top:10px;color:var(--muted)}
+.set summary{padding:6px 0}
+.goal{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.goal button,.reset{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:6px 14px;font-size:1rem}
+.goal button.sel{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.reset{margin:8px 8px 0 0}
+.groups{display:grid;grid-template-columns:1fr;gap:12px}
+.g{background:var(--card);border-radius:20px;border:3px solid var(--gc);padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.g.cur{box-shadow:0 0 0 6px var(--gc),0 10px 24px rgba(0,0,0,.2)}
+.g h2{margin:0;font-size:1.4rem;font-weight:800;display:flex;align-items:center;gap:8px}
+.g h2::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--gc);flex:none}
+.st{margin-left:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:120px}
+.col{background:var(--bg);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.col small{color:var(--muted)}
+.items{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.rod{width:16px;height:70px;border-radius:4px;border:2px solid var(--gc);background:repeating-linear-gradient(to bottom,var(--gc) 0 calc(10% - 2px),transparent calc(10% - 2px) 10%)}
+.cube{width:22px;height:22px;border-radius:5px;background:var(--gc)}
+.num{min-height:2.4em}.num b{font-size:1.8rem}
+.turn{text-align:center;padding:8px;border-radius:12px;font-weight:800;background:var(--bg);color:transparent}
+.cur .turn{background:var(--gc);color:var(--gi)}
+.win{position:fixed;inset:0;background:rgba(16,35,46,.82);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px;overflow:hidden}
+.win[hidden]{display:none}
+.win .box{position:relative;z-index:1;background:var(--card);border:4px solid var(--ink);border-radius:24px;padding:24px 32px;text-align:center;max-width:460px}
+.win h2{margin:0 0 8px;font-size:1.8rem}
+.win .big{font-size:4rem}
+.win p{margin:4px 0}
+.win button{background:var(--btn);color:var(--btnink);border:0;border-radius:14px;padding:12px 28px;font-size:1.3rem;margin-top:8px}
+.rank{list-style:none;padding:0;margin:8px 0;text-align:left}
+.rank li{display:flex;align-items:center;gap:8px;padding:3px 0}
+.rank i{width:1em;height:1em;border-radius:50%;background:var(--gc);flex:none}
+.cf{position:absolute;top:-24px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fs{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;font-size:1.4rem;min-width:48px;min-height:48px;padding:0 10px;margin-bottom:8px}
+#start{z-index:30}
+.win button.alt{background:none;color:var(--muted);border:2px solid var(--line);margin-left:8px}
+#toast{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 20px;border-radius:14px;z-index:40;max-width:90vw;text-align:center}
+#toast[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.cf{display:none}}
+@media (min-aspect-ratio:4/3) and (min-width:900px){
+ html,body{height:100%;overflow:hidden}body{user-select:none;-webkit-user-select:none}
+ main{max-width:none;height:100dvh;margin:0;padding:1.2vh 1.2vw;gap:1.2vw;grid-template-columns:28vw 1fr;align-items:stretch}
+ .panel{padding:1.4vh 1.2vw;overflow:hidden}
+ h1{font-size:4.4vh;margin-bottom:1vh}
+ .die{width:min(10.5vw,21vh)}.lab{font-size:2.4vh}
+ #rollBtn{font-size:4vh;min-height:8.5vh}#nextBtn{font-size:3.6vh;min-height:9vh}
+ #result{min-height:17vh}#result .who{font-size:3.6vh}.step{font-size:3.4vh}.step b{font-size:6vh}
+ #timer{font-size:3vh}#tbar{height:1.6vh}
+ #info{font-size:2.8vh}.set{font-size:2.6vh}.goal button,.reset{font-size:2.6vh;min-height:6vh;padding:.8vh 1.2vw}
+ .groups{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;gap:1.2vw;height:100%;min-height:0}
+ .g{padding:1.4vh 1vw;gap:1.2vh;min-height:0}.g h2{font-size:5vh}.g h2::before{width:4.6vh;height:4.6vh}
+ .cols{flex:1;min-height:0}.col{min-height:0;overflow:hidden}.col small{font-size:2.8vh}
+ .rod{width:2.6vh;height:17vh}.cube{width:4vh;height:4vh}.items{gap:.9vh}
+ .num{font-size:3vh}.num b{font-size:6vh}.turn{font-size:3vh;padding:1.2vh}
+ .fs{min-width:7vh;min-height:7vh;font-size:3.6vh}#toast{font-size:3vh}
+ .win .box{padding:4vh 4vw;max-width:62vw}.win h2{font-size:6vh}.win .big{font-size:12vh}.win p,.rank li{font-size:3.4vh}.win button{font-size:4vh;padding:1.6vh 4vw}
+}
+:root{color-scheme:light}
+body{background:var(--th,#1d3557);transition:background .5s}
+.panel{background:#1d3557;background:color-mix(in srgb,var(--th,#1d3557) 78%,#000);border:2px solid rgba(255,255,255,.35);color:#fff;overflow-y:auto}
+.panel h1,#result .who,.step,#timer,.set,.set summary,.goal span{color:#fff}
+#result,#info,.lab{color:rgba(255,255,255,.88)}
+.step em{color:rgba(255,255,255,.75)}
+.dot{background:#fff}.dot.t{background:#c3a4ff}
+#tbar{background:rgba(255,255,255,.25)}#tbar i{background:#fff}
+#rollBtn,#nextBtn{background:#fff;color:#1d3557}
+.goal button,.reset{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.4)}
+.goal button.sel{background:#fff;color:#1d3557;border-color:#fff}
+.g{background:#fff;background:color-mix(in srgb,var(--gc) 14%,#fff);color:#1d3557}
+.g.cur{box-shadow:0 0 0 6px #fff,0 12px 28px rgba(0,0,0,.35)}
+.col{background:rgba(255,255,255,.7)}.col small{color:#35506f}
+.turn{background:rgba(255,255,255,.55)}.cur .turn{background:var(--gc);color:#fff}
+@media (min-aspect-ratio:4/3) and (min-width:900px){
+ .panel{overflow-y:auto;overflow-x:hidden}
+ .set,.set summary{font-size:2.4vh}.goal button,.reset{font-size:2.2vh;min-height:5vh;padding:.6vh 1vw}
+ #result{min-height:14vh}
+}
+
+/* Çiz yönergesi: kelimeler alt alta düşmesin, tek satırda kalsın */
+.step{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:.5em;margin-top:.4em}
+.step b{flex:none}
+.step .tx{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.1;min-width:0}
+.step .w{display:inline;white-space:nowrap;font-weight:800}
+.step .tx .w+.w{margin-left:.3em}
+.step .tx{display:block}
+.step .tx em{display:block;white-space:nowrap;font-size:.6em;margin-top:.15em}
+.step .ico{flex:none}
+.step .dot{width:.9em;height:.9em}
+.rodi{width:.45em;height:1.5em;border-radius:.2em;background:#c3a4ff}
+@media (min-aspect-ratio:4/3) and (min-width:900px){
+ .step{font-size:3.6vh}.step b{font-size:7vh}
+}
+
+.rank .rt{flex:1}.rank small{opacity:.75}
+.win button.sb{background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:14px;padding:8px 14px;font-size:1.05rem;margin:0;white-space:nowrap;flex:none}
+.win button.sb.on{background:#ffd23f;border-color:#e0a800}
+.rank li{padding:6px 0}
+@media (min-aspect-ratio:4/3) and (min-width:900px){
+ .win button.sb{font-size:3vh;padding:1.2vh 1.4vw;min-height:7vh}
+ .win .box{max-width:70vw}.win small{font-size:2.8vh}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="panel">
+ <h1>Çubuk Bankası</h1>
+ <div class="dices">
+  <div class="dw"><div class="die" id="d1" role="button" aria-label="Onluk zarı"></div><div class="lab">ONLUK zarı</div></div>
+  <div class="dw"><div class="die" id="d2" role="button" aria-label="Birlik zarı"></div><div class="lab">BİRLİK zarı</div></div>
+ </div>
+ <button id="rollBtn">Zarları At</button>
+ <div id="result" aria-live="polite"></div>
+ <div id="timer" hidden><div id="tbar"><i></i></div><span id="tnum"></span></div>
+ <button id="nextBtn" hidden></button>
+ <div id="info"></div>
+ <details class="set">
+  <summary>⚙ Ayarlar</summary>
+  <div class="goal"><span>Tur:</span><button data-t="2" class="sel">2</button><button data-t="3">3</button><button data-t="4">4</button></div>
+  <div class="goal"><span>Kurma süresi:</span><button data-b="20">20 sn</button><button data-b="30" class="sel">30 sn</button><button data-b="45">45 sn</button></div>
+  <button class="reset" id="resetBtn">Oyunu sıfırla</button>
+  <button class="reset" id="muteBtn" aria-pressed="false">🔊 Ses açık</button>
+  <button class="reset" id="musicBtn" aria-pressed="false">🎵 Müzik kapalı</button>
+  <button class="reset" id="fsBtn">⛶ Tam ekran</button>
+ </details>
+ <div class="win" id="win" hidden></div>
+ 
+ <div id="toast" hidden></div>
+</section>
+<section class="groups" id="groups"></section>
+</main>
+<script>
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const NAMES=["Kırmızı","Mavi","Yeşil"],COL=[5,2,3],N=NAMES.length,$=id=>document.getElementById(id);
+let cur,stars,round,turn,total=2,build=30,phase="idle",busy=false,over=false,tm=null;
+const d1=$("d1"),d2=$("d2"),res=$("result"),btn=$("rollBtn"),nb=$("nextBtn");
+const val=g=>g?g.t*10+g.o:0;
+function face(el,n){el.innerHTML="";for(let i=0;i<9;i++){const s=document.createElement("span");if(PIPS[n].includes(i))s.className="on";el.appendChild(s)}}
+function newRound(){cur=Array(N).fill(null);turn=0;phase="idle"}
+function say(){res.innerHTML='<div class="who">Sıra: '+NAMES[turn]+' Grup</div><div class="step">Zarlara dokun!</div>'}
+function init(){stopTimer();stars=Array(N).fill(0);round=1;over=false;busy=false;duck(false);$("win").hidden=true;newRound();face(d1,5);face(d2,5);nb.hidden=true;btn.disabled=false;say();render()}
+function startTimer(){stopTimer();let left=build;const bar=$("tbar").firstElementChild;$("timer").hidden=false;bar.style.width="100%";$("tnum").textContent=left+" sn";
+ setTimeout(()=>{bar.style.width="0%"},50);bar.style.transitionDuration=build+"s";
+ tm=setInterval(()=>{left--;if(left<=0){clearInterval(tm);tm=null;$("tnum").textContent="Süre doldu!";sTick();return}$("tnum").textContent=left+" sn"},1000)}
+function stopTimer(){clearInterval(tm);tm=null;$("timer").hidden=true}
+function doRoll(){
+ if(busy||over||phase!=="idle")return;
+ busy=true;btn.disabled=true;res.innerHTML='<div class="who">Zarlar dönüyor…</div>';sRoll();duck(true);
+ const D=3600,t0=Date.now();let a=0,b=0;
+ const rf=p=>{let f;do{f=1+Math.floor(Math.random()*6)}while(f===p);return f};
+ const tick=()=>{const el=Date.now()-t0;if(el>=D)return;a=rf(a);b=rf(b);face(d1,a);face(d2,b);setTimeout(tick,70+Math.pow(el/D,3)*800)};
+ tick();
+ setTimeout(()=>{
+  const t=1+Math.floor(Math.random()*6),o=1+Math.floor(Math.random()*6);
+  face(d1,t);face(d2,o);sLand();cur[turn]={t,o,shown:false};phase="building";
+  res.innerHTML=`<div class="who">${NAMES[turn]} Grup çiziyor</div><div class="step"><span class="ico rodi"></span><b>${t}</b><span class="tx"><span class="w">ONLUK</span> <span class="w">çiz</span><em>uzun çizgi</em></span></div><div class="step"><span class="ico dot"></span><b>${o}</b><span class="tx"><span class="w">BİRLİK</span> <span class="w">çiz</span><em>nokta</em></span></div>`;
+  nb.textContent="Kontrol et ✔";nb.hidden=false;render();startTimer();busy=false;setTimeout(()=>duck(false),700);
+ },D);
+}
+nb.onclick=()=>{
+ if(phase==="building"){const g=cur[turn];stopTimer();g.shown=true;phase="checked";sOk();
+  res.innerHTML=`<div class="who">${NAMES[turn]} Grup</div><div class="step"><b>${g.t}</b> onluk <b>${g.o}</b> birlik</div><div class="step">= <b>${val(g)}</b></div>`;
+  nb.textContent=turn<N-1?"Sıradaki grup ▶":"Tur sonucu ▶";render();return}
+ if(phase==="checked"){sTick();nb.hidden=true;if(turn<N-1){turn++;phase="idle";btn.disabled=false;say();render()}else endRound()}
+};
+function overlay(html,label,cb){const w=$("win");w.innerHTML='<div class="box">'+html+'<button id="ok">'+label+'</button></div>';w.hidden=false;$("ok").onclick=()=>{w.hidden=true;cb()}}
+function endRound(){
+ phase="done";const v=cur.map(val);
+ const order=v.map((x,i)=>i).sort((a,b)=>v[b]-v[a]);
+ const pick=Array(N).fill(false);
+ const rows=order.map(i=>`<li style="--gc:var(--c${COL[i]})"><i></i><span class="rt">${NAMES[i]}: <b>${v[i]}</b> <small>(${cur[i].t} onluk ${cur[i].o} birlik)</small></span><button type="button" class="sb" data-i="${i}" aria-pressed="false">☆ Yıldız ver</button></li>`).join("");
+ const last=round>=total;sBanka();render();
+ overlay(`<h2>Tur ${round} bitti!</h2><p>Defterleri kontrol edin.</p><p><small>Yarıdan fazlası doğruysa yıldız verin.</small></p><ol class="rank">${rows}</ol>`,last?"Sonuçları gör":"Sonraki tur ▶",()=>{pick.forEach((x,i)=>{if(x)stars[i]++});if(last)finish();else{round++;newRound();btn.disabled=false;say();render()}});
+ document.querySelectorAll("#win .sb").forEach(b=>b.addEventListener("click",()=>{
+  const i=+b.dataset.i;pick[i]=!pick[i];b.classList.toggle("on",pick[i]);b.setAttribute("aria-pressed",pick[i]);
+  b.textContent=pick[i]?"⭐ Yıldız verildi":"☆ Yıldız ver";sTick();
+ }));
+}
+function finish(){
+ over=true;const m=Math.max(...stars),w=NAMES.filter((_,i)=>stars[i]===m).join(" ve ");
+ duck(true);sWin();
+ overlay(`<div class="big">🏆</div><h2>${m>0?w+" Grup kazandı!":"Oyun bitti!"}</h2><p>${stars.map((s,i)=>NAMES[i]+" "+"⭐".repeat(s)).join("<br>")}</p>`,"Yeni oyun",init);
+ confetti($("win"));render();
+}
+function render(){
+ $("info").textContent="Tur "+round+" / "+total;
+ over||phase==="done"?document.body.style.removeProperty("--th"):document.body.style.setProperty("--th","var(--c"+COL[turn]+")");
+ $("groups").innerHTML=cur.map((g,i)=>{
+  const c=i===turn&&!over&&phase!=="done",k=COL[i],s=g&&g.shown;
+  return `<div class="g${c?" cur":""}" style="--gc:var(--c${k});--gi:var(--i${k})"><h2>${NAMES[i]}<span class="st">${"⭐".repeat(stars[i])}</span></h2><div class="cols"><div class="col"><small>Onluk</small><div class="items">${s?'<div class="rod"></div>'.repeat(g.t):""}</div></div><div class="col"><small>Birlik</small><div class="items">${s?'<div class="cube"></div>'.repeat(g.o):""}</div></div></div><div class="num">${s?`<b>${val(g)}</b> = ${g.t} onluk ${g.o} birlik`:g?"Çiziliyor…":"Sırasını bekliyor"}</div><div class="turn">Sıra bu grupta</div></div>`;
+ }).join("");
+}
+d1.addEventListener("click",doRoll);d2.addEventListener("click",doRoll);btn.addEventListener("click",doRoll);
+$("resetBtn").addEventListener("click",()=>{if(!busy)init()});
+document.querySelectorAll("[data-t],[data-b]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;
+ if(b.dataset.t)total=+b.dataset.t;else build=+b.dataset.b;
+ b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b));sTick();init()}));
+/* sesler */
+let ac=null,muted=false;
+function AC(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}catch(e){return null}}
+function A(){return muted?null:AC()}
+function tone(f,t,d,type,v){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=type||"sine";o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v||.2,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.05)}
+function noise(t,d,v,f){const a=A();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=b;fl.type="bandpass";fl.frequency.value=f;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(a.destination);s.start(a.currentTime+t)}
+function hit(s,v){noise(s,.07,v,500+Math.random()*500);tone(90+Math.random()*40,s,.1,"sine",v*.7);noise(s+.01,.03,v*.5,2500)}
+function sRoll(){let t=0;while(t<2.4){const k=t/2.4;noise(t,.025,.35*(1-k*.5),1800+Math.random()*3000);if(Math.random()<.5)tone(300+Math.random()*500,t,.02,"square",.03);t+=.02+Math.random()*.03+k*k*.12}let g=.5,s=2.3,v=.7;while(g>.04){hit(s,v);s+=g;g*=.62;v*=.75}}
+function sLand(){tone(120,0,.18,"sine",.4);noise(0,.06,.6,900)}
+function sTick(){tone(660,0,.08,"triangle",.15)}
+function sOk(){tone(659,0,.15,"triangle",.2);tone(880,.12,.25,"triangle",.2)}
+function sBanka(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.3,"triangle",.2));tone(1568,.34,.5,"sine",.15)}
+function sWin(){[523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.16,.28,"triangle",.22));tone(1047,1.1,.8,"sine",.2);tone(784,1.1,.8,"sine",.15)}
+function confetti(w){const cs=["#f2c200","#2e86de","#2a9d5c","#8e5bd6","#e4572e"];for(let i=0;i<40;i++){const s=document.createElement("i");s.className="cf";s.style.cssText="left:"+Math.random()*100+"%;background:"+cs[i%5]+";animation-delay:"+Math.random()*.8+"s;animation-duration:"+(2+Math.random()*1.5)+"s";w.appendChild(s)}}
+$("muteBtn").addEventListener("click",e=>{muted=!muted;e.currentTarget.textContent=muted?"🔇 Ses kapalı":"🔊 Ses açık";e.currentTarget.setAttribute("aria-pressed",muted);if(!muted)sTick()});
+/* müzik */
+let mOn=false,mT=null,mAt=0,mg=null,mStep=0;
+const MEL=[523,659,784,659,587,698,880,698,659,784,988,784,698,587,523,392],BASS=[131,131,175,175,196,196,131,131];
+function mNote(f,s,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(mg);o.start(s);o.stop(s+d+.05)}
+function mSched(){const a=AC();if(!a)return;if(!mg){mg=a.createGain();mg.gain.value=.6;const cp=a.createDynamicsCompressor();mg.connect(cp);cp.connect(a.destination)}if(mAt<a.currentTime)mAt=a.currentTime+.05;while(mAt<a.currentTime+1.5){mNote(MEL[mStep%16],mAt,.28,"triangle",.9);if(mStep%2===0)mNote(BASS[(mStep/2)%8|0],mAt,.5,"sine",1);mAt+=.3;mStep++}}
+function duck(on){if(!mg||!ac)return;const g=mg.gain;g.cancelScheduledValues(ac.currentTime);g.setTargetAtTime(on?.0001:.6,ac.currentTime,.08)}
+$("musicBtn").addEventListener("click",e=>{mOn=!mOn;if(mOn){mSched();mT=setInterval(mSched,500)}else{clearInterval(mT);mT=null;if(mg){mg.disconnect();mg=null}}e.currentTarget.textContent=mOn?"🎵 Müzik açık":"🎵 Müzik kapalı";e.currentTarget.setAttribute("aria-pressed",mOn)});
+/* tam ekran ve ekranı açık tut */
+function noFs(){toast("Tam ekran açılmadı. Tarayıcıda F11 tuşuna basın ya da bağlantıyı doğrudan tarayıcıda açın.")}
+function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},6000)}
+function toggleFs(){const d=document,e=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const r=e.requestFullscreen||e.webkitRequestFullscreen;if(!r)return noFs();const p=r.call(e);if(p&&p.catch)p.catch(noFs)}}catch(x){noFs()}}
+$("fsBtn").addEventListener("click",toggleFs);
+function fsUi(){const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$("fsBtn").textContent=on?"✕ Tam ekrandan çık":"⛶ Tam ekran"}
+document.addEventListener("fullscreenchange",fsUi);document.addEventListener("webkitfullscreenchange",fsUi);
+
+let wl=null;async function keepAwake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){}}
+document.addEventListener("click",keepAwake);
+init();
+</script>
+</body>
+</html>

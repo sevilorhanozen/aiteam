@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onluk Kule</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--g:#fb8c00}
+body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;background:var(--g);transition:background .4s;color:#333;min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:900px;padding:12px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:clamp(44px,11vw,80px);margin:30px 0 0;text-align:center;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.center{display:flex;flex-direction:column;align-items:center;gap:24px}
+button{font:inherit;font-weight:bold;border:none;border-radius:18px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2);transition:transform .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.play{font-size:70px;width:150px;height:150px;border-radius:50%;background:#fff;color:#fb8c00}
+#groups{display:flex;gap:12px;justify-content:center}
+.dot{width:44px;height:44px;border-radius:50%;background:var(--c);opacity:.5;border:4px solid #fff}
+.dot.on{opacity:1;transform:scale(1.35);box-shadow:0 0 0 4px #fff}
+#turnbox{background:#fff;border-radius:20px;padding:10px 16px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.2);border:6px solid var(--g)}
+#turnbox .gname{font-size:clamp(30px,8vw,48px);font-weight:bold;color:var(--g);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+#turnbox .kid{font-size:clamp(26px,7vw,40px);font-weight:bold;color:#333}
+#main{display:flex;gap:14px;align-items:flex-start}
+#left{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+#tower{display:flex;flex-direction:column-reverse;gap:3px;width:56px;padding:6px;background:#fff;border-radius:12px;border:4px solid #fff}
+#tower i{height:22px;border-radius:5px;background:#e0e0e0}
+#stage{display:flex;align-items:center;justify-content:center;gap:16px;min-height:120px;flex-wrap:wrap}
+.card{width:110px;height:140px;border-radius:16px;background:#fff;border:6px solid var(--g);display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:bold;color:#333;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.back{background:repeating-linear-gradient(45deg,#fff,#fff 10px,#ffffffaa 10px,#ffffffaa 20px);color:#333;font-size:22px;text-align:center;cursor:pointer;animation:pulse 1.2s infinite;border:6px solid #fff;background-color:var(--g)}
+.back.spin{width:260px;font-size:34px;background:#fff;color:#333;border-color:#333}
+.say{font-size:clamp(24px,6vw,36px);font-weight:bold;color:#2e7d32;background:#fff;padding:8px 18px;border-radius:14px}
+#kids{display:flex;gap:8px;justify-content:center;align-items:center}
+.k{width:30px;height:30px;border-radius:50%;background:#fff;opacity:.55;font-size:0;display:flex;align-items:center;justify-content:center}
+.k.on{opacity:1;width:60px;height:60px;font-size:30px;color:#333;box-shadow:0 0 0 5px #333;animation:pulse 1s infinite}
+#mat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{background:#fff;border-radius:18px;border:4px solid #fff;min-height:190px;padding:8px}
+.col h2{margin:0 0 8px;text-align:center;font-size:26px;color:#fff;border-radius:10px;padding:4px}
+#tens h2,#ones h2{background:#fff;color:var(--g);border:4px solid var(--g);text-shadow:0 1px 0 rgba(0,0,0,.35);font-size:30px}
+.pieces{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center}
+.rod{display:flex;flex-direction:column;gap:2px;padding:3px;background:#90caf9;border-radius:6px}
+.rod i{width:22px;height:11px;background:#1e88e5;border-radius:2px}
+.cube{width:30px;height:30px;background:#43a047;border-radius:6px;border:3px solid #2e7d32}
+.glow .cube{background:#fdd835;border-color:#f9a825;animation:pulse .8s infinite}
+.bar{display:flex;gap:10px;justify-content:center}
+.bar button{font-size:clamp(20px,5vw,32px);padding:16px 14px;color:#fff;flex:1}
+#bOn,#bTek{background:#fff;color:var(--g);border:4px solid var(--g);text-shadow:0 1px 0 rgba(0,0,0,.35)}#bOk{background:#fb8c00}
+#swap{font-size:clamp(22px,6vw,32px);padding:14px 20px;background:#fdd835;color:#5d4037;animation:pulse .8s infinite;align-self:center}
+.shake{animation:shake .4s}
+#x{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:clamp(180px,55vw,380px);background:rgba(255,255,255,.7);z-index:8;pointer-events:none;animation:shake .4s}
+#win{position:fixed;inset:0;background:rgba(255,255,255,.95);display:none;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(40px,11vw,80px);font-weight:bold;color:#2e7d32;z-index:9}
+#win span{font-size:clamp(70px,22vw,140px);animation:pulse .6s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+@media(max-width:520px){.cube{width:24px;height:24px}.rod i{width:18px;height:9px}#tower{width:40px}#tower i{height:16px}.k{width:36px;height:36px}.k.on{width:56px;height:56px}.back.spin{width:200px;font-size:26px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="x">❌</div>
+<div id="win"><span id="wi"></span><div id="wt"></div></div>
+<script>
+const GOAL = 9;                                        // sınıf birlikte 9 kule kurar (3 grup x 3)
+const COL  = ["#e53935","#1e88e5","#43a047"];           // kırmızı, mavi, yeşil
+const NAME = ["Kırmızı Grup","Mavi Grup","Yeşil Grup"];
+const EM   = ["🔴","🔵","🟢"];
+const MOVES = [["👏","Alkışla!"],["🦘","Zıpla!"],["🔄","Etrafında dön!"],["🦩","Tek ayak üstünde dur!"],["🙇","Yere eğil!"],["🙌","Yanındaki arkadaşına çak yap!"]];
+const app = document.getElementById("app");
+const root = document.documentElement;
+let S;
+
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a };
+let ac; function beep(f,d){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.value=.12;o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+function home(){
+  root.style.setProperty("--g","#fb8c00");
+  app.innerHTML = `<div class="center"><h1>Onluk Kule</h1><div style="font-size:64px">🧱🧱🧱</div>
+  <button class="play" onclick="start()">▶</button></div>`;
+}
+function start(){
+  S = {done:0, g:null, grpBag:[], lastG:-1, card:null, tens:0, ones:0, solved:[], busy:false};
+  render();
+}
+
+// Rastgele grup: her 3 turda her grup bir kez gelir (sürpriz ama adil)
+function nextGroup(){
+  if(!S.grpBag.length){
+    const b = shuffle([0,1,2]);
+    if(b[b.length-1]===S.lastG){ [b[0],b[b.length-1]]=[b[b.length-1],b[0]]; }
+    S.grpBag = b;
+  }
+  return S.grpBag.pop();
+}
+
+function render(){
+  if(S.done >= GOAL) return end();
+  const hasG = S.g!==null;
+  root.style.setProperty("--g", hasG ? COL[S.g] : "#fb8c00");
+  const t = Array.from({length:S.tens},()=>`<div class="rod">${"<i></i>".repeat(10)}</div>`).join("");
+  const o = Array.from({length:S.ones},()=>`<div class="cube"></div>`).join("");
+
+  let stage;
+  if(!hasG) stage = `<button class="card back spin" onclick="spin()">🎲 Sıra kimde?</button>`;
+  else if(S.card===null) stage = `<div class="card back" onclick="draw()">Kart al.</div>`;
+  else stage = `<div class="card">${S.card}</div><div class="say">Kule kur.</div>`;
+
+  app.innerHTML = `
+  <div id="groups">${COL.map((x,i)=>`<div class="dot ${hasG&&i===S.g?'on':''}" style="--c:${x}"></div>`).join("")}</div>
+  ${hasG?`<div id="turnbox"><div class="gname">${EM[S.g]} ${NAME[S.g]}</div></div>`:""}
+  <div id="main">
+    <div id="left">
+      <div id="stage">${stage}</div>
+      ${S.card===null?"":`
+      <div id="mat">
+        <div class="col" id="tens"><h2>ONLUK</h2><div class="pieces">${t}</div></div>
+        <div class="col ${S.ones>=10?'glow':''}" id="ones"><h2>BİRLİK</h2><div class="pieces">${o}</div></div>
+      </div>
+      ${S.ones>=10?`<button id="swap" onclick="swap()">10 birlik? Onluk al!</button>`:""}
+      <div class="bar">
+        <button id="bOn" onclick="add('t')">Onluk al</button>
+        <button id="bTek" onclick="add('o')">Birlik al</button>
+        <button id="bOk" onclick="check()">Tamam ✔</button>
+      </div>`}
+    </div>
+  </div>`;
+}
+
+function spin(){
+  if(S.busy) return; S.busy = true;
+  const target = nextGroup();
+  const st = document.getElementById("stage");
+  let i = 0;
+  const iv = setInterval(()=>{
+    const j = i++ % 3;
+    root.style.setProperty("--g", COL[j]);
+    st.innerHTML = `<div class="card" style="font-size:72px">${EM[j]}</div>`;
+    beep(300+j*120,.08);
+  },130);
+  setTimeout(()=>{
+    clearInterval(iv);
+    S.g = target; S.lastG = target;
+    S.busy = false; beep(880,.3); render();
+  },1800);
+}
+
+function draw(){
+  S.card = 11 + Math.floor(Math.random()*29);          // 11–39
+  S.tens = 0; S.ones = 0; render();
+}
+function add(k){
+  if(k==='t' && S.tens<9) S.tens++;
+  if(k==='o' && S.ones<39) S.ones++;
+  render();
+}
+function swap(){
+  if(S.ones>=10 && S.tens<9){ S.ones-=10; S.tens++; beep(900,.2); }
+  render();
+}
+function check(){
+  const ok = S.tens*10 + S.ones === S.card && S.ones < 10;
+  if(!ok){
+    beep(200,.4);
+    const x = document.getElementById("x"); x.style.display="flex";   // büyük çarpı işareti
+    setTimeout(()=>{x.style.display="none";S.tens=0;S.ones=0;render();},1400);  // yanlışsa mat boşalır, baştan kurulur
+    return;
+  }
+  [523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*150));
+  const w = document.getElementById("win"); w.style.display="flex";
+  const m = MOVES[S.done % MOVES.length];               // her doğru kuleden sonra grup hareket eder
+  document.getElementById("wi").textContent = m[0];
+  document.getElementById("wt").textContent = m[1];
+  setTimeout(()=>{
+    w.style.display="none";
+    S.solved.push(S.g); S.done++;
+    S.g = null; S.card = null; S.tens = 0; S.ones = 0;  // sıradaki grup yeniden sürpriz seçilir
+    render();
+  },2500);
+}
+function end(){
+  root.style.setProperty("--g","#fb8c00");
+  app.innerHTML = `<div class="center"><h1>Alkışla!</h1><div style="font-size:90px">🏆</div>
+  <div id="groups">${COL.map(x=>`<div class="dot on" style="--c:${x};transform:none"></div>`).join("")}</div>
+  <button class="play" onclick="home()">↻</button></div>`;
+}
+home();
+</script>
+</body>
+</html>

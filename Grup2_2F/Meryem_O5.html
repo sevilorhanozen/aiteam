@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff7e8">
+<title>5'er ve 10'ar Ritmik Sayma Oyunu</title>
+<style>
+:root{--ink:#302448;--cream:#fff7e8;--line:#eadfc8;--green:#32b978;--orange:#ff713d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column;align-items:center;padding:clamp(14px,3vw,32px);overflow-x:hidden}
+header{width:min(100%,1000px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(21px,4vw,34px);margin:0;font-weight:900}.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pill,.btn{border:0;border-radius:999px;padding:10px 15px;font-weight:800;font-size:15px;background:#fff;box-shadow:0 3px 0 var(--line);color:var(--ink)}.btn{cursor:pointer}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+main{width:min(100%,900px);display:flex;flex-direction:column;align-items:center;gap:20px;margin:auto 0;padding:24px 0}
+.progress{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.dot{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}.dot.done{background:var(--green)}.dot.current{outline:3px solid var(--ink);outline-offset:2px}
+.prompt{text-align:center;font-size:clamp(16px,2.8vw,22px);font-weight:800;color:#75698a}
+.sequence{display:flex;justify-content:center;align-items:center;gap:clamp(6px,1.5vw,14px);flex-wrap:wrap}.tile{width:clamp(54px,12vw,100px);aspect-ratio:1;border-radius:20px;background:#fff;box-shadow:0 6px 0 var(--line);display:grid;place-items:center;font-size:clamp(24px,5vw,42px);font-weight:900}.tile.missing{background:#f1eaff;border:3px dashed #9b79d0;color:#7a58b5;box-shadow:none}
+.answers{display:flex;gap:clamp(20px,8vw,70px);justify-content:center;flex-wrap:wrap}.egg{width:clamp(110px,25vw,180px);height:clamp(140px,32vw,220px);border:0;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:var(--egg);box-shadow:inset -12px -10px #00000012,0 8px #30244820;position:relative;font-size:clamp(32px,8vw,58px);font-weight:900;color:#302448;cursor:pointer;transition:transform .15s,opacity .2s}.egg:before{content:"";position:absolute;left:0;right:0;top:43%;height:13%;background:#ffffffb8;clip-path:polygon(0 40%,10% 0,20% 40%,30% 0,40% 40%,50% 0,60% 40%,70% 0,80% 40%,90% 0,100% 40%,100% 100%,0 100%)}.egg span{position:relative;top:18px}.egg:hover{transform:translateY(-5px) rotate(-2deg)}.egg:disabled{cursor:default}.egg.good{animation:win .65s forwards}.egg.bad{animation:shake .45s}
+.feedback{min-height:56px;text-align:center;font-size:clamp(18px,4vw,28px);font-weight:900}.goodtext{color:#15945b}.badtext{color:#d8464d}
+.task{background:var(--task,#ff713d);color:white;padding:18px 26px;border-radius:24px;text-align:center;font-size:clamp(18px,4vw,28px);font-weight:900;max-width:95%;box-shadow:0 7px #30244820}.timer{display:none;width:88px;height:88px;border-radius:50%;background:conic-gradient(var(--green) var(--pct,100%),#eadfc8 0);padding:9px;box-shadow:0 5px #30244820}.timer.show{display:block}.timer span{background:white;border-radius:50%;height:100%;display:grid;place-items:center;font-size:34px;font-weight:900}
+.overlay{position:fixed;inset:0;background:#30244899;display:none;place-items:center;padding:20px;z-index:5}.overlay.show{display:grid}.modal{background:white;border-radius:28px;padding:30px;text-align:center;width:min(100%,440px);box-shadow:0 12px #0002}.modal h2{font-size:clamp(30px,8vw,48px);margin:0 0 12px}.modal p{font-size:18px;font-weight:700}.primary{background:var(--orange);color:white;box-shadow:0 5px #c64d27;padding:14px 22px;font-size:18px}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:9;pointer-events:none;animation:fall 1.8s linear forwards}
+@keyframes win{30%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(.1);opacity:0}}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+@media(max-height:650px){main{gap:12px;padding:12px 0}.egg{height:clamp(105px,25vh,165px);width:clamp(85px,20vw,140px)}}
+</style>
+</head>
+<body>
+<header><h1>🔢 5'er ve 10'ar Ritmik Sayma</h1><div class="top"><span class="pill" id="mode">5'er sayıyoruz</span><span class="pill" id="count">Etkinlik 1 / 5</span><button class="btn" id="restart">↻ Yeni oyun</button></div></header>
+<main>
+<div class="progress" id="progress"></div>
+<div class="prompt" id="prompt">Eksik sayıyı bul ve doğru yumurtayı seç!</div>
+<div class="sequence" id="sequence"></div>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="timer" id="timer"><span id="seconds">10</span></div>
+</main>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">Harika! 🎉</h2><p id="modalText">Bir sonraki etkinliğe hazır mısın?</p><button class="btn primary" id="modalButton">Devam edelim! →</button></div></div>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+const tasks=['🤖 Robot gibi 4 kere kolunu salla!','🥁 Davul gibi ayaklarını 3 kere yere vur!','🐱 Minik bir kedi gibi miyavla!','🦸 Süper kahraman gibi poz ver ve 3’e kadar say!','🌳 Bir ağaç gibi yavaşça uzan ve eğil!','🦆 Ördek gibi 3 kere vak vak yürü!','🦒 Zürafa gibi boynunu uzatıp 3 kere bak!','🐧 Penguen gibi sallanarak 3 adım at!','👻 Hayalet gibi ellerini sallayıp uuu diye ses çıkar!','🏃 Yerinde 5 kere hızlıca koş!','🐘 Fil gibi kolunu burnuna götürüp salla!','🐿️ Sincap gibi cik cik ses çıkar!','🐯 Kaplan gibi pençelerini 3 kere göster!'];
+const colors=['#ff668e','#4cc9f0','#ffd166','#06d6a0','#a78bfa'];
+let total=5,turn=0,questions=[],locked=false,timerId=null,remaining=10,mode=5;
+function rand(n){return Math.floor(Math.random()*n)}
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function makeQuestion(t){let step=t%5<3?5:10;let start=step*rand( Math.floor((100-4*step)/step)+1 );let seq=Array.from({length:5},(_,i)=>start+i*step);let blank=1+rand(4),answer=seq[blank];let wrongs=[answer-step,answer+step,answer-2*step,answer+2*step].filter(x=>x>=0&&x<=100&&x!==answer);let wrong=wrongs[rand(wrongs.length)];return{step,seq,blank,answer,options:shuffle([answer,wrong]),task:tasks[t<5?t:5+(t-5)%(tasks.length-5)]}}
+function ensure(){while(questions.length<total)questions.push(makeQuestion(questions.length))}
+function render(){clearTimer();locked=false;ensure();let q=questions[turn];mode=q.step;$('mode').textContent=mode+"'er sayıyoruz";$('count').textContent=`Etkinlik ${turn+1} / ${total}`;$('progress').innerHTML=Array.from({length:total},(_,i)=>`<i class="dot ${i<turn?'done':i===turn?'current':''}"></i>`).join('');$('prompt').textContent='Eksik sayıyı bul ve doğru yumurtayı seç!';$('sequence').innerHTML=q.seq.map((n,i)=>`<div class="tile ${i===q.blank?'missing':''}">${i===q.blank?'?':n}</div>`).join('');$('answers').innerHTML=q.options.map((n,i)=>`<button class="egg" style="--egg:${colors[i%colors.length]}" data-answer="${n}"><span>${n}</span></button>`).join('');$('feedback').textContent='';document.querySelectorAll('.egg').forEach(b=>b.addEventListener('click',()=>answer(Number(b.dataset.answer),b)))}
+function answer(n,btn){if(locked)return;locked=true;document.querySelectorAll('.egg').forEach(b=>b.disabled=true);let q=questions[turn];if(n===q.answer){btn.classList.add('good');$('feedback').innerHTML='<span class="goodtext">🎉 Harika! Doğru cevap!</span>';setTimeout(()=>startTask(q.task),550)}else{btn.classList.add('bad');$('feedback').innerHTML=`<span class="badtext">Tekrar deneyelim! Doğru cevap: ${q.answer}</span>`;setTimeout(next,1500)}}
+function startTask(task){$('prompt').textContent='Şimdi hareket zamanı!';$('sequence').innerHTML='';$('answers').innerHTML='';$('feedback').innerHTML=`<div class="task">${task}</div>`;remaining=10;updateTimer();$('timer').classList.add('show');timerId=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearTimer();celebrate()}},1000)}
+function updateTimer(){$('seconds').textContent=remaining;$('timer').style.setProperty('--pct',(remaining/10*100)+'%')}
+function clearTimer(){if(timerId){clearInterval(timerId);timerId=null}$('timer').classList.remove('show')}
+function celebrate(){confetti();$('feedback').innerHTML='<span class="goodtext">⭐ Süpersin! ⭐</span>';setTimeout(next,1700)}
+function confetti(){for(let i=0;i<55;i++){let e=document.createElement('i');e.className='confetti';e.style.left=rand(100)+'vw';e.style.background=colors[rand(colors.length)];e.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}}
+function next(){clearTimer();if(turn+1<total){turn++;render()}else showModal('Harika iş çıkardın! 🏆','5 etkinliği tamamladın. Biraz daha oynamak ister misin?','Devam edelim! →',continueGame)}
+function showModal(title,msg,label,action){$('modalTitle').textContent=title;$('modalText').textContent=msg;$('modalButton').textContent=label;$('modalButton').onclick=()=>{$('overlay').classList.remove('show');action()};$('overlay').classList.add('show')}
+function continueGame(){total+=5;turn++;ensure();render()}
+function newGame(){clearTimer();total=5;turn=0;questions=[];$('overlay').classList.remove('show');render()}
+$('restart').addEventListener('click',newGame);newGame();
+})();
+</script>
+</body></html>

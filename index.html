@@ -1,374 +1,975 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sınıf Oyunları — Gruplar</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>YZ Destekli Etkileşimli Dijital Oyun Atölyesi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body, html {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
+    :root {
+      --bg: #f0f7ff;
+      --surface: #ffffff;
+      --surface-tint: #e0f2fe;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #dbeafe;
+      --border-strong: #bfdbfe;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --teal: #0284c7;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: #ffedd5;
+      --amber-ink: #c2410c;
+      --turkce: #059669;
+      --turkce-bg: #d1fae5;
+      --turkce-border: #6ee7b7;
+      --turkce-ink: #047857;
+      --mat: #7c3aed;
+      --mat-bg: #ede9fe;
+      --mat-border: #c4b5fd;
+      --mat-ink: #6d28d9;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 6px rgba(37, 99, 235, 0.06), 0 8px 20px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 14px 32px rgba(37, 99, 235, 0.14);
     }
-    .top-wrap {
-      background: #1e293b;
-      color: #fff;
-      border-bottom: 2px solid #334155;
-      padding: 8px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    .row {
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 88px;
+    }
+
+    body {
+      font-family: "Nunito", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 38%, #fef3c7 100%);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .brand-name {
+      font-family: "Plus Jakarta Sans", "Nunito", sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    .container {
+      width: min(1160px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      z-index: 200;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+    }
+
+    /* Üst Gezinme Çubuğu */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .header-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      min-height: 76px;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #f97316 100%);
+      color: #ffffff;
+      font-size: 1.25rem;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .nav-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--muted);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible {
+      background: var(--surface-tint);
+      color: var(--primary);
+    }
+
+    .nav-link--primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #fb923c 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(249, 115, 22, 0.28);
+    }
+
+    .nav-link--primary:hover,
+    .nav-link--primary:focus-visible {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 46px;
+      height: 46px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--primary);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    /* Hero Bölümü */
+    .hero {
+      padding: 48px 0 36px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 58%, #4f46e5 100%);
+      border-radius: 26px;
+      padding: clamp(32px, 5vw, 56px);
+      text-align: center;
+      color: #ffffff;
+      box-shadow: 0 18px 40px rgba(37, 99, 235, 0.24);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 12% 20%, rgba(251, 146, 60, 0.35), transparent 36%),
+                  radial-gradient(circle at 88% 82%, rgba(52, 211, 153, 0.3), transparent 38%);
+      pointer-events: none;
+    }
+
+    .hero-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.2vw, 2.95rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      max-width: 780px;
+      margin: 0 auto 14px;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto 28px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: clamp(1.05rem, 1.9vw, 1.22rem);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
       flex-wrap: wrap;
     }
-    .pill-list {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
+
+    .btn {
+      display: inline-flex;
       align-items: center;
-      flex: 1;
-    }
-    .group-btn {
-      background: #0f172a;
-      color: #93c5fd;
-      border: 1px solid #3b82f6;
-      padding: 6px 12px;
-      border-radius: 999px;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: 13px;
+      border: 1px solid transparent;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 0.96rem;
       cursor: pointer;
-      white-space: nowrap;
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .group-btn.active {
-      background: #2563eb;
-      color: #fff;
+
+    .btn:active {
+      transform: scale(0.98);
     }
-    .game-btn {
-      background: #334155;
-      color: #e2e8f0;
-      border: none;
-      padding: 7px 12px;
-      border-radius: 10px;
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(249, 115, 22, 0.34);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+
+    .btn-light:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-tint);
+      border-color: #93c5fd;
+    }
+
+    /* Bölümler */
+    .section {
+      padding: 28px 0 56px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.1rem);
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 580px;
+      font-weight: 600;
+    }
+
+    /* Hafta Filtre Çubuğu */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+
+    .filter-btn {
+      min-height: 46px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: #1e40af;
+      font-weight: 800;
+      font-size: 0.93rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-tint);
+      transform: translateY(-1px);
+    }
+
+    .filter-btn.is-active {
+      background: linear-gradient(135deg, var(--accent) 0%, #fb923c 100%);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(249, 115, 22, 0.28);
+    }
+
+    /* Ders Grupları */
+    .subject-block {
+      margin-bottom: 38px;
+    }
+
+    .subject-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .subject-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .subject-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .subject-tag--turkce {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .subject-tag--mat {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    }
+
+    .subject-count {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 10px;
+      min-height: 180px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--turkce);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .game-card--mat {
+      border-top-color: var(--mat);
+    }
+
+    .game-card:hover,
+    .game-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: #93c5fd;
+      box-shadow: var(--shadow-md);
+      outline: none;
+    }
+
+    .game-card--mat:hover,
+    .game-card--mat:focus-visible {
+      border-color: var(--mat-border);
+      border-top-color: var(--mat);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .badge--turkce {
+      background: var(--turkce-bg);
+      color: var(--turkce-ink);
+    }
+
+    .badge--mat {
+      background: var(--mat-bg);
+      color: var(--mat-ink);
+    }
+
+    .game-card h3 {
+      font-size: 1.08rem;
       font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
+      color: var(--ink);
+      line-height: 1.35;
     }
-    .game-btn.active {
-      background: #f59e0b;
-      color: #0f172a;
-    }
-    .ctrl-btn {
-      background: #475569;
-      color: #fff;
-      border: none;
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .ctrl-btn.primary {
-      background: #16a34a;
-    }
-    .ctrl-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-    .status {
-      font-size: 12px;
-      color: #94a3b8;
-      white-space: nowrap;
-    }
-    iframe {
+
+    .game-meta {
+      margin-top: auto;
       width: 100%;
-      height: calc(100% - 92px);
-      border: none;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .game-launch {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .game-card--mat .game-launch {
+      color: var(--mat);
+    }
+
+    /* Tam Ekran Oyun Sahnesi */
+    .player-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #0f172a;
+      flex-direction: column;
+    }
+
+    .player-overlay.is-open {
+      display: flex;
+    }
+
+    .player-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 68px;
+      padding: 10px 20px;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .player-heading {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      text-align: center;
+      flex: 1 1 auto;
+    }
+
+    .player-body {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+    }
+
+    .player-body iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
       display: block;
-      background: #fff;
+    }
+
+    /* İletişim Bölümü */
+    .contact-panel {
+      display: grid;
+      grid-template-columns: 0.95fr 1.15fr;
+      gap: 32px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(24px, 4vw, 40px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .contact-info h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 10px;
+    }
+
+    .contact-info p {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .contact-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .contact-item {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      font-size: 0.94rem;
+    }
+
+    .contact-item strong {
+      display: block;
+      color: var(--primary);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .contact-item a {
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .contact-item a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .contact-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    .field textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    .form-status {
+      min-height: 22px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--turkce-ink);
+    }
+
+    .site-footer {
+      border-top: 2px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 22px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 880px) {
+      .contact-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav-list {
+        display: none;
+        position: absolute;
+        top: 76px;
+        right: 20px;
+        flex-direction: column;
+        align-items: stretch;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 10px;
+        min-width: 210px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .nav-list.is-open {
+        display: flex;
+      }
+
+      .player-heading {
+        order: 3;
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">İçeriğe geç</a>
 
-  <div class="top-wrap">
-    <div class="row">
-      <div class="pill-list" id="groupButtons"></div>
-      <div class="row">
-        <span class="status" id="statusText">Hazırlanıyor...</span>
-        <button class="ctrl-btn" onclick="loadStructure()">↻ Yenile</button>
-      </div>
+  <div class="player-overlay" id="playerOverlay" role="dialog" aria-modal="true" aria-labelledby="playerHeading">
+    <div class="player-toolbar">
+      <button class="btn btn-accent" id="closePlayerBtn" type="button">← Ana Sayfaya Dön</button>
+      <div class="player-heading" id="playerHeading">Oyun</div>
+      <button class="btn btn-primary" id="toggleFullscreenBtn" type="button">⛶ Tam Ekran</button>
     </div>
-    <div class="row">
-      <div class="pill-list" id="gameButtons"></div>
-      <div class="row">
-        <button class="ctrl-btn" id="prevBtn" onclick="stepGame(-1)">◀ Önceki</button>
-        <button class="ctrl-btn primary" id="nextBtn" onclick="stepGame(1)">Sonraki Oyun ▶</button>
-      </div>
+    <div class="player-body">
+      <iframe id="gameFrame" title="Etkileşimli Oyun" allow="fullscreen; autoplay"></iframe>
     </div>
   </div>
 
-  <iframe id="gameFrame" allow="autoplay; fullscreen"></iframe>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#anasayfa">
+        <span class="brand-badge" aria-hidden="true">🧩</span>
+        <span class="brand-name">YZ Destekli Etkileşimli Dijital Oyun Atölyesi</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button>
+
+      <nav aria-label="Ana menü">
+        <ul class="nav-list" id="navList">
+          <li><a class="nav-link" href="#anasayfa">Ana Sayfa</a></li>
+          <li><a class="nav-link" href="#oyunlar">Oyunlar</a></li>
+          <li><a class="nav-link nav-link--primary" href="#iletisim">İletişim</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" id="anasayfa">
+      <div class="hero-card">
+        <div class="pill">Öğretim Teknolojileri · 2026</div>
+        <h1>YZ Destekli Etkileşimli Dijital Oyun Atölyesi</h1>
+        <p>İlkokul öğrencileri için hızlı okuma ve matematik oyunları vardır.</p>
+        <div class="actions">
+          <a class="btn btn-accent" href="#oyunlar">Oyunları İncele</a>
+          <a class="btn btn-light" href="#iletisim">İletişime Geç</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="oyunlar">
+      <div class="section-header">
+        <h2>Oyun Koleksiyonu</h2>
+        <p>Hafta seçerek Türkçe ve matematik oyunlarını akıllı tahtada tam ekran açabilirsiniz.</p>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Hafta filtresi">
+        <button class="filter-btn is-active" data-filter="all" type="button">Tümü</button>
+        <button class="filter-btn" data-filter="Hafta 1-A" type="button">Hafta 1-A</button>
+        <button class="filter-btn" data-filter="Hafta 1-F" type="button">Hafta 1-F</button>
+        <button class="filter-btn" data-filter="Hafta 2-A" type="button">Hafta 2-A</button>
+        <button class="filter-btn" data-filter="Hafta 2-F" type="button">Hafta 2-F</button>
+      </div>
+
+      <div id="gamesContainer"></div>
+    </section>
+
+    <section class="section container" id="iletisim">
+      <div class="contact-panel">
+        <div class="contact-info">
+          <h2>İletişim</h2>
+          <p>Oyunlarla ilgili öneri, geri bildirim ve sınıf içi kullanım notlarınızı paylaşabilirsiniz.</p>
+          <ul class="contact-list">
+            <li class="contact-item">
+              <strong>Atölye</strong>
+              YZ Destekli Etkileşimli Dijital Oyun Atölyesi
+            </li>
+            <li class="contact-item">
+              <strong>E-posta</strong>
+              <a href="mailto:sevil.orhan@usak.edu.tr">sevil.orhan@usak.edu.tr</a>
+            </li>
+          </ul>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <div class="field">
+            <label for="ad">Ad Soyad</label>
+            <input id="ad" name="ad" type="text" required autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="eposta">E-posta</label>
+            <input id="eposta" name="eposta" type="email" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="mesaj">Mesaj</label>
+            <textarea id="mesaj" name="mesaj" required placeholder="Kısaca yazın"></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">Mesajı Gönder</button>
+          <p class="form-status" id="formStatus" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© 2026 YZ Destekli Etkileşimli Dijital Oyun Atölyesi</div>
+  </footer>
 
   <script>
-    const REPO_OWNER = "sevilorhanozen";
-    const REPO_NAME = "aiteam";
-    const BRANCH = "main";
+    const games = [
+      { group: "Hafta 1-A", subject: "Türkçe", title: "Akıcı Okuma ve Eğlenceli Hareket", href: "Grup 1_1A/Gulizar_O1.html" },
+      { group: "Hafta 1-A", subject: "Türkçe", title: "Resim ve Cümle Tamamlama", href: "Grup 1_1A/Ece_O2.html" },
+      { group: "Hafta 1-A", subject: "Türkçe", title: "Oku, Kur, Anla", href: "Grup 1_1A/Kubra_O3.html" },
+      { group: "Hafta 1-A", subject: "Matematik", title: "Onluk Kule", href: "Grup 1_1A/Sefa_Mat1.html" },
+      { group: "Hafta 1-A", subject: "Matematik", title: "Çubuk Bankası", href: "Grup 1_1A/Mirac-Mat2.html" },
+      { group: "Hafta 1-F", subject: "Türkçe", title: "Kayıp Kelimelerin Peşinde", href: "Grup1_1F/Busra_O1.html" },
+      { group: "Hafta 1-F", subject: "Türkçe", title: "Uzay Cümle Kaşifleri", href: "Grup1_1F/Adem_O2.html" },
+      { group: "Hafta 1-F", subject: "Türkçe", title: "Orman Macerası – Okuma Oyunu", href: "Grup1_1F/Damla_O3.html" },
+      { group: "Hafta 1-F", subject: "Matematik", title: "Onluk ve Birlik Roketi", href: "Grup1_1F/Reyhan_Mat1.html" },
+      { group: "Hafta 1-F", subject: "Matematik", title: "Onluk Birlik Macerası", href: "Grup1_1F/Ebrar_Mat2.html" },
+      { group: "Hafta 2-A", subject: "Türkçe", title: "Ü Harfi Treni ve Çarkıfelek", href: "Grup2_2A/Nurten_O1.html" },
+      { group: "Hafta 2-A", subject: "Türkçe", title: "Ü ve S Sesi Avı", href: "Grup2_2A/Gizem_O2.html" },
+      { group: "Hafta 2-A", subject: "Türkçe", title: "Ü - S - Ö Gizemli Labirent", href: "Grup2_2A/Busenur_O3.html" },
+      { group: "Hafta 2-A", subject: "Matematik", title: "Sihirli Orman: Hayvanları Kurtar", href: "Grup2_2A/Betu\u0308l_O4.html" },
+      { group: "Hafta 2-A", subject: "Matematik", title: "Kümesten Kaçan Tavuklar", href: "Grup2_2A/Gu\u0308lbahar_O5.html" },
+      { group: "Hafta 2-F", subject: "Türkçe", title: "Ü Harfi Kelime Oyunu", href: "Grup2_2F/Ru\u0308meysa_O1.html" },
+      { group: "Hafta 2-F", subject: "Türkçe", title: "Ü ve S Sesi Öğretici Oyun", href: "Grup2_2F/Cemal_O2.html" },
+      { group: "Hafta 2-F", subject: "Türkçe", title: "Ü-S-Ö Ekspresi", href: "Grup2_2F/Furkan_O3.html" },
+      { group: "Hafta 2-F", subject: "Matematik", title: "Sayı Krallığı", href: "Grup2_2F/I\u0307brahim_O4.html" },
+      { group: "Hafta 2-F", subject: "Matematik", title: "5'er ve 10'ar Ritmik Sayma", href: "Grup2_2F/Meryem_O5.html" }
+    ];
 
-    const GROUP_LABELS = {
-      "grup1a": "Grup 1A",
-      "grup1f": "Grup 1F",
-      "grup2a": "Grup 2A",
-      "grup2f": "Grup 2F"
-    };
+    const gamesContainer = document.getElementById("gamesContainer");
+    const playerOverlay = document.getElementById("playerOverlay");
+    const gameFrame = document.getElementById("gameFrame");
+    const playerHeading = document.getElementById("playerHeading");
+    const closePlayerBtn = document.getElementById("closePlayerBtn");
+    const toggleFullscreenBtn = document.getElementById("toggleFullscreenBtn");
 
-    // Klasör bazlı özel başlıklar (küçük harf klasör anahtarı ile)
-    const CUSTOM_TITLES = {
-      "grup1a": {
-        "Gulizar_O1.html": "Okuma 1",
-        "Ece_O2.html": "Okuma 2",
-        "Kubra_O3.html": "Okuma 3",
-        "Sefa_Mat1.html": "Matematik 1",
-        "Mirac-Mat2.html": "Matematik 2"
-      },
-      "grup1f": {
-        "Busra_O1.html": "Okuma 1",
-        "Adem_O2.html": "Okuma 2",
-        "Damla_O3.html": "Okuma 3",
-        "Reyhan_Mat1.html": "Matematik 1",
-        "Ebrar_Mat2.html": "Matematik 2"
-      },
-      "grup2a": {
-        "Gulizar_O1.html": "Okuma 1",
-        "Ece_O2.html": "Okuma 2",
-        "Kubra_O3.html": "Okuma 3",
-        "Sefa_Mat1.html": "Matematik 1",
-        "Mirac-Mat2.html": "Matematik 2"
-      },
-      "grup2f": {
-        "Busra_O1.html": "Okuma 1",
-        "Adem_O2.html": "Okuma 2",
-        "Damla_O3.html": "Okuma 3",
-        "Reyhan_Mat1.html": "Matematik 1",
-        "Ebrar_Mat2.html": "Matematik 2"
+    function openGame(game) {
+      playerHeading.textContent = `${game.title} · ${game.group} (${game.subject})`;
+      gameFrame.src = encodeURI(game.href);
+      playerOverlay.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+    }
+
+    async function closeGame() {
+      if (document.fullscreenElement) {
+        try {
+          await document.exitFullscreen();
+        } catch (_) {}
       }
-    };
-
-    // Sıralama: O1 -> O2 -> O3 -> Mat1 -> Mat2 -> diğer Mat -> diğer dosyalar
-    function getSlotRank(fileName) {
-      const base = fileName.replace(/\.html$/i, "").toLowerCase();
-      if (/(?:^|[_-])o1(?:$|[_-])/.test(base)) return 1;
-      if (/(?:^|[_-])o2(?:$|[_-])/.test(base)) return 2;
-      if (/(?:^|[_-])o3(?:$|[_-])/.test(base)) return 3;
-      if (/(?:^|[_-])mat[_-]?1(?:$|[_-])/.test(base)) return 4;
-      if (/(?:^|[_-])mat[_-]?2(?:$|[_-])/.test(base)) return 5;
-      if (/(?:^|[_-])mat[_-]?\d*(?:$|[_-])/.test(base)) return 6;
-      return 99;
+      playerOverlay.classList.remove("is-open");
+      gameFrame.src = "";
+      document.body.style.overflow = "";
     }
 
-    function cleanName(fileName) {
-      return fileName.replace(/\.html$/i, "").replace(/[_-]+/g, " ").trim();
-    }
-
-    function formatGroupLabel(folderName) {
-      const key = folderName.toLowerCase();
-      if (GROUP_LABELS[key]) return GROUP_LABELS[key];
-      const match = key.match(/^grup[_-]?(\d+[a-zçğıöşü]*)$/i);
-      if (match) return `Grup ${match[1].toUpperCase()}`;
-      return folderName.replace(/[_-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-    }
-
-    function getCustomTitle(folderName, fileName) {
-      const folderKey = folderName.toLowerCase();
-      const folderMap = CUSTOM_TITLES[folderKey] || {};
-      if (folderMap[fileName]) return folderMap[fileName];
-
-      // Büyük/küçük harf farkı olursa esnek eşleşme
-      const matchedKey = Object.keys(folderMap).find(
-        k => k.toLowerCase() === fileName.toLowerCase()
-      );
-      return matchedKey ? folderMap[matchedKey] : null;
-    }
-
-    function sortGamesInFolder(folderName, fileNames) {
-      const htmls = [...new Set(fileNames)].filter(
-        n => n.toLowerCase().endsWith(".html") && n.toLowerCase() !== "index.html"
-      );
-
-      const sortedFiles = htmls.sort((a, b) => {
-        const rankA = getSlotRank(a);
-        const rankB = getSlotRank(b);
-        if (rankA !== rankB) return rankA - rankB;
-        return a.localeCompare(b, "tr", { numeric: true, sensitivity: "base" });
-      });
-
-      return sortedFiles.map((file, idx) => ({
-        path: `${folderName}/${file}`,
-        title: getCustomTitle(folderName, file) || `${idx + 1}. ${cleanName(file)}`
-      }));
-    }
-
-    const FALLBACK_FILES_BY_GROUP = {
-      "grup1a": [
-        "Gulizar_O1.html",
-        "Ece_O2.html",
-        "Kubra_O3.html",
-        "Sefa_Mat1.html",
-        "Mirac-Mat2.html"
-      ],
-      "grup1f": [
-        "Busra_O1.html",
-        "Adem_O2.html",
-        "Damla_O3.html",
-        "Reyhan_Mat1.html",
-        "Ebrar_Mat2.html"
-      ],
-      "grup2a": [
-        "Gulizar_O1.html",
-        "Ece_O2.html",
-        "Kubra_O3.html",
-        "Sefa_Mat1.html",
-        "Mirac-Mat2.html"
-      ],
-      "grup2f": [
-        "Busra_O1.html",
-        "Adem_O2.html",
-        "Damla_O3.html",
-        "Reyhan_Mat1.html",
-        "Ebrar_Mat2.html"
-      ]
-    };
-
-    let groupsData = Object.entries(FALLBACK_FILES_BY_GROUP).map(([folder, files]) => ({
-      folder,
-      label: formatGroupLabel(folder),
-      games: sortGamesInFolder(folder, files)
-    }));
-
-    let activeGroupIdx = 0;
-    let activeGameIdx = 0;
-
-    const groupButtonsEl = document.getElementById("groupButtons");
-    const gameButtonsEl = document.getElementById("gameButtons");
-    const frameEl = document.getElementById("gameFrame");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const statusText = document.getElementById("statusText");
-
-    async function fetchFolderHtmls(folderName) {
-      const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${encodeURIComponent(folderName)}?ref=${encodeURIComponent(BRANCH)}`;
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) return [];
-      const items = await res.json();
-      if (!Array.isArray(items)) return [];
-      return items.filter(x => x.type === "file").map(x => x.name);
-    }
-
-    async function loadStructure() {
-      statusText.textContent = "Gruplar taranıyor...";
+    toggleFullscreenBtn.addEventListener("click", async () => {
       try {
-        const rootUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents?ref=${encodeURIComponent(BRANCH)}`;
-        const res = await fetch(rootUrl, { cache: "no-store" });
-        if (!res.ok) throw new Error("Kök dizin okunamadı");
-        const rootItems = await res.json();
-        if (!Array.isArray(rootItems)) throw new Error("Geçersiz yanıt");
-
-        const folders = rootItems
-          .filter(item => item.type === "dir" && !item.name.startsWith("."))
-          .map(item => item.name)
-          .sort((a, b) => a.localeCompare(b, "tr", { numeric: true, sensitivity: "base" }));
-
-        const builtGroups = [];
-        for (const folder of folders) {
-          const files = await fetchFolderHtmls(folder);
-          const sortedGames = sortGamesInFolder(folder, files);
-          if (sortedGames.length > 0) {
-            builtGroups.push({
-              folder,
-              label: formatGroupLabel(folder),
-              games: sortedGames
-            });
-          }
+        if (!document.fullscreenElement) {
+          await playerOverlay.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
         }
+      } catch (_) {}
+    });
 
-        if (builtGroups.length > 0) {
-          const prevFolder = groupsData[activeGroupIdx]?.folder;
-          groupsData = builtGroups;
-          const foundIdx = groupsData.findIndex(g => g.folder === prevFolder);
-          activeGroupIdx = foundIdx >= 0 ? foundIdx : 0;
-          activeGameIdx = 0;
-        }
-        statusText.textContent = `${groupsData.length} grup hazır`;
-      } catch (e) {
-        statusText.textContent = "Yerel sıra aktif";
-      }
+    closePlayerBtn.addEventListener("click", closeGame);
 
-      renderAll();
-      openCurrentGame();
-    }
-
-    function selectGroup(gIdx) {
-      activeGroupIdx = gIdx;
-      activeGameIdx = 0;
-      renderAll();
-      openCurrentGame();
-    }
-
-    function selectGame(gameIdx) {
-      activeGameIdx = gameIdx;
-      renderAll();
-      openCurrentGame();
-    }
-
-    function stepGame(delta) {
-      const currentGroup = groupsData[activeGroupIdx];
-      if (!currentGroup) return;
-      const target = activeGameIdx + delta;
-      if (target >= 0 && target < currentGroup.games.length) {
-        activeGameIdx = target;
-        renderAll();
-        openCurrentGame();
-      }
-    }
-
-    function openCurrentGame() {
-      const currentGroup = groupsData[activeGroupIdx];
-      const currentGame = currentGroup?.games[activeGameIdx];
-      if (currentGame) {
-        frameEl.src = currentGame.path;
-      }
-    }
-
-    function renderAll() {
-      groupButtonsEl.innerHTML = groupsData.map((g, i) => `
-        <button class="group-btn ${i === activeGroupIdx ? "active" : ""}" onclick="selectGroup(${i})">
-          ${g.label} (${g.games.length})
+    function createGameCard(game) {
+      const index = games.indexOf(game);
+      const isMat = game.subject === "Matematik";
+      return `
+        <button class="game-card ${isMat ? "game-card--mat" : ""}" type="button" data-game-index="${index}">
+          <span class="badge ${isMat ? "badge--mat" : "badge--turkce"}">${game.subject}</span>
+          <h3>${game.title}</h3>
+          <div class="game-meta">
+            <span>${game.group}</span>
+            <span class="game-launch">Aç →</span>
+          </div>
         </button>
-      `).join("");
-
-      const currentGroup = groupsData[activeGroupIdx] || { games: [] };
-      gameButtonsEl.innerHTML = currentGroup.games.map((game, i) => `
-        <button class="game-btn ${i === activeGameIdx ? "active" : ""}" onclick="selectGame(${i})">
-          ${game.title}
-        </button>
-      `).join("");
-
-      prevBtn.disabled = activeGameIdx === 0;
-      nextBtn.disabled = activeGameIdx >= currentGroup.games.length - 1;
+      `;
     }
 
-    renderAll();
-    openCurrentGame();
-    loadStructure();
+    function renderGames(filter) {
+      const filtered = filter === "all" ? games : games.filter((g) => g.group === filter);
+      const turkce = filtered.filter((g) => g.subject === "Türkçe");
+      const mat = filtered.filter((g) => g.subject === "Matematik");
+
+      let output = "";
+
+      if (turkce.length > 0) {
+        output += `
+          <div class="subject-block">
+            <div class="subject-title-row">
+              <span class="subject-tag subject-tag--turkce">📖 Türkçe Oyunları</span>
+              <span class="subject-count">${turkce.length} oyun</span>
+            </div>
+            <div class="game-grid">
+              ${turkce.map(createGameCard).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (mat.length > 0) {
+        output += `
+          <div class="subject-block">
+            <div class="subject-title-row">
+              <span class="subject-tag subject-tag--mat">🔢 Matematik Oyunları</span>
+              <span class="subject-count">${mat.length} oyun</span>
+            </div>
+            <div class="game-grid">
+              ${mat.map(createGameCard).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      gamesContainer.innerHTML = output;
+
+      gamesContainer.querySelectorAll(".game-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const selected = games[Number(card.dataset.gameIndex)];
+          if (selected) openGame(selected);
+        });
+      });
+    }
+
+    renderGames("all");
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((item) => item.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        renderGames(btn.dataset.filter);
+      });
+    });
+
+    const menuToggle = document.querySelector(".menu-toggle");
+    const navList = document.getElementById("navList");
+
+    menuToggle.addEventListener("click", () => {
+      const expanded = navList.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", String(expanded));
+    });
+
+    navList.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        navList.classList.remove("is-open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      document.getElementById("formStatus").textContent = "Teşekkürler, mesajınız alındı.";
+      event.target.reset();
+    });
   </script>
 </body>
 </html>
